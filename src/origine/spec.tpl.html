@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spécification app Guadeloupe</title>
+<meta name="claude:search" content="Dossier de spécification d'une application de voyage pour la Guadeloupe : synthèse des données, audit des liens, tableau GPS avec liens d'itinéraire, questionnaire de cadrage, recommandations UX/UI, wireframes, direction photo et prototype. Document de conception, cahier des charges.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a1e);--ink:light-dark(#0e2a2f,#e9f3f2);--mute:light-dark(#4d6468,#a9c0c1);--sea:#075e68;--line:light-dark(#d8e6e4,#21444a);--soft:light-dark(#eef7f6,#11313a);--hib:#d93a5b;--sun:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08}
+h1{font-size:clamp(32px,6vw,50px);margin:0 0 8px}
+h2{font-size:clamp(24px,4vw,32px);margin:48px 0 12px;padding-top:12px;border-top:3px solid var(--sea)}
+h3{font-size:19px;margin:22px 0 6px}
+a{color:light-dark(#075e68,#7fd8cf)}
+header{background:var(--sea);color:#fff;padding:28px max(5vw,16px) 0}
+header p{color:#cfeeea;max-width:70ch;margin:0}
+header a{color:#fff}
+.madras{height:12px;margin:24px calc(-1*max(5vw,16px)) 0;background:repeating-linear-gradient(90deg,#d93a5b 0 18px,#f2b705 18px 26px,#0f8f5a 26px 34px,#f2b705 34px 38px,#d93a5b 38px 56px,#fff 56px 58px)}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.scroll{overflow-x:auto;display:flex;gap:4px;padding:6px max(5vw,16px)}
+.scroll a{flex:none;padding:8px 12px;border-radius:999px;text-decoration:none;font-size:14px}
+.scroll a:hover{background:var(--soft)}
+main{max-width:1240px;margin:auto;padding:8px max(5vw,16px) 60px}
+p,li{max-width:75ch}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kpi div{background:var(--soft);border-radius:14px;padding:14px}
+.kpi b{display:block;font:800 34px/1 Outfit,sans-serif;color:var(--sea)}
+:root[data-theme=dark] .kpi b{color:#7fd8cf}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--sea)}
+.bar b{text-align:right}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);position:sticky;top:0}
+td code{font-size:13px;white-space:nowrap}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600}
+.v{background:#d7f2e4;color:#11603a}.nv{background:#fdecc8;color:#7a4b00}.r{background:#fbd9e1;color:#8b1d36}
+.box{border-left:4px solid var(--sun);background:light-dark(#fff8e1,#2c2710);padding:12px 14px;border-radius:8px;margin:12px 0}
+.box.red{border-color:var(--hib);background:light-dark(#fdecef,#341a20)}
+pre{background:var(--soft);border-radius:12px;padding:14px;overflow-x:auto;font-size:13px;line-height:1.45}
+.wf{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.phone{border:3px solid var(--ink);border-radius:26px;padding:10px;font-size:13px;background:var(--bg)}
+.phone .s{background:var(--soft);border-radius:8px;padding:6px 8px;margin:5px 0}
+.phone .m{height:90px;border-radius:10px;background:linear-gradient(135deg,#bfe6e6,#8fd0cf);display:grid;place-items:center;color:#075e68;font-weight:600}
+.phone .b{background:var(--hib);color:#fff;border-radius:8px;text-align:center;padding:6px;margin-top:5px;font-weight:600}
+.phone h4{margin:2px 0 6px;font:700 14px Outfit,sans-serif}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw div{width:120px;font-size:13px}.sw i{display:block;height:56px;border-radius:12px;margin-bottom:4px;border:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:s}
+.steps div{background:var(--soft);border-radius:12px;padding:12px;font-size:14px}
+.steps b{display:block;font-family:Outfit,sans-serif;font-size:17px}
+.btnc{display:inline-flex;min-height:44px;align-items:center;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font:600 14px Inter;cursor:pointer;color:inherit}
+@media(max-width:600px){.bar{grid-template-columns:8em minmax(0,1fr) 2em}}
+</style>
+</head>
+<body>
+<header>
+<h1>Application voyage Guadeloupe : dossier de conception</h1>
+<p>Construit à partir du tableau de Marc (version du 22/09/2024). La recherche web a fonctionné, mais la lecture directe des sites a été bloquée par le réseau de la session : chaque information porte donc son niveau de confiance. Prototype en ligne : <a href="{{APP}}" target="_blank" rel="noopener">Gwada, carnet de route</a>.</p>
+<div class="madras"></div>
+</header>
+<nav><div class="scroll"><a href="#s1">1. Synthèse</a><a href="#s2">2. Liens</a><a href="#s3">3. GPS</a><a href="#s4">4. QCM</a><a href="#s5">5. UX/UI</a><a href="#s6">6. Photos</a><a href="#s7">7. Prototype</a></div></nav>
+<main>
+<div class="box"><b>Légende :</b> <span class="tag v">Vérifié</span> confirmé par au moins une source web datée de 2026 · <span class="tag nv">Non vérifié</span> repris du tableau ou de connaissances générales, marqué [À VÉRIFIER] · <span class="tag r">Recommandé</span> choix conseillé (⭐ dans le QCM).</div>
+
+<h2 id="s1">1. Synthèse : 68 lieux, 15 jours, 4 îles, et un tiers des liens à remplacer</h2>
+<div class="kpi"><div><b>{{NB}}</b>lieux et activités</div><div><b>15</b>jours de programme (J1 à J15)</div><div><b>{{TRI}}</b>liens TripAdvisor (non officiels)</div><div><b>{{OFF}}</b>liens officiels</div><div><b>3</b>excursions à réserver (XXX)</div></div>
+<div class="two"><div><h3>Par catégorie</h3>{{CATS}}</div><div><h3>Par île</h3>{{ISL}}</div></div>
+<h3>Ce que contient aussi le classeur</h3>
+<ul><li>Onglet <b>« Ce qu'il faut goûter »</b> : 47 spécialités classées par moment de la journée. Elles sont reprises dans l'onglet « Pratique » de l'appli.</li>
+<li>Onglet <b>« Liste de choses à prendre »</b> : 23 éléments en 4 groupes. L'appli en fait une checklist qui garde vos coches.</li>
+<li>Colonnes utiles : tarif, durée, difficulté (randonnées uniquement), note de Marc (1 à 5), jour du programme, niveau de réservation (X à XXX).</li></ul>
+<h3>Problèmes relevés dans les données <span class="tag v">Vérifié dans le fichier</span></h3>
+<ul>
+<li><b>Doublons :</b> Réserve Cousteau (lignes 35 et 61) ; îlet Caret (lignes 2 et 26), une même destination dans deux catégories.</li>
+<li><b>Lien hors-sujet :</b> Anse Canot (ligne 28) pointe vers un article sur l'îlet du Gosier.</li>
+<li><b>Lieu incohérent :</b> Fabienne Youyoutte est situé à Sainte-Anne dans le tableau, à Pointe-à-Pitre sur TripAdvisor. Le rhum Karukera est indiqué au Moule, alors que la marque est distillée à Capesterre-Belle-Eau [À VÉRIFIER].</li>
+<li><b>Sans lieu ni lien :</b> Lewoz (ligne 66).</li>
+<li><b>Tarifs anciens</b> (septembre 2024) :
+ <ul>
+  <li><b>Zoo :</b> 14,50 € dans le tableau, 17,50 € selon 2 sources.</li>
+  <li><b>Jardin botanique de Deshaies :</b> 15 € dans le tableau, 18 € selon 2 sources de 2026.</li>
+  <li><b>Fort Napoléon :</b> 10 € dans le tableau, entre 4,50 € et 7 € selon les sources.</li>
+ </ul></li>
+</ul>
+<div class="box red"><b>Alertes terrain</b> <span class="tag v">Vérifié</span>
+<ul style="margin:6px 0 0">
+<li><b>Chutes du Carbet :</b> le pied de la 2e chute est interdit (risque d'éboulements) et la 3e chute est fermée par arrêté (<a href="https://guadeloupe-parcnational.fr/sites/guadeloupe-parcnational.fr/files/atoms/files/depliant_chutes_carbet.pdf" target="_blank" rel="noopener">dépliant du Parc national</a>).</li>
+<li><b>Musée Saint-John Perse :</b> le bâtiment principal serait fermé depuis 2021. Exposition temporaire au Pavillon de la Ville jusqu'au 31/12/2026 (<a href="https://unidivers.fr/event/dlo-doubout-exposition-musee-saint-john-perse-pavillon-de-la-ville-pointe-a-pitre-2026-11-04t1330000100/" target="_blank" rel="noopener">Unidivers</a>).</li>
+<li><b>Soufrière :</b> vigilance jaune selon le bulletin OVSG-IPGP de juin 2026 (<a href="https://www.ipgp.fr/wp-content/uploads/2026/07/OVSG_2026-06_fra.pdf" target="_blank" rel="noopener">bulletin</a>).</li>
+</ul></div>
+
+<h2 id="s2">2. Mise à jour des liens : privilégier l'office de tourisme et le Parc national</h2>
+<div class="box"><b>Méthode et limites.</b> La lecture directe des 64 URL a échoué : les domaines ne se résolvent pas depuis la session cloud, à cause de la politique réseau. Ce n'est <b>pas</b> un verdict sur les sites. L'état ci-dessous combine donc :
+<ul style="margin:6px 0 0">
+<li>la nature du lien, visible dans l'URL ;</li>
+<li>des recherches web pour les lieux clés (sources datées citées) ;</li>
+<li>des alternatives officielles trouvées par ces recherches.</li>
+</ul>
+Avant la mise en ligne, ouvrir chaque lien dans un navigateur. <b>Règle proposée :</b> office de tourisme ou Parc national d'abord, puis site du prestataire, puis fiche Google Maps (avis récents). TripAdvisor et les blogs ne servent qu'en complément.</div>
+<div class="tw"><table><thead><tr><th>#</th><th>Lieu</th><th>Ancien lien</th><th>État</th><th>Nouveau lien ou alternative</th><th>Justification</th><th>Confiance</th></tr></thead><tbody>{{AUDIT}}</tbody></table></div>
+<p style="font-size:14px" class="mute">Sources des recherches web du 19/12/2026 :
+<a href="https://rci.fm/guadeloupe/infos/Informations-pratiques/Zoo-de-Guadeloupe-Une-immersion-au-coeur-de-la-biodiversite-tropicale">RCI (zoo)</a> ·
+<a href="https://www.aircaraibes.com/destinations/guadeloupe/visiter-zoo-mamelles">Air Caraïbes (zoo)</a> ·
+<a href="https://rendezvousauxjardins.culture.gouv.fr/Media/seve/rdvj/fichiers-rdvj-26/programme-guadeloupe">Rendez-vous aux jardins 2026</a> ·
+<a href="https://jardin-botanique.com/en/prepare-your-visit/">Jardin botanique</a> ·
+<a href="https://www.routard.com/fr/guide/ameriques/guadeloupe/les-saintes/terre-de-haut/fort-napoleon">Routard (Fort Napoléon)</a> ·
+<a href="https://www.bouger-voyager.com/visiter-le-fort-napoleon-aux-saintes/">Bouger-Voyager</a> ·
+<a href="https://lesilesdeguadeloupe.com/tourism/en-us/activities/5388">Office de tourisme (Bologne)</a> ·
+<a href="https://lesilesdeguadeloupe.com/tourism/en-gb/activities/6839-lhabitation-grand-cafe">Office de tourisme (Grand Café)</a> ·
+<a href="https://lecourrierdeguadeloupe.com/fouillis-et-danger-sur-le-patrimoine-culturel-de-pointe-a-pitre/?print=pdf">Le Courrier de Guadeloupe (musée)</a> ·
+<a href="https://whichmuseum.com/museum/memorial-acte-pointe-a-pitre-40190/tickets-prices">Whichmuseum (Mémorial ACTe)</a> ·
+<a href="https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/1208/2eme-chute-du-carbet.pdf">Parc national (2e chute)</a> ·
+<a href="https://www.ipgp.fr/wp-content/uploads/2026/06/OVSG_2026-05_fra.pdf">OVSG mai 2026</a></p>
+
+<h2 id="s3">3. Cartographie et GPS : un bouton « M'y rendre » par lieu</h2>
+<div class="box"><span class="tag nv">Non vérifié</span> Les coordonnées viennent de connaissances générales (précision d'environ 1 km), car le géocodage en ligne était inaccessible. C'est pourquoi le bouton principal de l'appli cherche le lieu <b>par son nom</b> dans Google Maps (colonne « par nom »), ce qui est plus fiable. Avant la version finale, faire relever chaque point dans Google Maps (clic droit, puis copier les coordonnées). Les parkings des randonnées sont indiqués quand c'est le point de départ (Soufrière : parking de la Savane à Mulets).</div>
+<div class="tw"><table><thead><tr><th>Lieu</th><th>Adresse / requête</th><th>Lat, Lon (approx.)</th><th>Itinéraire</th><th>URI</th></tr></thead><tbody>{{GPS}}</tbody></table></div>
+<h3>Itinéraire conseillé par type de lieu</h3>
+<ul><li><b>Randonnées :</b> voiture jusqu'au parking, puis à pied. Non accessibles en fauteuil. Partir avant 9h (chaleur, nuages sur les hauteurs).</li>
+<li><b>Plages :</b> voiture. Les parkings sont saturés après 10h (Souffleur, Datcha, Petit-Havre). Sainte-Anne : environ 2 € de parking selon Marc.</li>
+<li><b>Îles (Saintes, Marie-Galante, Petite-Terre) :</b> ferry ou bateau depuis Trois-Rivières, Pointe-à-Pitre ou Saint-François. Sur place, à pied, en scooter ou en vélo électrique. Horaires [À VÉRIFIER].</li>
+<li><b>Pointe-à-Pitre :</b> se garer une fois, puis tout faire à pied (marché, Victoire, rue piétonne, Mémorial ACTe à 10 min).</li>
+<li><b>Transports en commun :</b> réseau limité, pas recommandé pour ce programme.</li></ul>
+<h3>Exemple de GPX : jour 9 (Les Saintes)</h3>
+<button class="btnc" data-copy="gpx">Copier</button>
+<pre id="gpx">{{GPX}}</pre>
+<h3>Carte Leaflet intégrable (pour la version native ou web hors Claude)</h3>
+<p>Le prototype dessine sa propre carte vectorielle, car les tuiles distantes sont bloquées dans les pages Claude. Dans une version hébergée ailleurs, utiliser Leaflet et OpenStreetMap :</p>
+<button class="btnc" data-copy="leaf">Copier</button>
+<pre id="leaf">{{LEAF}}</pre>
+
+<h2 id="s4">4. QCM de cadrage : 14 questions, recommandations ⭐</h2>
+<div class="tw"><table><thead><tr><th>Question</th><th>Objectif</th><th>Options (⭐ = recommandé)</th><th>Justification</th><th>Type</th></tr></thead><tbody>{{QCM}}</tbody></table></div>
+<p><b>Réponds aux questions pour que je génère la version finale personnalisée.</b> Sans réponse, le prototype applique les choix ⭐. Le QCM est aussi intégré à l'appli (onglet « Pratique ») et modifie en direct le tri et les filtres.</p>
+
+<h2 id="s5">5. UX/UI : 5 onglets, un seul geste pour partir</h2>
+<h3>Architecture</h3>
+<ul>
+<li><b>Programme</b> (accueil) : sélecteur de jour, mini-carte numérotée, étapes avec bouton « Y aller ».</li>
+<li><b>Carte</b> : tous les lieux, filtres par catégorie, zoom et déplacement.</li>
+<li><b>Lieux</b> : recherche, filtres par île et par catégorie, tri « Pour vous », note, prix ou A→Z.</li>
+<li><b>Favoris</b> : itinéraire personnel, export GPX.</li>
+<li><b>Pratique</b> : QCM, urgences et sécurité, météo et volcan, à goûter, valise, sources.</li>
+<li><b>Fiche lieu</b> (feuille glissante) : photo ou illustration, faits clés, alerte vérifiée, M'y rendre, GPS, liens, favoris.</li>
+<li><b>Hors-ligne :</b> toutes les données sont dans la page. Dans une version native ou PWA : service worker et tuiles en cache par île.</li>
+</ul>
+<h3>Parcours principal</h3>
+<div class="steps"><div><b>Ouvrir</b>L'appli s'ouvre sur le jour en cours.</div><div><b>Choisir</b>Touchez une étape de la liste ou de la carte.</div><div><b>Vérifier</b>Tarif, durée, alerte, réservation.</div><div><b>Partir</b>« M'y rendre » ouvre le GPS du téléphone.</div><div><b>Garder</b>Ajout aux favoris, export GPX.</div></div>
+<h3>Mobile-first et accessibilité (WCAG 2.2 AA)</h3>
+<ul><li>Zones tactiles de 44 px minimum, texte de base 16 px, rien sous 13 px. Contraste supérieur ou égal à 4,5:1 : blanc sur lagon #075E68 = 7,4:1, blanc sur hibiscus #D93A5B = 4,6:1.</li>
+<li>Navigation au pouce en bas sur mobile, en haut sur grand écran. Focus visible en jaune soleil. Épingles de carte utilisables au clavier, avec libellé.</li>
+<li>Une seule page d'environ 120 Ko, sans image distante : affichage immédiat, même avec une connexion faible.</li>
+<li>Thème sombre automatique (utile la nuit, au marché nocturne). Animations désactivées si l'utilisateur le demande.</li></ul>
+<h3>Design system</h3>
+<div class="sw"><div><i style="background:#075e68"></i>Lagon #075E68 : fond d'en-tête, actions secondaires</div><div><i style="background:#d93a5b"></i>Hibiscus #D93A5B : action principale « M'y rendre », alertes</div><div><i style="background:#f2b705"></i>Soleil #F2B705 : étoiles, focus, encadrés à vérifier</div><div><i style="background:#0f8f5a"></i>Vert canne #0F8F5A : madras, randonnées</div><div><i style="background:#f4ecd9"></i>Sable #F4ECD9 : terre sur la carte</div><div><i style="background:#bfe6e6"></i>Lagon clair #BFE6E6 : mer sur la carte</div></div>
+<ul><li><b>Typographie :</b> Outfit 700/800 pour les titres (ronde, solaire), Inter 400/600 pour le texte.</li>
+<li><b>Signature :</b> une bande madras sous l'en-tête (rouge, jaune, vert du tissu traditionnel).</li>
+<li><b>Composants :</b> carte de lieu (icône de catégorie, titre, méta, étoiles, badges Réserver et Difficulté, bouton Y aller), puces de filtre, feuille de fiche, encadré « vérifié » (jaune) ou « alerte » (rouge), toast de confirmation.</li>
+<li><b>États :</b> liste vide (« Aucun lieu ne correspond, retirez un filtre »), favoris vides (explique comment en ajouter), lieu sans adresse (« Pas de lieu fixe »), presse-papiers refusé (le GPX s'affiche pour être copié à la main).</li>
+<li><b>Boutons :</b> plein hibiscus = partir ; plein lagon = enregistrer ou ouvrir le GPS ; contour = liens secondaires.</li></ul>
+<h3>Wireframes</h3>
+<div class="wf">
+<div class="phone"><h4>Programme</h4><div class="s">[ J1 ][ J2 ][ J3 ]…</div><div class="m">mini-carte ①②③</div><div class="s">① Anse Laborde · ★★★★ <b>[Y aller]</b></div><div class="s">② Chez Coco · ★★★★★ <b>[Y aller]</b></div><div class="s">Copier la trace GPX</div></div>
+<div class="phone"><h4>Carte</h4><div class="s">[Plages][Randos][Restos]…</div><div class="m" style="height:150px">îles + épingles<br>+ / − / ⤢</div><div class="s">Toucher une épingle → fiche</div></div>
+<div class="phone"><h4>Fiche lieu</h4><div class="m">illustration · Nom</div><div class="s">Catégorie · Île · Jour 9</div><div class="s">Tarif · Durée · Note · Résa</div><div class="s" style="background:#fff3c4;color:#5a4300">Vérifié le 19/12 : …</div><div class="b">M'y rendre</div><div class="s">GPS · Apple · OSM · ♡</div></div>
+<div class="phone"><h4>Pratique</h4><div class="s">QCM ★ (filtre en direct)</div><div class="s">112 · 15 · 18 · 17 · 196</div><div class="s">Météo · Volcan · Sentiers</div><div class="s">À goûter · Valise ☑ 12/23</div></div>
+</div>
+<h3>Fonctionnalités terrain</h3>
+<ul><li><b>Déjà présentes :</b> bouton GPS, carte, filtres, favoris, horaires vérifiés, liens météo et volcan, niveau de réservation, sécurité (crues, mancenillier, sargasses).</li>
+<li><b>À ajouter en V2 :</b>
+ <ul>
+  <li>Alternatives pluie (Mémorial ACTe, Maison du Cacao, distilleries, zoo couvert par la canopée) en un bouton « Il pleut ».</li>
+  <li>Contacts téléphoniques vérifiés.</li>
+  <li>Rappel de réservation à J-7 pour les excursions XXX.</li>
+ </ul></li></ul>
+<h3>Ton éditorial</h3>
+<p>Clair, pratique, chaleureux : phrases courtes, verbe d'action en tête (« Partez avant 9h »), conseils de Marc gardés à la première personne quand ils apportent du vécu. Pas de superlatifs empilés. Une alerte de sécurité tient en une phrase.</p>
+
+<h2 id="s6">6. Photos et direction artistique</h2>
+<div class="box"><b>Pourquoi le prototype n'affiche pas de photos.</b> Les pages Claude bloquent les images distantes, et la vérification des licences demandait un accès web direct. Le prototype utilise donc des illustrations vectorielles par catégorie, et chaque fiche renvoie vers une recherche Wikimedia Commons (images libres). Je ne fournis volontairement <b>aucune URL d'image précise non vérifiée</b> : elle pourrait être cassée ou sans licence.</div>
+<h3>Direction artistique</h3>
+<ul><li><b>Ambiance :</b> lumière rasante du matin ou de la fin d'après-midi, eau turquoise saturée mais naturelle, verts profonds de la forêt humide, présence humaine discrète (de dos, à l'échelle).</li>
+<li><b>Cadrage :</b> paysage au format 3:2 pour les en-têtes de fiche (recadré en 8:3), horizon sur le tiers haut, sujet à droite pour laisser le titre à gauche.</li>
+<li><b>Couleurs :</b> elles doivent se marier avec lagon, hibiscus et soleil. Éviter les filtres orangés et les ciels gris.</li>
+<li><b>Licences acceptées :</b> CC0, CC BY, CC BY-SA (créditer l'auteur et la licence), Unsplash License, Pexels License, ou banque d'images de l'office de tourisme avec accord.</li></ul>
+<h3>Sélection à constituer (12 lieux prioritaires)</h3>
+<div class="tw"><table><thead><tr><th>Lieu</th><th>Où chercher</th><th>Légende type</th><th>Texte alternatif (alt)</th><th>Crédit</th></tr></thead><tbody>{{PHOTO}}</tbody></table></div>
+<p>Placeholder prêt à intégrer en attendant :</p>
+<pre>&lt;figure class="ph" style="aspect-ratio:8/3;background:linear-gradient(#11a39a,#063f46)"&gt;
+  &lt;img src="" alt="Plage de Grande Anse à Deshaies au coucher du soleil" loading="lazy"&gt;
+  &lt;figcaption&gt;Grande Anse, Deshaies · Photo : Auteur, CC BY-SA 4.0&lt;/figcaption&gt;
+&lt;/figure&gt;</pre>
+
+<h2 id="s7">7. Prototype : la version par défaut est en ligne</h2>
+<p><a href="{{APP}}" target="_blank" rel="noopener"><b>Ouvrir « Gwada, carnet de route »</b></a> : les 68 lieux, le programme sur 15 jours, la carte des îles, les fiches avec « M'y rendre », les favoris et le GPX, le QCM réglé sur les choix ⭐, la liste « à goûter » et la valise. Les favoris, coches et réponses restent enregistrés sur le téléphone utilisé.</p>
+<h3>Pour la version finale</h3>
+<ol><li>Répondre au QCM (section 4).</li>
+<li>Relever les coordonnées exactes et les téléphones, puis remplacer les liens marqués « moyenne » ou « faible ».</li>
+<li>Choisir 2 à 4 photos libres par lieu prioritaire (section 6).</li>
+<li>Pour un usage hors-ligne complet avec fond de carte détaillé : héberger le même code en PWA (service worker et Leaflet).</li></ol>
+<p class="mute" style="font-size:14px">Données : tableau de Marc · fond de carte : Natural Earth (domaine public) · document rédigé le 19/12/2026.</p>
+</main>
+<script>
+{document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.copy).textContent;navigator.clipboard?.writeText(t).then(()=>{b.textContent='Copié'},()=>{b.textContent='Sélectionnez le texte'})}))}
+</script>
+</body>
+</html>

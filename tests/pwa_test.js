@@ -1,0 +1,23 @@
+const __ROOT=require('path').resolve(__dirname,'..');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:400,height:860},acceptDownloads:true,geolocation:{latitude:16.24,longitude:-61.53},permissions:['geolocation']});const p=await c.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(500);await p.click('#wskip');
+await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(2500);
+console.log('SW controller after reload:',await (async()=>{await p.reload();await p.waitForTimeout(800);return p.evaluate(()=>!!navigator.serviceWorker.controller)})());
+console.log('cached files:',await p.evaluate(async()=>{const k=await caches.keys();let n=0;for(const x of k){n+=(await (await caches.open(x)).keys()).length}return k.join(',')+' '+n}));
+console.log('manifest ok:',await p.evaluate(async()=>(await (await fetch('manifest.webmanifest')).json()).short_name));
+console.log('font:',await p.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family).join(',')}));
+// offline
+await c.setOffline(true);await p.reload();await p.waitForTimeout(800);
+await p.goto('http://localhost:8765/index.html#lieux');await p.waitForTimeout(600);
+const imgs=await p.$$eval('#llist img',a=>a.slice(0,5).map(i=>i.complete&&i.naturalWidth>0));console.log('offline list images loaded:',imgs.join(','));
+await p.screenshot({path:'o1.png'});
+await p.evaluate(()=>openSheet(37));await p.waitForTimeout(400);await p.screenshot({path:'o2.png'});await p.keyboard.press('Escape');
+await p.goto('http://localhost:8765/index.html#programme');await p.waitForTimeout(500);
+const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}),p.click('#gpxday')]);console.log('download:',dl.suggestedFilename());
+await c.setOffline(false);
+await p.goto('http://localhost:8765/index.html#carte');await p.waitForTimeout(500);await p.click('#lmbtn');await p.waitForTimeout(1500);
+console.log('leaflet markers:',await p.$$eval('#lmap path.leaflet-interactive',a=>a.length));
+await p.click('#lmloc');await p.waitForTimeout(800);await p.screenshot({path:'o3.png'});
+const sw=await p.evaluate(()=>document.documentElement.scrollWidth);console.log('scrollWidth',sw,'errors',errs);await b.close()})();

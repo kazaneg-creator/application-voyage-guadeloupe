@@ -1,0 +1,10 @@
+# sorties de construction (./build.sh pwa|zip)
+build/
+*.zip
+# captures d'écran des tests
+tests/*.png
+__pycache__/
+*.pyc
+node_modules/
+.env
+.DS_Store

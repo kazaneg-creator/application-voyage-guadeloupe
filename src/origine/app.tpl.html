@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gwada carnet de route</title>
+<meta name="claude:search" content="Application de voyage mobile pour la Guadeloupe : programme jour par jour, carte des îles avec épingles, fiches de lieux avec bouton d'itinéraire GPS, favoris, liste de spécialités à goûter et checklist de valise. Interface turquoise lagon et bande madras, pensée pour le téléphone. Guide de voyage, carnet de route, road-book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1a1e);--ink:light-dark(#0e2a2f,#e9f3f2);--mute:light-dark(#4d6468,#a9c0c1);
+--sea:#075e68;--sea2:light-dark(#e3f3f1,#12343a);--line:light-dark(#d8e6e4,#21444a);
+--hib:#d93a5b;--sun:#f2b705;--card:light-dark(#ffffff,#10272c);--land:light-dark(#f4ecd9,#2a3d36);--water:light-dark(#bfe6e6,#0d3a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{background:var(--sea);color:#fff;padding:14px max(16px,env(safe-area-inset-left)) 0;padding-top:max(14px,env(safe-area-inset-top))}
+header .top{display:flex;align-items:center;gap:12px;max-width:1240px;margin:auto}
+header h1{font-size:clamp(24px,5vw,34px);font-weight:800}
+header p{margin:2px 0 0;color:#cfeeea;font-size:14px}
+.madras{height:12px;margin-top:12px;background:
+repeating-linear-gradient(90deg,#d93a5b 0 18px,#f2b705 18px 26px,#0f8f5a 26px 34px,#f2b705 34px 38px,#d93a5b 38px 56px,#ffffff 56px 58px),#d93a5b;
+box-shadow:inset 0 4px 0 rgba(0,0,0,.18);margin-inline:calc(-1*max(16px,env(safe-area-inset-left)))}
+main{max-width:1240px;margin:auto;padding:16px 16px 110px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;min-height:56px;text-decoration:none;font-size:13px;color:var(--mute)}
+nav.tabs a[aria-current=page]{color:var(--sea);font-weight:600}
+:root[data-theme=dark] nav.tabs a[aria-current=page]{color:#7fd8cf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs a[aria-current=page]{color:#7fd8cf}}
+nav.tabs svg{width:24px;height:24px}
+section.view{display:none}section.view.on{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x mandatory}
+.chip{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.daywrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.daywrap{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--water);border-radius:18px;overflow:hidden;border:1px solid var(--line);touch-action:none}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapbox.big svg{height:min(68vh,640px)}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+.land{fill:var(--land);stroke:light-dark(#c9b98f,#4d6b5f);stroke-width:.6;vector-effect:non-scaling-stroke}
+.isl{font:600 13px Outfit,sans-serif;fill:light-dark(#6b5a33,#c9d8c8);paint-order:stroke;stroke:var(--land);stroke-width:3px;pointer-events:none}
+.sea-l{font:italic 500 12px Inter,sans-serif;fill:light-dark(#2f7f86,#7fbfc4);pointer-events:none}
+.pin{cursor:pointer}.pin circle{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.pin text{font:700 11px Inter,sans-serif;fill:#fff;pointer-events:none}
+.dh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 12px}
+.dh h2{font-size:clamp(26px,4.5vw,40px)}
+.mute{color:var(--mute)}
+.list{display:grid;gap:10px}
+.card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.card h3{font-size:18px;font-weight:700}
+.card .meta{font-size:14px;color:var(--mute)}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.ico svg{width:28px;height:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600}
+.btn.go{background:var(--hib);border-color:var(--hib);color:#fff}
+.btn.sea{background:var(--sea);border-color:var(--sea);color:#fff}
+.open{border:0;background:none;text-align:left;padding:0;width:100%}
+.stars{color:var(--sun);letter-spacing:1px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+input[type=search]{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
+select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+dialog{border:0;padding:0;border-radius:22px 22px 0 0;width:min(720px,100%);max-height:92vh;margin:auto auto 0;background:var(--bg);color:var(--ink)}
+@media(min-width:760px){dialog{border-radius:22px;margin:auto}}
+dialog::backdrop{background:rgba(4,25,28,.55)}
+.hero{height:150px;position:relative;display:flex;align-items:flex-end;padding:16px;color:#fff}
+.hero h2{font-size:clamp(26px,6vw,36px);text-shadow:0 1px 8px rgba(0,0,0,.35);position:relative}
+.hero svg.art{position:absolute;inset:0;width:100%;height:100%}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font-size:24px;z-index:2}
+.body{padding:16px;display:grid;gap:14px;overflow:auto}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.facts div{background:var(--sea2);border-radius:12px;padding:8px 10px;font-size:14px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.note{border-left:4px solid var(--sun);background:light-dark(#fff8e1,#2c2710);padding:10px 12px;border-radius:8px;font-size:14px}
+.warn{border-left-color:var(--hib);background:light-dark(#fdecef,#341a20)}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--sea2)}
+code{overflow-wrap:anywhere;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel h3{font-size:20px;margin-bottom:8px}
+.panel ul{margin:0;padding-left:18px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
+.chk input{width:22px;height:22px;accent-color:var(--sea)}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.q{margin-bottom:18px}.q h3{font-size:18px;margin-bottom:6px}
+.q .why{font-size:14px;color:var(--mute);margin:0 0 6px}
+.empty{text-align:center;padding:32px 16px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px;font:13px ui-monospace,monospace}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:900px){nav.tabs{top:0;bottom:auto;position:sticky;grid-template-columns:repeat(5,auto);justify-content:center;gap:8px;border:0;border-bottom:1px solid var(--line)}nav.tabs a{flex-direction:row;font-size:15px;padding:10px 16px}main{padding-bottom:40px}.toast{bottom:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><h1>Gwada, carnet de route</h1><p>68 adresses choisies par Marc · 15 jours · Grande-Terre, Basse-Terre, Les Saintes, Marie-Galante</p></div></div>
+ <div class="madras" aria-hidden="true"></div>
+</header>
+<nav class="tabs" aria-label="Sections">
+ <a href="#programme" data-v="programme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programme</a>
+ <a href="#carte" data-v="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Carte</a>
+ <a href="#lieux" data-v="lieux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Lieux</a>
+ <a href="#favoris" data-v="favoris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>Favoris</a>
+ <a href="#plus" data-v="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Pratique</a>
+</nav>
+<main>
+<section class="view" id="v-programme">
+ <div class="chips" id="days" role="toolbar" aria-label="Jours du programme"></div>
+ <div class="daywrap">
+  <div class="mapbox" id="daymap"></div>
+  <div><div class="dh"><h2 id="dtitle">Jour 1</h2><span class="mute" id="dsub"></span></div><div class="list" id="dlist"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="gpxday">Copier la trace GPX du jour</button></div></div>
+ </div>
+</section>
+
+<section class="view" id="v-carte">
+ <div class="chips" id="mcats" role="toolbar" aria-label="Catégories sur la carte"></div>
+ <div class="mapbox big" id="bigmap"></div>
+ <p class="mute" style="font-size:14px">Touchez une épingle pour ouvrir la fiche. Les positions sont approximatives (à environ 1 km près) : le bouton « M'y rendre » cherche le lieu par son nom dans Google Maps.</p>
+</section>
+
+<section class="view" id="v-lieux">
+ <div class="tools"><input type="search" id="q" placeholder="Rechercher un lieu, une commune…" aria-label="Rechercher">
+ <select id="sort" aria-label="Trier"><option value="pref">Pour vous</option><option value="note">Note de Marc</option><option value="prix">Prix croissant</option><option value="nom">A → Z</option></select></div>
+ <div class="chips" id="icats" role="toolbar" aria-label="Filtrer par île"></div>
+ <div class="chips" id="lcats" role="toolbar" aria-label="Filtrer par catégorie"></div>
+ <p class="mute" id="lcount" style="margin:0 0 8px;font-size:14px"></p>
+ <div class="list" id="llist"></div>
+</section>
+
+<section class="view" id="v-favoris">
+ <div class="dh"><h2>Mes favoris</h2><button class="btn" id="gpxfav">Copier le GPX des favoris</button></div>
+ <div class="list" id="flist"></div>
+</section>
+
+<section class="view" id="v-plus">
+ <div class="grid2">
+  <div class="panel" id="qcm"><h3>Personnaliser l'appli</h3><p class="mute" style="margin-top:0;font-size:14px">L'étoile ★ marque la réponse recommandée. Vos centres d'intérêt, votre niveau physique et votre budget changent le tri « Pour vous » et masquent les sorties trop difficiles.</p><form id="qf"></form></div>
+  <div>
+   <div class="panel" style="margin-bottom:14px"><h3>Urgences et sécurité</h3>
+    <p style="margin:0 0 8px"><b>112</b> numéro d'urgence européen · <b>15</b> SAMU · <b>18</b> pompiers · <b>17</b> police · <b>196</b> secours en mer</p>
+    <ul>
+     <li><b>Rivières :</b> une crue peut arriver d'un coup, même sous un ciel bleu, s'il pleut en amont. Pas de baignade en rivière les jours de pluie sur les hauteurs.</li>
+     <li><b>Mancenillier :</b> arbre de plage toxique, souvent marqué d'un trait rouge. Ne jamais s'abriter dessous quand il pleut, ne pas toucher ses fruits.</li>
+     <li><b>Soleil :</b> crème solaire sans danger pour le récif, et de l'eau en randonnée.</li>
+     <li><b>Sargasses :</b> les algues brunes échouées dégagent un gaz irritant. Changer de plage si elles s'accumulent.</li>
+     <li><b>Moustiques :</b> répulsif matin et soir (risque de dengue).</li>
+     <li><b>Soufrière :</b> vigilance jaune (bulletin OVSG de juin 2026). Consulter le bulletin et les consignes du Parc national avant de monter.</li>
+    </ul></div>
+   <div class="panel"><h3>Avant de partir chaque matin</h3>
+    <div class="row"><a class="btn" href="https://meteofrance.gp/" target="_blank" rel="noopener">Météo Guadeloupe</a><a class="btn" href="https://www.randoguadeloupe.gp/" target="_blank" rel="noopener">Sentiers du Parc national</a><a class="btn" href="https://www.ipgp.fr/observation/volcanologie/ovsg/" target="_blank" rel="noopener">Bulletin du volcan</a><a class="btn" href="https://www.lesilesdeguadeloupe.com/" target="_blank" rel="noopener">Office de tourisme</a></div>
+    <p class="mute" style="font-size:14px;margin-bottom:0">Ferries pour Les Saintes et Marie-Galante : compagnies Val'Ferry, CTM Deher ou Express des Îles. Horaires à vérifier la veille, et réserver en haute saison.</p></div>
+  </div>
+ </div>
+ <div class="grid2" style="margin-top:14px">
+  <div class="panel"><h3>Ce qu'il faut goûter</h3><div id="food"></div></div>
+  <div class="panel"><h3>La valise <span class="mute" id="vcount" style="font:500 15px Inter"></span></h3><div id="valise"></div></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><h3>À propos des données</h3><p style="margin:0;font-size:14px" class="mute">Source : le tableau « Proposition de choses à faire en Guadeloupe » de Marc (version du 22/09/2024). Les tarifs et horaires viennent de ce tableau. Les seules corrections viennent d'une recherche web faite le 19/12/2026, sourcée dans chaque fiche. Les coordonnées GPS sont approximatives. À vérifier sur place.</p></div>
+</section>
+</main>
+
+<dialog id="sheet" aria-labelledby="sname"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*DATA*/
+</script>
+<script>
+{
+const CATS={nautique:['Nautique','#0b7fa8'],marin:['Fonds marins','#0a5f8c'],plage:['Plages','#11a39a'],rando:['Randos','#2f8a3b'],culture:['Culture','#7b4bb7'],histoire:['Histoire','#8a5a2b'],insolite:['Insolite','#c46a00'],marche:['Marchés','#b8860b'],gouter:['À goûter','#d93a5b'],resto:['Restos','#c0392b'],soiree:['Soirées','#34495e']};
+const ICON={
+nautique:'<path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M6 12 12 3l5 9z"/><path d="M12 3v9"/>',
+marin:'<path d="M3 12c3-4 8-5 12-3l4-3v12l-4-3c-4 2-9 1-12-3z"/><circle cx="8" cy="11" r="1"/>',
+plage:'<circle cx="17" cy="6" r="3"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M4 14c3-3 8-4 13-2"/>',
+rando:'<path d="m2 20 7-12 4 6 3-4 6 10z"/>',
+culture:'<path d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M2 10l10-6 10 6z"/>',
+histoire:'<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3a2 2 0 0 0-2 2v2h2M9 8h7M9 12h7M9 16h4"/>',
+insolite:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+marche:'<path d="M4 9h16l-2 11H6zM8 9l4-6 4 6"/>',
+gouter:'<path d="M8 10a4 4 0 1 1 8 0z"/><path d="m8 10 4 11 4-11"/>',
+resto:'<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6m4-6v6M17 3c-2 2-2 6 0 8v10"/>',
+soiree:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'};
+const ico=(c,s=28)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[c]}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('gwada.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gwada.'+k,JSON.stringify(v))}catch(e){}}};
+let fav=new Set(store.get('fav',[]));
+let prefs=store.get('prefs',null);
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const price=p=>{if(!p.tarif||/gratuit/i.test(p.tarif))return 0;const m=p.tarif.replace(',','.').match(/\d+(\.\d+)?/);return m?+m[0]:20};
+const stars=n=>n?'<span class="stars" aria-label="'+n+' étoiles sur 5">'+'★'.repeat(n)+'</span><span class="mute">'+'★'.repeat(5-n)+'</span>':'';
+const dirUrl=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.q?p.q+', Guadeloupe':p.nom+' Guadeloupe');
+const ll=p=>p.lat.toFixed(4)+','+p.lon.toFixed(4);
+
+/* ---------- carte SVG ---------- */
+const K=1000,CX=Math.cos(16.2*Math.PI/180),LON0=-61.9,LAT0=16.56;
+const pj=(lon,lat)=>[(lon-LON0)*K*CX,(LAT0-lat)*K];
+const FULL=[0,0,(-60.95-LON0)*K*CX,(LAT0-15.8)*K];
+const coast=GP.map(r=>'M'+r.map(([x,y])=>pj(x,y).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('');
+const LABELS=[['Basse-Terre',-61.68,16.13],['Grande-Terre',-61.43,16.34],['Marie-Galante',-61.27,15.94],['Les Saintes',-61.6,15.835],['La Désirade',-61.06,16.355]];
+const SEA=[['mer des Caraïbes',-61.86,15.9],['océan Atlantique',-61.2,16.48],['Grand Cul-de-Sac marin',-61.64,16.4]];
+function mapSVG(el,list,opt={}){
+  let vb=FULL.slice();
+  if(opt.fit&&list.length){const xs=list.map(p=>pj(p.lon,p.lat));let x0=Math.min(...xs.map(a=>a[0])),x1=Math.max(...xs.map(a=>a[0])),y0=Math.min(...xs.map(a=>a[1])),y1=Math.max(...xs.map(a=>a[1]));
+    const w=Math.max(x1-x0,140),h=Math.max(y1-y0,100),cx=(x0+x1)/2,cy=(y0+y1)/2,W=Math.max(w*1.5,h*1.5*1.35),H=W/1.35;vb=[cx-W/2,cy-H/2,W,H]}
+  const r=vb[2]/90;
+  const pins=list.map((p,i)=>{const [x,y]=pj(p.lon,p.lat);return `<g class="pin" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.nom)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(opt.num?1.5:1.1)*r}" fill="${CATS[p.cat][1]}"/>${opt.num?`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="font-size:${1.5*r}px">${i+1}</text>`:''}</g>`}).join('');
+  const lab=LABELS.map(([t,a,b])=>{const [x,y]=pj(a,b);return `<text class="isl" x="${x}" y="${y}" text-anchor="middle" style="font-size:${1.6*r}px;stroke-width:${.4*r}px">${t}</text>`}).join('')+SEA.map(([t,a,b])=>{const [x,y]=pj(a,b);return `<text class="sea-l" x="${x}" y="${y}" text-anchor="middle" style="font-size:${1.3*r}px">${t}</text>`}).join('');
+  el.innerHTML=`<svg viewBox="${vb.join(' ')}" role="img" aria-label="Carte de la Guadeloupe"><path class="land" d="${coast}"/>${lab}${pins}</svg>`+(opt.ctl?'<div class="mapctl"><button data-z="0.7" aria-label="Zoomer">+</button><button data-z="1.4" aria-label="Dézoomer">−</button><button data-z="0" aria-label="Recentrer" style="font-size:15px">⤢</button></div>':'');
+  const svg=el.querySelector('svg');let v=vb.slice();
+  const setv=()=>svg.setAttribute('viewBox',v.join(' '));
+  const zoom=(f,cx=v[0]+v[2]/2,cy=v[1]+v[3]/2)=>{if(!f){v=vb.slice();return setv()}const w=Math.min(Math.max(v[2]*f,40),FULL[2]*1.3),h=w*v[3]/v[2];v=[cx-(cx-v[0])*w/v[2],cy-(cy-v[1])*h/v[3],w,h];setv()};
+  el.querySelectorAll('.mapctl button').forEach(b=>b.onclick=()=>zoom(+b.dataset.z));
+  if(opt.ctl){let d=null;svg.addEventListener('pointerdown',e=>{if(e.target.closest('.pin'))return;d=[e.clientX,e.clientY,v[0],v[1]];svg.setPointerCapture(e.pointerId)});
+    svg.addEventListener('pointermove',e=>{if(!d)return;const s=v[2]/svg.clientWidth;v[0]=d[2]-(e.clientX-d[0])*s;v[1]=d[3]-(e.clientY-d[1])*s;setv()});
+    svg.addEventListener('pointerup',()=>d=null);svg.addEventListener('pointercancel',()=>d=null);
+    svg.addEventListener('wheel',e=>{e.preventDefault();const b=svg.getBoundingClientRect(),s=v[2]/b.width;zoom(e.deltaY<0?.85:1.18,v[0]+(e.clientX-b.left)*s,v[1]+(e.clientY-b.top)*s)},{passive:false})}
+  el.querySelectorAll('.pin').forEach(g=>{g.onclick=()=>openSheet(+g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(+g.dataset.id)}}});
+}
+
+/* ---------- cartes de lieux ---------- */
+const card=p=>`<div class="card"><div class="ico" style="background:${CATS[p.cat][1]}">${ico(p.cat)}</div>
+<button class="open" data-id="${p.id}"><h3>${esc(p.nom)}</h3><div class="meta">${esc(p.lieu||p.ile)} · ${esc(p.duree)}${p.tarif?' · '+esc(p.tarif):''}</div><div style="font-size:14px">${stars(p.note)}${p.resa>=2?' <span class="tag">Réserver</span>':''}${p.diff?' <span class="tag">'+esc(p.diff)+'</span>':''}</div></button>
+${p.lat?`<a class="btn go" href="${dirUrl(p)}" target="_blank" rel="noopener" aria-label="M'y rendre : ${esc(p.nom)}">Y aller</a>`:'<span></span>'}</div>`;
+const bindOpen=root=>root.querySelectorAll('.open').forEach(b=>b.onclick=()=>openSheet(+b.dataset.id));
+
+/* ---------- programme ---------- */
+const DAYS=[...new Set(P.flatMap(p=>p.jours))].sort((a,b)=>parseInt(a.slice(1))-parseInt(b.slice(1)));
+let day=store.get('day','J1');if(!DAYS.includes(day))day='J1';
+function renderDay(){
+  $('days').innerHTML=DAYS.map(d=>`<button class="chip" aria-pressed="${d===day}" data-d="${d}">Jour ${d.slice(1)}</button>`).join('');
+  $('days').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{day=b.dataset.d;store.set('day',day);renderDay()});
+  const L=P.filter(p=>p.jours.includes(day));
+  const isl=[...new Set(L.map(p=>p.ile))];
+  $('dtitle').textContent='Jour '+day.slice(1)+' · '+isl.join(' et ');
+  $('dsub').textContent=L.length+' étape'+(L.length>1?'s':'');
+  $('dlist').innerHTML=L.map((p,i)=>card(p).replace('<div class="ico"',`<div class="ico" title="Étape ${i+1}"`)).join('');
+  bindOpen($('dlist'));
+  mapSVG($('daymap'),L.filter(p=>p.lat),{fit:1,num:1});
+  $('gpxday').onclick=()=>copyGPX(L,'Guadeloupe jour '+day.slice(1));
+}
+
+/* ---------- carte complète ---------- */
+let mcat=new Set(Object.keys(CATS));
+function renderBig(){
+  $('mcats').innerHTML=Object.entries(CATS).map(([k,[l,c]])=>`<button class="chip" aria-pressed="${mcat.has(k)}" data-c="${k}"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};margin-right:6px"></i>${l}</button>`).join('');
+  $('mcats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.c;mcat.has(k)?mcat.delete(k):mcat.add(k);renderBig()});
+  mapSVG($('bigmap'),P.filter(p=>p.lat&&mcat.has(p.cat)),{ctl:1});
+}
+
+/* ---------- liste + filtres ---------- */
+let lcat='',lisl='';
+const ISLES=['Grande-Terre','Basse-Terre','Les Saintes','Marie-Galante','Grand Cul-de-Sac marin'];
+function score(p){let s=p.note*2;if(prefs){if(prefs.interets?.length&&prefs.interets.includes(p.cat))s+=4;if(prefs.budget==='serre')s-=price(p)/15;if(prefs.budget==='confort')s+=0}return s}
+function visible(p){if(prefs?.physique==='doux'&&p.diff==='Difficile')return false;return true}
+function renderList(){
+  $('icats').innerHTML=['',...ISLES].map(i=>`<button class="chip" aria-pressed="${i===lisl}" data-i="${i}">${i||'Toutes les îles'}</button>`).join('');
+  $('lcats').innerHTML=[['','Tout'],...Object.entries(CATS).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip" aria-pressed="${k===lcat}" data-c="${k}">${l}</button>`).join('');
+  $('icats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{lisl=b.dataset.i;renderList()});
+  $('lcats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{lcat=b.dataset.c;renderList()});
+  const q=$('q').value.trim().toLowerCase(),s=$('sort').value;
+  let L=P.filter(p=>(!lcat||p.cat===lcat)&&(!lisl||p.ile===lisl)&&(!q||(p.nom+' '+p.lieu+' '+p.pres+' '+p.catL).toLowerCase().includes(q)));
+  const hidden=L.filter(p=>!visible(p)).length;L=L.filter(visible);
+  L.sort(s==='note'?(a,b)=>b.note-a.note:s==='prix'?(a,b)=>price(a)-price(b):s==='nom'?(a,b)=>a.nom.localeCompare(b.nom,'fr'):(a,b)=>score(b)-score(a));
+  $('lcount').textContent=L.length+' lieu'+(L.length>1?'x':'')+(hidden?' · '+hidden+' randonnée(s) difficile(s) masquée(s) selon votre profil':'');
+  $('llist').innerHTML=L.length?L.map(card).join(''):'<div class="empty">Aucun lieu ne correspond. Essayez un autre mot ou retirez un filtre.</div>';
+  bindOpen($('llist'));
+}
+$('q').addEventListener('input',renderList);$('sort').addEventListener('change',renderList);
+
+/* ---------- favoris ---------- */
+function renderFav(){
+  const L=P.filter(p=>fav.has(p.id));
+  $('flist').innerHTML=L.length?L.map(card).join(''):'<div class="empty"><b>Pas encore de favoris.</b><br>Ouvrez une fiche et touchez « Ajouter aux favoris » pour composer votre propre itinéraire.</div>';
+  bindOpen($('flist'));
+}
+$('gpxfav').onclick=()=>copyGPX(P.filter(p=>fav.has(p.id)),'Mes favoris Guadeloupe');
+
+function copyGPX(L,name){
+  L=L.filter(p=>p.lat);if(!L.length)return toast('Aucun lieu à exporter');
+  const x='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Gwada carnet de route" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>'+esc(name)+'</name></metadata>\n'+L.map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.nom)}</name><desc>${esc(p.lieu)} – position approximative</desc></wpt>`).join('\n')+'\n</gpx>';
+  navigator.clipboard?.writeText(x).then(()=>toast('GPX copié : collez-le dans un fichier .gpx'),()=>showText(x)) ?? showText(x);
+}
+function showText(x){const d=$('sheet');d.innerHTML=`<div class="body"><h2>GPX</h2><p class="mute">Copiez ce texte et enregistrez-le dans un fichier .gpx (OsmAnd, Maps.me, Garmin…).</p><textarea readonly>${esc(x)}</textarea><button class="btn" id="cl">Fermer</button></div>`;$('cl').onclick=()=>d.close();d.showModal()}
+
+/* ---------- fiche ---------- */
+function art(p){const c=CATS[p.cat][1];return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#063f46"/></linearGradient></defs><rect width="400" height="150" fill="url(#g)"/><circle cx="330" cy="40" r="26" fill="#f2b705" opacity=".9"/><path d="M0 110 Q60 70 120 95 T240 90 T400 80 V150 H0Z" fill="#000" opacity=".18"/><path d="M0 128 Q50 118 100 128 T200 128 T300 128 T400 126 V150 H0Z" fill="#fff" opacity=".15"/><g transform="translate(300 70) scale(3)" stroke="#fff" stroke-width="1.2" fill="none" opacity=".35">${ICON[p.cat]}</g></svg>`}
+function openSheet(id){
+  const p=P.find(x=>x.id===id);if(!p)return;const d=$('sheet');const isF=fav.has(id);
+  const commons='https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent((p.q||p.nom).split(',')[0]+' Guadeloupe')+'&title=Special:MediaSearch&type=image';
+  d.innerHTML=`<div class="hero">${art(p)}<button class="x" id="sx" aria-label="Fermer">×</button><h2 id="sname">${esc(p.nom)}</h2></div>
+  <div class="body">
+   <div class="row" style="align-items:center"><span class="tag">${esc(CATS[p.cat][0])}</span><span class="tag">${esc(p.ile)}</span>${p.lieu&&p.lieu!==p.ile?`<span class="tag">${esc(p.lieu)}</span>`:''}${p.jours.length?`<span class="tag">Programme : ${p.jours.map(j=>'jour '+j.slice(1)).join(', ')}</span>`:''}</div>
+   ${p.pres?`<p style="margin:0">${esc(p.pres)}</p>`:''}
+   <div class="facts"><div><b>Tarif (tableau)</b>${esc(p.tarif||'—')}</div><div><b>Durée</b>${esc(p.duree||'—')}</div><div><b>Note de Marc</b>${stars(p.note)||'—'}</div>${p.diff?`<div><b>Difficulté</b>${esc(p.diff)}</div>`:''}<div><b>Réservation</b>${['Non nécessaire','Conseillée','Recommandée','Indispensable'][p.resa]}</div></div>
+   ${p.ver?`<div class="note ${/interdit|fermé|vigilance/i.test(p.ver)?'warn':''}"><b>Vérifié par recherche web le 19/12/2026 :</b> ${esc(p.ver)}</div>`:''}
+   ${p.lat?`<div class="row"><a class="btn go" href="${dirUrl(p)}" target="_blank" rel="noopener">M'y rendre</a><a class="btn sea" href="geo:${ll(p)}?q=${ll(p)}(${encodeURIComponent(p.nom)})">Ouvrir dans mon GPS</a><a class="btn" href="https://maps.apple.com/?daddr=${encodeURIComponent((p.q||p.nom)+', Guadeloupe')}" target="_blank" rel="noopener">Apple Plans</a><a class="btn" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=15/${p.lat}/${p.lon}" target="_blank" rel="noopener">OpenStreetMap</a></div>
+   <p class="mute" style="margin:0;font-size:14px">Position approximative : <code>${ll(p)}</code> <button class="btn" id="cp" style="min-height:36px;padding:0 10px">Copier</button><br>« M'y rendre » cherche « ${esc(p.q)} » dans Google Maps. C'est plus fiable que ces coordonnées.</p>`:'<div class="note">Pas de lieu fixe : se renseigner sur place ou dans l\'agenda de l\'office de tourisme.</div>'}
+   <div class="row">${p.url?`<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Lien du tableau</a>`:''}${p.alt?`<a class="btn" href="${esc(p.alt)}" target="_blank" rel="noopener">Lien conseillé</a>`:''}<a class="btn" href="${commons}" target="_blank" rel="noopener">Photos libres de droits</a></div>
+   <p class="mute" style="margin:0;font-size:13px">État du lien : ${esc(p.st)}. ${esc(p.just)}</p>
+   <button class="btn ${isF?'':'sea'}" id="fv">${isF?'Retirer des favoris':'Ajouter aux favoris'}</button>
+  </div>`;
+  $('sx').onclick=()=>d.close();
+  $('fv').onclick=()=>{fav.has(id)?fav.delete(id):fav.add(id);store.set('fav',[...fav]);openSheet(id);renderFav();toast(fav.has(id)?'Ajouté aux favoris':'Retiré des favoris')};
+  $('cp')&&($('cp').onclick=()=>navigator.clipboard?.writeText(ll(p)).then(()=>toast('Coordonnées copiées'),()=>toast(ll(p))));
+  if(!d.open)d.showModal();d.scrollTop=0;
+}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')e.target.close()});
+
+/* ---------- QCM ---------- */
+const QS=[
+ {k:'profil',t:'Vous voyagez…',w:'Pour adapter les activités proposées.',o:[['famille','En famille avec enfants',1],['couple','En couple'],['amis','Entre amis'],['solo','Seul·e']]},
+ {k:'duree',t:'Durée du séjour',w:'Le programme de Marc tient sur 15 jours.',o:[['7','Une semaine'],['10','10 jours'],['15','15 jours',1],['21','3 semaines et plus']]},
+ {k:'rythme',t:'Rythme souhaité',w:'Deux temps forts par jour, c\'est l\'équilibre avec la chaleur et la route.',o:[['calme','Tranquille : 1 activité par jour'],['equilibre','Équilibré : 2 à 3 activités',1],['intense','Intense : on voit tout']]},
+ {k:'budget',t:'Budget activités',w:'Plus de la moitié des lieux du tableau sont gratuits.',o:[['serre','Serré : priorité aux lieux gratuits'],['moyen','Moyen : 1 ou 2 excursions payantes',1],['confort','Confort : excursions en bateau incluses']]},
+ {k:'interets',m:1,t:'Centres d\'intérêt',w:'Ces lieux remontent en tête du tri « Pour vous ».',o:[['plage','Plages',1],['marin','Snorkeling, plongée',1],['rando','Randonnées, cascades',1],['culture','Culture et musées'],['histoire','Histoire et mémoire'],['gouter','Gastronomie',1],['marche','Marchés'],['soiree','Soirées']]},
+ {k:'physique',t:'Niveau physique',w:'Le niveau « doux » masque les randonnées difficiles (Soufrière, chutes Moreau).',o:[['doux','Doux : courtes marches'],['moyen','Moyen : 2 à 3 h de marche',1],['sportif','Sportif : dénivelé bienvenu']]},
+ {k:'transport',t:'Transport sur place',w:'Les bus sont rares : sans voiture, une grande partie des sites restent hors de portée.',o:[['voiture','Voiture de location',1],['bus','Bus et taxis'],['excursions','Excursions organisées']]},
+ {k:'mobilite',t:'Besoins d\'accessibilité',w:'Pour signaler les sentiers et les embarquements.',o:[['aucun','Aucun',1],['poussette','Poussette'],['pmr','Fauteuil, mobilité réduite']]},
+ {k:'saison',t:'Période du voyage',w:'Décembre à avril : saison sèche (carême). De juin à novembre : saison des pluies et des cyclones.',o:[['careme','Décembre à avril',1],['mai','Mai et juin'],['hivernage','Juillet à novembre']]},
+ {k:'resa',t:'Réservations',w:'Catamaran, Petite-Terre et plongée affichent souvent complet.',o:[['avance','Je réserve à l\'avance les incontournables',1],['libre','Au jour le jour']]},
+ {k:'langue',t:'Langue',w:'',o:[['fr','Français',1],['en','English'],['es','Español']]},
+ {k:'alim',m:1,t:'Contraintes alimentaires et santé',w:'Pour les suggestions de « Ce qu\'il faut goûter ».',o:[['aucune','Aucune',1],['vege','Végétarien'],['pimente','Pas de piment'],['allergies','Allergies (fruits de mer…)']]},
+ {k:'photo',t:'Les photos, ça compte ?',w:'Pour mettre en avant les points de vue et les couchers de soleil.',o:[['oui','Oui, spots photo et couchers de soleil',1],['peu','Peu importe']]}];
+const DEF=Object.fromEntries(QS.map(q=>[q.k,q.m?q.o.filter(o=>o[2]).map(o=>o[0]):q.o.find(o=>o[2])[0]]));
+if(!prefs)prefs=DEF;
+function renderQ(){
+  $('qf').innerHTML=QS.map(q=>`<fieldset class="q" style="border:0;padding:0;margin:0 0 16px"><legend><h3>${q.t}</h3></legend>${q.w?`<p class="why">${q.w}</p>`:''}<div class="chips" style="flex-wrap:wrap;overflow:visible">${q.o.map(o=>{const on=q.m?(prefs[q.k]||[]).includes(o[0]):prefs[q.k]===o[0];return `<button type="button" class="chip" aria-pressed="${on}" data-k="${q.k}" data-v="${o[0]}" data-m="${q.m?1:''}">${o[1]}${o[2]?' ★':''}</button>`}).join('')}</div></fieldset>`).join('')+'<button type="button" class="btn" id="qreset">Revenir aux recommandations ★</button>';
+  $('qf').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const {k,v,m}=b.dataset;if(m){const a=new Set(prefs[k]||[]);a.has(v)?a.delete(v):a.add(v);prefs[k]=[...a]}else prefs[k]=v;store.set('prefs',prefs);renderQ();renderList()});
+  $('qreset').onclick=()=>{prefs=JSON.parse(JSON.stringify(DEF));store.set('prefs',prefs);renderQ();renderList();toast('Recommandations rétablies')};
+}
+
+/* ---------- goûter + valise ---------- */
+$('food').innerHTML=Object.entries(FOOD).map(([k,v])=>`<p style="margin:0 0 8px"><b>${esc(k)} :</b> ${v.map(esc).join(' · ')}</p>`).join('');
+let vdone=new Set(store.get('valise',[]));
+function renderVal(){
+  const all=Object.values(VALISE).flat();
+  $('vcount').textContent=`${all.filter(x=>vdone.has(x)).length}/${all.length}`;
+  $('valise').innerHTML=Object.entries(VALISE).map(([k,v])=>`<p style="margin:10px 0 2px;font-weight:600">${esc(k)}</p>`+v.map((x,i)=>`<label class="chk ${vdone.has(x)?'done':''}"><input type="checkbox" id="v-${k.slice(0,3)}-${i}" data-x="${esc(x)}" ${vdone.has(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')).join('');
+  $('valise').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?vdone.add(c.dataset.x):vdone.delete(c.dataset.x);store.set('valise',[...vdone]);renderVal()});
+}
+
+/* ---------- routage ---------- */
+const VIEWS=['programme','carte','lieux','favoris','plus'];let drawn={};
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'programme';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.dataset.v===v&&a.setAttribute('aria-current','page'));
+  if(v==='carte'&&!drawn.c){renderBig();drawn.c=1}
+}
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#llist',P.map(p=>({Nom:p.nom,Catégorie:p.catL,Île:p.ile,Commune:p.lieu,Tarif:p.tarif,Durée:p.duree,'Note Marc':p.note,Jours:p.jours.join(' '),GPS:p.lat?ll(p):'',Itinéraire:p.lat?dirUrl(p):'',Site:p.url,'Lien conseillé':p.alt,Favori:fav.has(p.id)?'oui':''}))));
+renderDay();renderList();renderFav();renderQ();renderVal();route();
+}
+</script>
+</body>
+</html>
