@@ -208,3 +208,5 @@ renderBig=function(){
 };
 addEventListener('resize',()=>{if(document.body.dataset.v==='carte'&&$('bigmap').querySelector('svg')){cDims();cFit(null)}});
 addEventListener('hashchange',()=>{if(location.hash==='#carte'&&drawn.c){cDims();cThemes();cAmb();cRoutes();if(!cIsl)cBottom();setTimeout(cPins,50)}});
+
+function cFocusOn(id){const p=byId(id);if(!p||!p.lat||!$('bigmap').querySelector('svg'))return;cIsl=null;cSel=id;cBottom();const s=cSafe(),w=FULL[2]*.22,k=w/s.r.width,[x,y]=pj(p.lon,p.lat);cAnim([x-w/2,y-(s.top+(s.r.height-s.top-s.bot)/2)*k,w,s.r.height*k]);const c=$('cbot').querySelector(`.ccard[data-id="${id}"]`);if(c){cSup=1;c.scrollIntoView({inline:'center',block:'nearest'});setTimeout(()=>cSup=0,600)}}

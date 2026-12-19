@@ -416,3 +416,18 @@ rep("family=Inter:wght@400;500;600&display=swap", "family=Inter:wght@400;500;600
 rep("/* ---------- routage ---------- */", open(SP + 'carte.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'carte.css').read() + "</style>")
 open(F, 'w').write(S); print('carte ok')
+S = open(F).read()
+# ---- fiche d'un lieu : immersive, ticket à pictos, badge, mot de Marc, mini-carte, bon à savoir, vraies photos ----
+import json as _j, os as _os
+_i = S.find('const PHOTOS=') + 13; _k = S.find(';\n', _i)
+_PH = _j.loads(S[_i:_k])
+for _id, _L in _PH.items():
+    for _n, _x in enumerate(_L):
+        for _ext in ('jpg', 'png'):
+            _f = 'img/c/%s_%d.%s' % (_id, _n, _ext)
+            if _os.path.exists(ROOT + '/app/' + _f) and open(ROOT + '/app/' + _f, 'rb').read(3) in (b'\xff\xd8\xff', b'\x89PN'):
+                _x.append(_f)
+S = S[:_i] + _j.dumps(_PH, ensure_ascii=False) + S[_k:]
+rep("/* ---------- routage ---------- */", open(SP + 'fiche.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'fiche.css').read() + "</style>")
+open(F, 'w').write(S); print('fiche ok')

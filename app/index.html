@@ -388,6 +388,84 @@ body[data-v=carte]{overflow:hidden}
 :root[data-theme=dark] #v-carte .mapbox.big{background:radial-gradient(120% 90% at 45% 45%,#2c5f63 0,#1d4a50 45%,#123a40 100%)}
 @media(prefers-reduced-motion:reduce){.cme circle:first-child,.cpost,.clay{animation:none}}
 @media(min-width:900px){.ccard{width:300px}.ctop{padding-left:20px}.cpost{margin-left:20px}}
+/* ---- fiche d'un lieu ---- */
+dialog.fiche{height:100dvh;max-height:100dvh;width:100%;max-width:100%;margin:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+dialog.fiche[open]{display:flex}
+.fsc{flex:1;overflow:auto;overscroll-behavior:contain;position:relative}
+.fsc.fin-r{animation:fsr .32s ease-out}.fsc.fin-l{animation:fsl .32s ease-out}
+@keyframes fsr{from{transform:translateX(40px);opacity:.3}}@keyframes fsl{from{transform:translateX(-40px);opacity:.3}}
+.fhero{height:clamp(260px,46vh,400px)!important;align-items:flex-end;padding:0!important}
+.fhero img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fhov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 45%,rgba(3,25,28,.85) 100%);pointer-events:none}
+.fhero .badge{z-index:2;top:14px!important;left:14px!important}
+.fht{position:relative;z-index:1;padding:18px 18px 16px;width:100%}.fht h2{margin:6px 0 2px;color:#fff;font-size:clamp(28px,7vw,40px);line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.4)}.fht p{margin:0;color:rgba(255,255,255,.9);font-size:15px}
+.fcat{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--c);color:#fff;font-size:13px;font-weight:700}.fcat svg{width:22px;height:22px;padding:3px;border-radius:50%;background:rgba(255,255,255,.22)}
+.fhero .hsw{z-index:3;bottom:auto!important;top:62px;right:12px}
+.fnav{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:rgba(0,0,0,.4);color:#fff;font-size:13px;font-weight:600;backdrop-filter:blur(6px)}
+.fnav button{width:34px;height:34px;border-radius:50%;border:0;background:none;color:#fff;display:grid;place-items:center}.fnav button:disabled{opacity:.3}.fnav .fi{width:18px;height:18px}
+.fmini{position:sticky;top:0;z-index:4;height:0;overflow:visible;pointer-events:none}
+.fmini b{display:block;padding:12px 60px 12px 16px;background:var(--bg);border-bottom:1px solid var(--line);font:700 17px Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translateY(-100%);transition:transform .25s}
+.fmini.on b{transform:none}
+.fbody{padding:14px 16px 24px;display:grid;gap:14px}
+.fi{width:22px;height:22px;flex:none}
+.falert{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;border-radius:14px;background:light-dark(#fdecef,#3a1c22);color:light-dark(#9b1c31,#ffb3c0);text-align:left;font-size:14px;font-weight:600}
+.falert span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* badge coup de cœur */
+.fbg{border-radius:16px;background:linear-gradient(135deg,light-dark(#fff4d6,#3a3010),light-dark(#ffe9ee,#3a1c26));padding:0}
+.fbg>summary,.fbg:not(details){list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;cursor:pointer}.fbg>summary::-webkit-details-marker{display:none}
+.fmk{color:#e0a100;font-size:18px;letter-spacing:1px;display:flex;align-items:baseline;gap:4px}.fmk i{font-style:normal;color:light-dark(#d9cfb8,#5a523f)}.fmk small,.fwb small{font-size:12px;color:var(--mute);letter-spacing:0}
+.fwb{display:flex;align-items:baseline;gap:5px}.fwb b{font-size:17px}
+.fpt{margin-left:auto;padding:4px 10px;border-radius:999px;background:var(--hib);color:#fff;font-size:13px}.fpt b{font-size:15px}
+.fmore{font-size:12px;color:var(--mute);text-decoration:underline}
+.fsrc{padding:0 14px 10px;font-size:13.5px}.fsrc p{margin:4px 0}
+/* ticket à pictos */
+.ftk{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));border:1.5px dashed light-dark(#cdbf9d,#5d5440);border-radius:18px;background:light-dark(#fffaf0,#22201a);overflow:hidden}
+.ftc{display:flex;flex-direction:column;gap:3px;padding:12px 12px 12px;border-right:1px dashed light-dark(#e2d6bb,#4a4334);border-bottom:1px dashed light-dark(#e2d6bb,#4a4334);min-width:0}
+.ftc .fi{color:var(--sea);width:24px;height:24px}.ftc .fi.rc{color:var(--rc)}
+.ftc small{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}.ftc b{font-size:14.5px;line-height:1.2}.ftc em{font-style:normal;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.ftc a{font-size:13px;font-weight:700;color:var(--hib);text-decoration:none}
+.coins{display:flex;gap:3px}.coins i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px Inter,sans-serif;font-style:normal;border:1.5px solid light-dark(#d9cfb8,#5a523f);color:light-dark(#c7bba0,#5a523f)}.coins i.on{background:#f2b705;border-color:#d39e00;color:#5a4300}
+.frise{display:block;height:8px;border-radius:4px;background:light-dark(#efe6d2,#3a3428);overflow:hidden;margin:4px 0}.frise i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#f2b705,#d93a5b)}
+.dots{display:flex;gap:4px;margin:3px 0}.dots i{width:14px;height:14px;border-radius:50%;background:light-dark(#e6dcc6,#3e382c)}.dots i.on{background:#3f8a3c}.dots.resa i.on{background:#7b4bb7}
+/* le mot de Marc */
+.fquote{margin:0;padding:14px 18px 12px;border-radius:18px;background:light-dark(#fbf6ea,#24221c);position:relative}
+.fquote::before{content:"“";position:absolute;top:-14px;left:10px;font:700 64px/1 Georgia,serif;color:#f2b705}
+.fquote blockquote{margin:0;font:600 23px/1.25 Caveat,'Segoe Print','Bradley Hand',cursive;color:light-dark(#3b3020,#efe2c4)}
+.fquote figcaption{margin-top:6px;text-align:right;font:700 18px Caveat,cursive;color:var(--sea)}
+/* mini-carte */
+.fmap{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:18px;background:linear-gradient(135deg,#d9f2ee,#a9dcdc);color:#0b3b40;text-align:left}
+.fmap svg{width:46%;max-width:200px;aspect-ratio:300/165;border-radius:12px;background:radial-gradient(#e6f7f3,#b5e2e0);flex:none}
+.fmt{display:flex;flex-direction:column;gap:2px;min-width:0}.fmt b{font:700 24px/1 Caveat,cursive}.fmt>span{font-size:13.5px}.fmr{font-weight:700;color:#0b4f57;margin-top:4px}
+/* bon à savoir */
+.fgood{border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.fgood>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}.fgood>summary::-webkit-details-marker{display:none}
+.fgood>summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}.fgood[open]>summary::after{transform:rotate(-135deg)}
+.fgood>summary span{display:flex;flex-direction:column}.fgood>summary small{color:var(--mute);font-size:13px}.fgood>summary .fi{color:var(--sea)}
+.fgr{display:flex;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.45}.fgr .fi{color:var(--sea);margin-top:1px}.fgr b{display:block;margin-bottom:2px}.fgr.warn .fi,.fgr.warn b{color:var(--hib)}
+.fnote{margin:0 0 6px}.fln{color:var(--sea);font-weight:600}
+/* sections */
+.fsec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px}.fsec h3 .fi{color:var(--hib)}
+.fph{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.fph a{flex:none;width:200px;scroll-snap-align:start;text-decoration:none;color:inherit}.fph img{width:200px;height:134px;object-fit:cover;border-radius:12px;display:block;background:var(--sea2)}
+.fph span{display:block;font-size:13.5px;font-weight:600;margin-top:4px}.fph small{display:block;font-size:11.5px;color:var(--mute)}
+.fpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fpl a{padding:6px 12px;border-radius:999px;background:var(--sea2);color:inherit;text-decoration:none;font-size:13.5px}
+.fcap{margin:6px 0 0;font-size:12.5px;color:var(--mute)}
+.fcb{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.fcc{flex:none;width:160px;position:relative}.fco{display:flex;flex-direction:column;gap:3px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left}
+.fco img{width:160px;height:104px;object-fit:cover;border-radius:12px}.fco b{font-size:14px;line-height:1.2}.fco span{font-size:12.5px;color:var(--mute)}
+.fca{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--hib);box-shadow:0 2px 8px rgba(0,0,0,.25);display:grid;place-items:center}
+.flinks{display:flex;flex-wrap:wrap;gap:8px}
+/* barre d'actions */
+.fbar{position:relative;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+.fbt{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:0 12px;white-space:nowrap;min-width:0;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.fbt.go{flex:1;background:var(--hib);border-color:var(--hib);color:#fff}.fbt.pg{flex:1}.fbt.pg.on{background:var(--sea2);border-color:var(--sea);color:var(--sea)}
+.fbt.ic{width:46px;padding:0;flex:none}.fbt.ic.on{color:var(--hib);border-color:var(--hib)}.fbt.ic.on svg{fill:currentColor}.fbt.dn.on{color:#2f8a3b;border-color:#2f8a3b;background:light-dark(#e8f5e6,#1d3320)}.fbt.dn.on svg{fill:none;stroke-width:3}
+.fdm{position:absolute;bottom:calc(100% + 6px);right:12px;left:12px;max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:6px;z-index:5}
+.fdm p{margin:6px 10px;font-weight:700}.fdm button{display:flex;justify-content:space-between;width:100%;padding:12px 10px;border:0;border-radius:10px;background:none;color:inherit;font-size:15px}.fdm button:hover{background:var(--sea2)}.fdm button span{color:var(--mute);font-size:13px}.fdm button[aria-checked=true] span{color:var(--sea);font-weight:700}
+@media(prefers-reduced-motion:reduce){.fsc.fin-r,.fsc.fin-l{animation:none}.fmini b{transition:none}}
+@media(min-width:760px){dialog.fiche{height:min(94vh,920px);max-height:94vh;width:min(760px,100%);margin:auto;border-radius:22px}}
+.fbt span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:400px){.fbar{gap:6px;padding-left:10px;padding-right:10px}.fbt{font-size:14px}.fbt.pg span{font-size:13px}}
 </style>
 </head>
 <body>
@@ -895,7 +973,7 @@ function copyGPX(L,name){
 }
 function showText(x,t='GPX',h='Copie ce texte et enregistre-le dans un fichier .gpx (OsmAnd, Maps.me, Garmin…).'){const d=$('sheet');d.innerHTML=`<div class="body"><h2>${esc(t)}</h2><p class="mute">${esc(h)}</p><textarea readonly>${esc(x)}</textarea><button class="btn" id="cl">Fermer</button></div>`;$('cl').onclick=()=>d.close();d.showModal()}
 
-const PHOTOS={"37": [["File:Plage_de_Grande_Anse_in_Deshaies_(5).jpg", "Grande Anse, vue panoramique", "Tournasol7, CC BY 4.0"], ["File:Plage_de_Grande_Anse_vers_le_sud.JPG", "La plage vers le sud et le Gros Morne", "LPLT, CC BY-SA 3.0"], ["Category:Grande_Anse_(Deshaies)", "Toutes les photos de Grande Anse", ""]], "53": [["File:Anse_de_la_Perle_(Guadeloupe).jpg", "Anse de la Perle, Deshaies", ""]], "22": [["File:GUAD-stfranc-pointe-des-chateaux.jpg", "La pointe et ses rochers", "Bgabel, CC BY-SA 3.0"], ["File:Pointedeschateauxasaintfrancois.jpg", "La Pointe des Châteaux, Saint-François", ""], ["Category:Pointe_des_Châteaux", "Toutes les photos", ""]], "46": [["File:Chutesducarbet.jpg", "La première et la deuxième chute", "bobyfume"], ["File:Guadeloupe_-_bassin_paradise_près_des_chutes_du_Carbet.jpg", "Bassin Paradise, près des chutes", "Sylvain Joris, CC BY-SA 4.0"], ["Category:Chutes_du_Carbet", "Toutes les photos", ""]], "48": [["Category:Chutes_Moreau", "Photos des chutes Moreau", ""]], "51": [["File:Sommet_de_la_Soufrière_2.jpg", "Le sommet de la Soufrière", "CC BY-SA 2.0"], ["File:Soufriere_Guadeloupe_Gouffre_Tarissan.JPG", "Le gouffre Tarissan", "GFDL / CC BY-SA 3.0"], ["File:Guadeloupe_123_-_Massif_de_la_Soufrière_1467m_-_Chemin_des_bains_jaunes.jpg", "Le chemin des Bains Jaunes", ""], ["Category:Soufrière,_Guadeloupe", "Toutes les photos", ""]], "34": [["File:Pain_de_sucre_-_Saintes.jpg", "Plage du Pain de Sucre", "Blejuez, CC BY-SA 3.0"], ["File:Pain_Sucre_Saintes.JPG", "Le Pain de Sucre, Terre-de-Haut", "Stéphane Batigne"], ["Category:Pain_de_Sucre_(Les_Saintes)", "Toutes les photos", ""]], "7": [["File:Terre-de-Haut_-_Fort_Napoleon.jpg", "Le bâtiment principal du fort", "P. Hughes, CC BY-SA 4.0"], ["File:Baie_des_Saintes_depuis_le_Fort_Napoléon_des_Saintes.jpg", "La baie des Saintes vue du fort", ""], ["Category:Fort_Napoléon_des_Saintes", "Toutes les photos", ""]], "45": [["Category:Chameau_(Guadeloupe)", "Photos du Chameau", ""]], "14": [["File:Pointe-à-pitre_ACTe_Memorial.jpg", "Le Mémorial sur le site de l'ancienne usine Darboussier", "Filo gèn', CC BY-SA 4.0"], ["File:Mémorial_ACTe.jpg", "Façade du Mémorial ACTe", "Gregor Julien Straube, CC BY-SA 4.0"], ["Category:Mémorial_ACTe", "Toutes les photos", ""]], "31": [["File:Place_marche_Pointe_a_Pitre.jpg", "La place du marché", ""]], "16": [["File:Place_de_la_Victoire_de_Pointe-à-Pitre.JPG", "La place de la Victoire", ""], ["Category:Place_de_la_Victoire_(Pointe-à-Pitre)", "Toutes les photos", ""]], "62": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]], "43": [["Category:Réserve_naturelle_nationale_des_îles_de_la_Petite-Terre", "Photos de la réserve de Petite-Terre", ""]], "42": [["File:Matin_à_la_plage_de_la_caravelle_-_07_2006.JPG", "Matin sur la plage de la Caravelle", "Grook Da Oger"]], "41": [["File:St_Anne_(_Plage_municipale_).jpg", "La plage municipale de Sainte-Anne", ""], ["File:Plage_Sainte_Anne.JPG", "Plage de Sainte-Anne", "KoS"]], "27": [["File:Ilet_du_Gosier_-_Phare_(2).JPG", "Le phare de l'îlet", "Rémi Jouan, CC BY-SA"], ["File:Gosier(Ilet).jpg", "L'îlet du Gosier et son phare", "CC BY-SA 2.0"], ["Category:Îlet_du_Gosier", "Toutes les photos", ""]], "28": [["Category:Saint-Louis_(Guadeloupe)", "Photos de Saint-Louis de Marie-Galante (pas encore de photo de l'Anse Canot)", ""]], "23": [["File:Anse_à_la_Barque.JPG", "Anse à la Barque [à vérifier : il existe deux anses de ce nom]", ""]], "35": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]], "61": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]], "63": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]]};
+const PHOTOS={"37": [["File:Plage_de_Grande_Anse_in_Deshaies_(5).jpg", "Grande Anse, vue panoramique", "Tournasol7, CC BY 4.0", "img/c/37_0.jpg"], ["File:Plage_de_Grande_Anse_vers_le_sud.JPG", "La plage vers le sud et le Gros Morne", "LPLT, CC BY-SA 3.0", "img/c/37_1.jpg"], ["Category:Grande_Anse_(Deshaies)", "Toutes les photos de Grande Anse", ""]], "53": [["File:Anse_de_la_Perle_(Guadeloupe).jpg", "Anse de la Perle, Deshaies", ""]], "22": [["File:GUAD-stfranc-pointe-des-chateaux.jpg", "La pointe et ses rochers", "Bgabel, CC BY-SA 3.0", "img/c/22_0.jpg"], ["File:Pointedeschateauxasaintfrancois.jpg", "La Pointe des Châteaux, Saint-François", ""], ["Category:Pointe_des_Châteaux", "Toutes les photos", ""]], "46": [["File:Chutesducarbet.jpg", "La première et la deuxième chute", "bobyfume"], ["File:Guadeloupe_-_bassin_paradise_près_des_chutes_du_Carbet.jpg", "Bassin Paradise, près des chutes", "Sylvain Joris, CC BY-SA 4.0", "img/c/46_1.jpg"], ["Category:Chutes_du_Carbet", "Toutes les photos", ""]], "48": [["Category:Chutes_Moreau", "Photos des chutes Moreau", ""]], "51": [["File:Sommet_de_la_Soufrière_2.jpg", "Le sommet de la Soufrière", "CC BY-SA 2.0"], ["File:Soufriere_Guadeloupe_Gouffre_Tarissan.JPG", "Le gouffre Tarissan", "GFDL / CC BY-SA 3.0"], ["File:Guadeloupe_123_-_Massif_de_la_Soufrière_1467m_-_Chemin_des_bains_jaunes.jpg", "Le chemin des Bains Jaunes", ""], ["Category:Soufrière,_Guadeloupe", "Toutes les photos", ""]], "34": [["File:Pain_de_sucre_-_Saintes.jpg", "Plage du Pain de Sucre", "Blejuez, CC BY-SA 3.0", "img/c/34_0.jpg"], ["File:Pain_Sucre_Saintes.JPG", "Le Pain de Sucre, Terre-de-Haut", "Stéphane Batigne"], ["Category:Pain_de_Sucre_(Les_Saintes)", "Toutes les photos", ""]], "7": [["File:Terre-de-Haut_-_Fort_Napoleon.jpg", "Le bâtiment principal du fort", "P. Hughes, CC BY-SA 4.0", "img/c/7_0.jpg"], ["File:Baie_des_Saintes_depuis_le_Fort_Napoléon_des_Saintes.jpg", "La baie des Saintes vue du fort", ""], ["Category:Fort_Napoléon_des_Saintes", "Toutes les photos", ""]], "45": [["Category:Chameau_(Guadeloupe)", "Photos du Chameau", ""]], "14": [["File:Pointe-à-pitre_ACTe_Memorial.jpg", "Le Mémorial sur le site de l'ancienne usine Darboussier", "Filo gèn', CC BY-SA 4.0", "img/c/14_0.jpg"], ["File:Mémorial_ACTe.jpg", "Façade du Mémorial ACTe", "Gregor Julien Straube, CC BY-SA 4.0", "img/c/14_1.jpg"], ["Category:Mémorial_ACTe", "Toutes les photos", ""]], "31": [["File:Place_marche_Pointe_a_Pitre.jpg", "La place du marché", ""]], "16": [["File:Place_de_la_Victoire_de_Pointe-à-Pitre.JPG", "La place de la Victoire", ""], ["Category:Place_de_la_Victoire_(Pointe-à-Pitre)", "Toutes les photos", ""]], "62": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]], "43": [["Category:Réserve_naturelle_nationale_des_îles_de_la_Petite-Terre", "Photos de la réserve de Petite-Terre", ""]], "42": [["File:Matin_à_la_plage_de_la_caravelle_-_07_2006.JPG", "Matin sur la plage de la Caravelle", "Grook Da Oger"]], "41": [["File:St_Anne_(_Plage_municipale_).jpg", "La plage municipale de Sainte-Anne", ""], ["File:Plage_Sainte_Anne.JPG", "Plage de Sainte-Anne", "KoS"]], "27": [["File:Ilet_du_Gosier_-_Phare_(2).JPG", "Le phare de l'îlet", "Rémi Jouan, CC BY-SA", "img/c/27_0.jpg"], ["File:Gosier(Ilet).jpg", "L'îlet du Gosier et son phare", "CC BY-SA 2.0"], ["Category:Îlet_du_Gosier", "Toutes les photos", ""]], "28": [["Category:Saint-Louis_(Guadeloupe)", "Photos de Saint-Louis de Marie-Galante (pas encore de photo de l'Anse Canot)", ""]], "23": [["File:Anse_à_la_Barque.JPG", "Anse à la Barque [à vérifier : il existe deux anses de ce nom]", ""]], "35": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]], "61": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]], "63": [["File:Ilet_Pigeon,_Parc_National_de_Guadeloupe.jpg", "Les îlets Pigeon vus de Petite Malendure", ""], ["File:Malendure_et_ilets_pigeon_-_Guadeloupe_-_2006.JPG", "Malendure et les îlets Pigeon", ""], ["Category:Îlets_Pigeon", "Toutes les photos", ""]]};
 /* ---------- horaires, notes web, suggestions (recherche web du 19/12/2026) ---------- */
 const HOURS={"7":{"t":"Tous les jours 9h–12h30 (jours d'ouverture à confirmer)","o":540,"c":750,"d":null,"k":"u","s":"recherche web, plusieurs fiches touristiques"},"8":{"t":"Du mardi au samedi · visites à 9h30, 10h30, 11h30, 14h30 et 15h30","o":570,"c":990,"d":[2,3,4,5,6],"k":"u","s":"whichmuseum.com (non officiel) · tél. 0590 98 25 23, réservation conseillée"},"9":{"t":"Du lundi au vendredi 9h–16h · visite guidée à 10h30 · fermé le week-end et en septembre","o":540,"c":960,"d":[1,2,3,4,5],"k":"u","s":"page de la plantation (non officielle) · tél. 05 90 86 33 06"},"10":{"t":"Sources divergentes : jeudi au samedi 8h–13h, ou lundi au vendredi 8h30–16h et samedi 8h30–13h. Créneau sûr : 8h30–13h","o":510,"c":780,"d":null,"k":"d","s":"lesilesdeguadeloupe.com et guide-tourisme-france.com · tél. 0590 41 14 07"},"13":{"t":"Bâtiment principal fermé · exposition au Pavillon de la Ville jusqu'au 31/12/2026, horaires non trouvés","d":null,"k":"n","s":"recherche web"},"14":{"t":"Du mardi au dimanche 9h–18h · fermé le lundi","o":540,"c":1080,"d":[0,2,3,4,5,6],"k":"u","s":"whichmuseum.com (non daté) · tél. 0590 25 16 00"},"15":{"t":"Tous les jours 9h–18h · dernière entrée 16h30","o":540,"c":1080,"e":990,"d":[0,1,2,3,4,5,6],"k":"c","s":"site du jardin, cité par la recherche (Lonely Planet indique 8h–18h et une fermeture du 1er au 15 septembre) · tél. 0590 95 50 50"},"24":{"t":"9h–18h · dernière entrée 16h30","o":540,"c":1080,"e":990,"d":null,"k":"c","s":"vérifié le 19/12/2026 (fiche existante)"},"25":{"t":"Entrées de 9h à 16h30","o":540,"e":990,"d":null,"k":"c","s":"vérifié le 19/12/2026, 2 sources"},"29":{"t":"Horaires non trouvés : plutôt le matin, à vérifier sur place","d":null,"k":"n","s":"recherche web"},"30":{"t":"Le vendredi en fin d'après-midi · de 16h ou 17h jusqu'à 20h, 21h ou 22h selon les sources · parking de l'Anse Tabarin","o":1020,"c":1200,"d":[5],"k":"d","s":"Routard, Air Caraïbes, communiqué de la mairie du Gosier (déc. 2025)"},"31":{"t":"Du lundi au samedi 6h–14h","o":360,"c":840,"d":[1,2,3,4,5,6],"k":"c","s":"Routard, Lonely Planet (marché Saint-Antoine)"},"32":{"t":"Le jeudi à partir de 18h · Espace Valette, près du stade","o":1080,"d":[4],"k":"c","s":"Air Caraïbes, forum Routard"},"60":{"t":"Le soir, environ 19h–22h · jour de fermeture différent selon les sources (jeudi ou dimanche)","o":1140,"c":1320,"d":null,"k":"d","s":"foodle.pro, lesilesdeguadeloupe.com · tél. 0690 75 50 27"},"59":{"t":"Horaires non trouvés · tél. 0690 75 34 84 (face à la plage de la Porte d'Enfer)","d":null,"k":"n","s":"aroundus.com (fiche mise à jour en déc. 2025)"},"65":{"t":"Seul horaire trouvé : dimanche 9h–13h · autres jours non indiqués","d":null,"k":"u","s":"lesilesdeguadeloupe.com · tél. 0590 25 42 20"},"69":{"t":"Horaires non trouvés · des visiteurs le trouvent souvent fermé · tél. 0590 92 91 88","d":null,"k":"n","s":"guide-tourisme-france.com, avis Wanderlog"}};
 const WEB={"60":[{"v":4.4,"n":394,"s":"Wanderlog","u":"https://wanderlog.com/list/geoCategory/205683"}]};
@@ -1534,6 +1612,128 @@ renderBig=function(){
 };
 addEventListener('resize',()=>{if(document.body.dataset.v==='carte'&&$('bigmap').querySelector('svg')){cDims();cFit(null)}});
 addEventListener('hashchange',()=>{if(location.hash==='#carte'&&drawn.c){cDims();cThemes();cAmb();cRoutes();if(!cIsl)cBottom();setTimeout(cPins,50)}});
+
+function cFocusOn(id){const p=byId(id);if(!p||!p.lat||!$('bigmap').querySelector('svg'))return;cIsl=null;cSel=id;cBottom();const s=cSafe(),w=FULL[2]*.22,k=w/s.r.width,[x,y]=pj(p.lon,p.lat);cAnim([x-w/2,y-(s.top+(s.r.height-s.top-s.bot)/2)*k,w,s.r.height*k]);const c=$('cbot').querySelector(`.ccard[data-id="${id}"]`);if(c){cSup=1;c.scrollIntoView({inline:'center',block:'nearest'});setTimeout(()=>cSup=0,600)}}
+
+/* ---------- fiche d'un lieu : immersive, ticket à pictos, barre d'actions ---------- */
+let fList=[],fIdx=0;
+const FI={
+ euro:'<path d="M17 6.5A7 7 0 1 0 17 17.5"/><path d="M4 10h9M4 14h9"/>',
+ time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ foot:'<path d="M8 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6 15h4v3a2 2 0 0 1-4 0zM16 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM14 19h4v1a2 2 0 0 1-4 0z"/>',
+ rain:'<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 1-4 0"/>',
+ tick:'<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z" transform="translate(0 2)"/><path d="M9 6v12" stroke-dasharray="2 2"/>',
+ go:'<path d="m3 11 18-8-8 18-2-8z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ heart:'<path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.9 1.2 5.4 3.1 1.5-1.9 3.3-3.1 5.4-3.1 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/>',
+ phone:'<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+ web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ alert:'<path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17v.5"/>',
+ left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',cam:'<path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.5"/>'};
+const fi=(k,c='')=>`<svg class="fi ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FI[k]}</svg>`;
+const RCOL={abri:'#2f8a3b',mi:'#d08a00',reporter:'#e06a1b',eviter:'#d93a3a'};
+const RESA=[['Libre','Pas besoin de réserver'],['Conseillée','Mieux vaut réserver'],['Recommandée','Réserver à l\'avance'],['Indispensable','À réserver absolument']];
+const fAlert=p=>p.ver&&/interdit|fermé|vigilance/i.test(p.ver)?p.ver:'';
+function fListFrom(id){const v=document.querySelector('section.view.on');if(!v)return [id];
+  const ids=[...v.querySelectorAll('[data-id],[data-open]')].map(e=>+(e.dataset.id||e.dataset.open)).filter((x,i,a)=>x&&a.indexOf(x)===i&&P.some(p=>p.id===x));
+  return ids.includes(id)?ids:[id]}
+function fCoins(p){if(!p.tarif)return {n:-1,l:'Non indiqué'};const v=price(p);return v===0?{n:0,l:'Gratuit'}:v<20?{n:1,l:'Petit budget'}:v<60?{n:2,l:'Budget moyen'}:{n:3,l:'Sortie plaisir'}}
+function fDur(p){const m=durMin(p.duree);return {m,l:!m?'—':m<=120?'Courte visite':m<=270?'Demi-journée':'Journée'}}
+function fEff(p){const d=(p.diff||'').toLowerCase();return d.startsWith('fac')?1:d.startsWith('mod')?2:d.startsWith('dif')?3:0}
+function fTicket(p){const c=fCoins(p),d=fDur(p),e=fEff(p),r=rainOf(p),ct=CT[p.id],book=ct&&ct.web&&ct.k==='b';
+  return `<div class="ftk" role="list">
+   <div class="ftc" role="listitem">${fi('euro')}<small>Budget</small><span class="coins" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=c.n?'on':''}">€</i>`).join('')}</span><b>${c.l}</b><em>${esc(p.tarif||'—')}</em></div>
+   <div class="ftc" role="listitem">${fi('time')}<small>Durée</small><span class="frise" aria-hidden="true"><i style="width:${Math.min(100,(d.m||0)/600*100)}%"></i></span><b>${d.l}</b><em>${esc(p.duree||'—')}</em></div>
+   ${e?`<div class="ftc" role="listitem">${fi('foot')}<small>Effort</small><span class="dots" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=e?'on':''}"></i>`).join('')}</span><b>${esc(p.diff)}</b></div>`:''}
+   <div class="ftc" role="listitem" style="--rc:${RCOL[r]}">${fi('rain','rc')}<small>S'il pleut</small><b style="color:var(--rc)">${RAINTXT[r][0]}</b></div>
+   <div class="ftc" role="listitem">${fi('tick')}<small>Réservation</small><span class="dots resa" aria-hidden="true">${[1,2,3].map(i=>`<i class="${i<=p.resa?'on':''}"></i>`).join('')}</span><b>${RESA[p.resa][0]}</b>${book?`<a href="${esc(ct.web)}" target="_blank" rel="noopener">Réserver ›</a>`:''}</div>
+  </div>`}
+function fBadge(p){const r=webR(p),a=avg(r),n=r.reduce((s,x)=>s+(x.n||0),0),m=match(p),mk=!p.nouv&&p.note;
+  if(!mk&&!a)return `<div class="fbg"><span class="fpt"><b>${m} %</b> pour toi</span></div>`;
+  return `<details class="fbg"><summary>${mk?`<span class="fmk" aria-label="Note de Marc : ${p.note} sur 5">${'★'.repeat(p.note)}<i>${'★'.repeat(5-p.note)}</i><small>Marc</small></span>`:''}${a?`<span class="fwb"><b>${String(a).replace('.',',')} ★</b><small>${n.toLocaleString('fr-FR')} avis web</small></span>`:''}<span class="fpt"><b>${m} %</b> pour toi</span><span class="fmore">Sources</span></summary>
+   <div class="fsrc">${mk?`<p>★ <b>Note de Marc</b> : ${p.note}/5 dans son tableau.</p>`:''}${r.map(x=>`<p><a href="${x.u}" target="_blank" rel="noopener">${esc(x.s)}</a> : ${String(x.v).replace('.',',')}/5 (${(x.n||0).toLocaleString('fr-FR')} avis)</p>`).join('')}<p><b>Pour toi</b> : score calculé selon ton profil (envies, budget, niveau, voyageurs).</p></div></details>`}
+function fMini(p){if(!p.lat)return '';const isl=CISL.filter(x=>x[1]===cIsle(p)).map(x=>GP[x[0]]).flat();
+  const pts=(isl.length?isl:GP.flat()).map(([lo,la])=>pj(lo,la)),[px,py]=pj(p.lon,p.lat);let x0=Math.min(...pts.map(a=>a[0]),px),x1=Math.max(...pts.map(a=>a[0]),px),y0=Math.min(...pts.map(a=>a[1]),py),y1=Math.max(...pts.map(a=>a[1]),py);
+  const w=(x1-x0)*1.25+20,h=Math.max((y1-y0)*1.25+20,w*.55),cx=(x0+x1)/2,cy=(y0+y1)/2,vb=[cx-Math.max(w,h/.55)/2,cy-h/2,Math.max(w,h/.55),h],s=vb[2]/300;
+  const H=uniqBases()[0],lg=H?leg(home(H),p):null,isle=cIsle(p);
+  return `<button type="button" class="fmap" id="fmap" aria-label="Voir ${esc(p.nom)} sur la carte"><svg viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" aria-hidden="true"><defs><filter id="fmE"><feTurbulence type="fractalNoise" baseFrequency="${(.06/s).toFixed(3)}" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="${3*s}"/></filter></defs>
+   <path d="${coast}" fill="none" stroke="#d6f4ee" stroke-width="${10*s}" stroke-linejoin="round" opacity=".9"/><path d="${coast}" fill="#f1e2bd" filter="url(#fmE)"/><path d="${coast}" fill="none" stroke="#b8894a" stroke-width="${1.1*s}" opacity=".5"/>
+   <g transform="translate(${px} ${py}) scale(${s})"><circle r="16" fill="#d93a5b" opacity=".2"/><path d="M0 0C-4-7-11-10-11-19A11 11 0 1 1 11-19C11-10 4-7 0 0Z" fill="#d93a5b" stroke="#fff" stroke-width="2"/><circle cy="-19" r="4" fill="#fff"/></g></svg>
+   <span class="fmt"><b>${esc(isle)}</b><span>${esc(p.lieu&&p.lieu!==isle?p.lieu:'')}</span>${lg?`<span class="fmr">${lg.t==='bateau'?'Traversée en bateau depuis ton logement':'≈ '+dur(lg.min)+' de route depuis ton logement'}</span>`:'<span class="fmr">Voir sur la carte ›</span>'}</span></button>`}
+function fGood(p){const h=hoursOf(p),k=HK[h.k],r=rainOf(p),ct=CT[p.id],tl=t=>t.replace(/\s/g,''),notes=sheetNotes(p);
+  const row=(ic,t,b,c='')=>`<div class="fgr ${c}">${fi(ic)}<div><b>${t}</b><div>${b}</div></div></div>`;
+  return `<details class="fgood"${fAlert(p)?' id="fgood"':''}><summary>${fi('info')}<span><b>Bon à savoir</b><small>Horaires, pluie, contact${p.ver?', vérifications':''}</small></span></summary>
+   ${row('clock','Horaires',`<span class="rt rt-${k[1]}">${k[0]}</span> ${esc(h.t)}${h.k!=='l'?' <small class="mute">[À VÉRIFIER] avant de partir.</small>':''}`)}
+   ${row('rain','S\'il pleut',`<span style="color:${RCOL[r]};font-weight:700">${RAINTXT[r][0]}.</span> ${esc(RAINX[p.id]||RAINTXT[r][1])}`)}
+   ${p.ver?row('check','Vérifié le 19/12/2026',esc(p.ver),fAlert(p)?'warn':''):''}
+   ${p.fix?row('info','À savoir sur place',esc(p.fix)):''}
+   ${notes?`<div class="fgr">${fi('info')}<div>${notes.replace(/class="note[^"]*"/g,'class="fnote"')}</div></div>`:''}
+   ${ct?row('phone','Contact',`${(ct.tel||[]).map(t=>`<a class="fln" href="tel:${tl(t)}">${esc(t)}</a>`).join(' ')}${ct.web?` <a class="fln" href="${esc(ct.web)}" target="_blank" rel="noopener">${ct.k==='b'?'Site du prestataire':'Site officiel'}</a>`:''}<small class="mute" style="display:block">Numéros et site non testés : [À VÉRIFIER].</small>`):''}
+   ${p.lat?'':row('info','Pas de lieu fixe','Se renseigner sur place ou dans l\'agenda de l\'office de tourisme.')}
+  </details>`}
+function fPhotos(p){const L=PHOTOS[p.id];if(!L)return '';const th=L.filter(x=>x[3]),lk=L.filter(x=>!x[3]);
+  return `<section class="fsec"><h3>${fi('cam')}Les vraies photos</h3>${th.length?`<div class="fph">${th.map(([u,c,cr,t])=>`<a href="https://commons.wikimedia.org/wiki/${encodeURI(u)}" target="_blank" rel="noopener"><img src="${t}" alt="${esc(c)}" loading="lazy"><span>${esc(c)}</span><small>${esc(cr)}</small></a>`).join('')}</div>`:''}
+   ${lk.length?`<div class="fpl">${lk.map(([u,c,cr])=>`<a href="https://commons.wikimedia.org/wiki/${encodeURI(u)}" target="_blank" rel="noopener">${esc(c)}${cr?` <small>· ${esc(cr)}</small>`:''} ›</a>`).join('')}</div>`:''}
+   <p class="fcap">Photos de Wikimedia Commons, avec leur auteur et leur licence. ${IMG[p.id]&&IMG[p.id][0][2]==='Image générée par IA'?'La grande image en tête est générée par IA pour illustrer le lieu.':''}</p></section>`}
+function fCombo(p){if(!p.lat)return '';const L=P.filter(q=>q.id!==p.id&&q.lat&&!q.na&&!hideReason(q)&&IMG[q.id]&&zone(q)===zone(p)).map(q=>({q,l:leg(p,q)})).filter(x=>x.l.min<=30).sort((a,b)=>match(b.q)-match(a.q)).slice(0,3);
+  if(!L.length)return '';const dj=daysOf(p.id)[0];
+  return `<section class="fsec"><h3>${fi('plus')}À combiner dans la journée</h3><p class="fcap" style="margin-top:-4px">À moins de 30 min${dj?`, à ajouter au ${dayLabel(plan.days.find(d=>d.id===dj))}`:''}.</p><div class="fcb">${L.map(({q,l})=>`<div class="fcc"><button type="button" class="fco" data-fo="${q.id}"><img src="${IMG[q.id][0][3]||IMG[q.id][0][0]}" alt=""><b>${esc(q.nom)}</b><span>${l.t==='pied'?'à pied':'≈ '+dur(l.min)} · ${match(q)} %</span></button><button type="button" class="fca" data-fadd="${q.id}" aria-label="Ajouter ${esc(q.nom)} au programme">${fi('plus')}</button></div>`).join('')}</div></section>`}
+function fBar(p){const dj=daysOf(p.id),isF=fav.has(p.id),dn=isDone(p.id);
+  return `<div class="fbar">${p.lat?`<a class="fbt go" href="${dirUrl(p)}" target="_blank" rel="noopener">${fi('go')}<span>M'y rendre</span></a>`:''}
+   <button type="button" class="fbt pg${dj.length?' on':''}" id="fprog" aria-haspopup="menu">${fi(dj.length?'check':'plus')}<span>${dj.length?dj.map(j=>'J'+j.slice(1)).join(', '):'Programme'}</span></button>
+   <button type="button" class="fbt ic${isF?' on':''}" id="fv" aria-pressed="${isF}" aria-label="${isF?'Retirer des favoris':'Ajouter aux favoris'}">${fi('heart')}</button>
+   <button type="button" class="fbt ic dn${dn?' on':''}" id="sdone" data-id="${p.id}" aria-pressed="${dn}" aria-label="${dn?'Déjà fait (annuler)':'Marquer comme fait'}">${fi('check')}</button>
+   <div class="fdm" id="fdm" role="menu" hidden></div></div>`}
+function fDayMenu(ids,anchor){const m=$('fdm');if(!m.hidden){m.hidden=true;return}
+  m.innerHTML=`<p>Ajouter au programme</p>${plan.days.map(d=>{const has=ids.every(id=>d.steps.some(s=>s.id===id));return `<button type="button" role="menuitem" data-fd="${d.id}"${has?' aria-checked="true"':''}><b>${dayLabel(d)}</b><span>${has?'déjà prévu':d.steps.length+' étape'+(d.steps.length>1?'s':'')}</span></button>`}).join('')}`;
+  m.hidden=false;m.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{ids.forEach(id=>addTo(id,b.dataset.fd));m.hidden=true;openSheet(fList[fIdx],1)})}
+openSheet=function(id,keep){
+  const p=P.find(x=>x.id===id);if(!p)return;const d=$('sheet');
+  if(!keep||!fList.includes(id)){fList=fListFrom(id)}fIdx=fList.indexOf(id);
+  const n=fList.length,al=fAlert(p),isle=cIsle(p),g=grpOf(p.cat);
+  d.classList.add('fiche');
+  d.innerHTML=`<div class="fsc" id="fsc">
+   <div class="fmini" id="fmini" aria-hidden="true"><b>${esc(p.nom)}</b></div>
+   <div class="hero fhero">${heroOf(p)}<div class="fhov"></div><button class="x" id="sx" aria-label="Fermer">×</button>
+    ${n>1?`<div class="fnav"><button type="button" id="fprev" aria-label="Lieu précédent"${fIdx?'':' disabled'}>${fi('left')}</button><span>${fIdx+1} / ${n}</span><button type="button" id="fnext" aria-label="Lieu suivant"${fIdx<n-1?'':' disabled'}>${fi('right')}</button></div>`:''}
+    <div class="fht"><span class="fcat" style="--c:${CG[g][1]}">${picon(g)}${esc(CATS[p.cat][0])}</span><h2 id="sname">${esc(p.nom)}</h2><p>${esc(p.lieu&&p.lieu!==isle?p.lieu+', ':'')}${esc(isle)}</p></div></div>
+   <div class="fbody">
+    ${al?`<button type="button" class="falert" id="falert">${fi('alert')}<span>${esc(al)}</span></button>`:''}
+    ${fBadge(p)}
+    ${fTicket(p)}
+    ${p.pres?`<figure class="fquote"><blockquote>${esc(p.pres)}</blockquote><figcaption>— ${p.nouv?'Le carnet':'Marc, dans son carnet'}</figcaption></figure>`:''}
+    ${fMini(p)}
+    ${fGood(p)}
+    ${fPhotos(p)}
+    ${fCombo(p)}
+    ${p.url||p.alt?`<div class="flinks">${p.url?`<a class="btn sea" href="${esc(p.url)}" target="_blank" rel="noopener">Découvrir le lieu</a>`:''}${p.alt?`<a class="btn" href="${esc(p.alt)}" target="_blank" rel="noopener">Une autre source</a>`:''}</div>`:''}
+   </div></div>${fBar(p)}`;
+  const sc=$('fsc');
+  $('sx').onclick=()=>d.close();
+  $('fprev')&&($('fprev').onclick=()=>fGo(-1));$('fnext')&&($('fnext').onclick=()=>fGo(1));
+  $('falert')&&($('falert').onclick=()=>{const g2=$('fgood');g2.open=true;g2.scrollIntoView({behavior:'smooth',block:'start'})});
+  $('fmap')&&($('fmap').onclick=()=>{d.close();location.hash='carte';setTimeout(()=>typeof cFocusOn==='function'&&cFocusOn(id),drawn.c?80:600)});
+  $('fprog').onclick=e=>{e.stopPropagation();fDayMenu([id])};
+  $('fv').onclick=()=>{fav.has(id)?fav.delete(id):fav.add(id);store.set('fav',[...fav]);renderFav();renderList();toast(fav.has(id)?'Ajouté aux favoris':'Retiré des favoris');openSheet(id,1)};
+  $('sdone').addEventListener('click',e=>{e.stopPropagation();toggleDone(id,null);toast(isDone(id)?'Bravo, c\'est fait !':'Marqué comme pas encore fait');openSheet(id,1)});
+  d.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>{fList=[id,...[...d.querySelectorAll('[data-fo]')].map(x=>+x.dataset.fo)];openSheet(+b.dataset.fo,1)});
+  d.querySelectorAll('[data-fadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const q=+b.dataset.fadd,dj=daysOf(id)[0];if(dj){addTo(q,dj);openSheet(id,1)}else fDayMenu([q])});
+  sc.onscroll=()=>{$('fmini').classList.toggle('on',sc.scrollTop>200)};
+  /* balayage vers la fiche voisine */
+  let sx=null,sy=0;sc.addEventListener('touchstart',e=>{if(e.target.closest('.fph,.fcb,.hsw'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  sc.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)fGo(dx<0?1:-1)},{passive:true});
+  if(!d.open)d.showModal();sc.scrollTop=0;
+  if(keep&&fGo.dir){sc.classList.add(fGo.dir>0?'fin-r':'fin-l');fGo.dir=0}
+};
+function fGo(k){const j=fIdx+k;if(j<0||j>=fList.length)return;fGo.dir=k;openSheet(fList[j],1)}
+$('sheet').addEventListener('close',()=>{const d=$('sheet');if(!d.open)d.classList.remove('fiche')});
+$('sheet').addEventListener('click',e=>{const m=$('fdm');if(m&&!m.hidden&&!e.target.closest('#fdm,#fprog,[data-fadd]'))m.hidden=true});
+addEventListener('keydown',e=>{const d=$('sheet');if(!d.open||!d.classList.contains('fiche')||e.target.closest('input,select,textarea'))return;if(e.key==='ArrowRight')fGo(1);if(e.key==='ArrowLeft')fGo(-1)});
+
+window.openSheet=openSheet;
 
 /* ---------- routage ---------- */
 const VIEWS=['accueil','profil','carte','programme','lieux','plus'];let drawn={};
