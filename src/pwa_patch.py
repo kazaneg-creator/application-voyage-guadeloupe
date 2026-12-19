@@ -53,13 +53,13 @@ $('instbtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt
 addEventListener('appinstalled',()=>toast('Application installée'));
 addEventListener('offline',()=>toast('Hors connexion : l\'application continue de fonctionner'));
 addEventListener('online',()=>toast('Connexion retrouvée'));
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête : rouvrez l\'application')})}}).catch(()=>{}));
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête : rouvre l\'application')})}}).catch(()=>{}));
 '''
 rep('/* ---------- fiche ---------- */', JS + '\n/* ---------- fiche ---------- */')
 
 # ---- GPX : vrai fichier ----
-rep("  navigator.clipboard?.writeText(x).then(()=>toast('GPX copié : collez-le dans un fichier .gpx'),()=>showText(x)) ?? showText(x);",
-    "  downloadFile(name.replace(/[^\\w\\u00C0-\\u017F-]+/g,'_')+'.gpx',x,'application/gpx+xml');toast('Fichier GPX téléchargé : ouvrez-le avec OsmAnd, Maps.me ou Garmin');")
+rep("  navigator.clipboard?.writeText(x).then(()=>toast('GPX copié : colle-le dans un fichier .gpx'),()=>showText(x)) ?? showText(x);",
+    "  downloadFile(name.replace(/[^\\w\\u00C0-\\u017F-]+/g,'_')+'.gpx',x,'application/gpx+xml');toast('Fichier GPX téléchargé : ouvre-le avec OsmAnd, Maps.me ou Garmin');")
 S = S.replace('Copier la trace GPX du jour', 'Télécharger la trace GPX du jour').replace('Copier le GPX des favoris', 'Télécharger le GPX des favoris')
 
 # ---- aide à l'installation dans Pratique ----
@@ -67,7 +67,7 @@ rep('   <div class="panel"><h3>Avant de partir chaque matin</h3>', '''   <div cl
     <p style="margin:0 0 8px">Une fois installée, l'application s'ouvre depuis l'écran d'accueil et fonctionne <b>sans connexion</b> : programme, fiches, carte simplifiée, horaires et images. La carte détaillée garde les zones déjà consultées.</p>
     <button class="btn go" id="instbtn" hidden>Installer l'application</button>
     <ul style="margin:8px 0 0"><li><b>iPhone (Safari) :</b> bouton Partager, puis « Sur l'écran d'accueil ».</li><li><b>Android (Chrome) :</b> menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ul>
-    <p class="mute" style="font-size:13px;margin:8px 0 0">Conseil : ouvrez une fois la carte détaillée sur les zones du séjour avec le wifi de l'hébergement, pour les garder hors connexion.</p></div>
+    <p class="mute" style="font-size:13px;margin:8px 0 0">Conseil : ouvre une fois la carte détaillée sur les zones du séjour avec le wifi de l'hébergement, pour les garder hors connexion.</p></div>
    <div class="panel"><h3>Avant de partir chaque matin</h3>''')
 open(F, 'w').write(S)
 
