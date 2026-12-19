@@ -406,3 +406,13 @@ for o, n in TU:
     assert S.count(o) >= 1, o
     S = S.replace(o, n)
 open(F, 'w').write(S); print('tu ok')
+S = open(F).read()
+# ---- Carte : aquarelle plein écran, 4 thèmes, cartes postales des îles, calques, balades ----
+rep(""" <div class="chips" id="mcats" role="toolbar" aria-label="Catégories sur la carte"></div>
+ <div class="mapbox big" id="bigmap"></div>
+ <p class="mute" style="font-size:14px">Touche une épingle pour ouvrir la fiche. 49 positions sont précises, 13 probables et 5 approximatives : la précision est indiquée dans chaque fiche. Le fond de carte est simplifié, donc certaines épingles côtières semblent en mer.</p>""",
+    """ <div class="mapbox big" id="bigmap"></div>""")
+rep("family=Inter:wght@400;500;600&display=swap", "family=Inter:wght@400;500;600&family=Caveat:wght@600;700&display=swap")
+rep("/* ---------- routage ---------- */", open(SP + 'carte.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'carte.css').read() + "</style>")
+open(F, 'w').write(S); print('carte ok')
