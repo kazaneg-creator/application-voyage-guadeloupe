@@ -4,11 +4,11 @@ const {chromium}=require('playwright');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 const U='file://'+__ROOT+'/app/index.html';const LS=k=>p.evaluate(k=>JSON.parse(localStorage.getItem('gwada.'+k)),k);
 await p.goto(U);await p.waitForTimeout(400);await p.evaluate(()=>location.hash='profil');await p.waitForTimeout(150);
-await p.fill('#wdate','2027-01-04');await p.dispatchEvent('#wdate','change');
-for(let i=0;i<4;i++){await p.click('#wnext');await p.waitForTimeout(120)}
-const qs=await p.$$eval('#pwz fieldset h3',a=>a.map(x=>x.textContent));console.log('last step questions:',qs.join(' | '));
-await p.click('#pwz [data-k=transport][data-v=bus]');await p.click('#pwz [data-k=saison][data-v=hivernage]');
-await p.click('#wnext');await p.waitForTimeout(300);
+await p.click('#wnext');await p.waitForTimeout(200);await p.fill('#wdate','2027-01-04');await p.dispatchEvent('#wdate','change');
+for(let i=0;i<6;i++){await p.click('#wnext');await p.waitForTimeout(150)}await p.click('#wprog');await p.waitForTimeout(300);
+await p.goto(U+'#profil');await p.waitForTimeout(200);console.log('affiner:',(await p.$$eval('#aff .affr span',a=>a.map(x=>x.textContent))).join(' | '));
+await p.click('[data-ed=transport]');await p.click('#sheet [data-k=transport][data-v=bus]');await p.waitForTimeout(400);await p.click('[data-ed=saison]');await p.click('#sheet [data-k=saison][data-v=hivernage]');await p.waitForTimeout(400);
+await p.goto(U+'#programme');await p.waitForTimeout(200);if(await p.$('#stalego')){await p.click('#stalego');await p.waitForTimeout(400)}
 console.log('date',(await LS('plan1')).date);
 await p.goto(U+'#programme');await p.waitForTimeout(300);
 await p.click('#days [data-d=J3]');console.log('pause rows:',await p.$$eval('#dlist .leg.pause',a=>a.map(x=>x.textContent)));
@@ -18,7 +18,7 @@ await p.click('#dlist details.stm summary');await p.waitForTimeout(100);await p.
 console.log('menu stays open after +30:',await p.$$eval('#dlist details[open]',a=>a.length));
 await p.screenshot({path:'c1.png',fullPage:true});
 // stale banner : change profile
-await p.goto(U+'#profil');await p.click('#qf [data-k=rythme][data-v=intense]');await p.goto(U+'#programme');await p.waitForTimeout(200);
+await p.goto(U+'#profil');await p.click('[data-ed=rythme]');await p.click('#sheet .sttile[data-v=intense]');await p.waitForTimeout(400);await p.goto(U+'#programme');await p.waitForTimeout(200);
 console.log('stale banner:',!!await p.$('#stalego'));await p.click('#stalego');await p.waitForTimeout(400);console.log('after recalc banner:',!!await p.$('#stalego'));
 // lodging + excursion
 await p.click('#bchg');await p.fill('#bq','Sainte-Anne');await p.click('#blist .bpick');await p.waitForTimeout(400);

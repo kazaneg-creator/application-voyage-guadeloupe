@@ -331,3 +331,78 @@ nav.tabs a{gap:3px}nav.tabs svg{padding:4px 18px;box-sizing:content-box;border-r
 @media (max-width:380px){nav.tabs svg{padding:4px 12px}}
 </style>""")
 open(F, 'w').write(S); print('ux ok')
+S = open(F).read()
+# ---- profil : récit plein écran (7 écrans), portrait révélé, carte d'embarquement ----
+rep(""" <div id="pfull"><div class="dh"><h2>Mon profil de voyage</h2></div><div class="prof"><span id="psum2"></span></div>
+ <div class="panel" id="qcm"><p class="mute" style="margin-top:0;font-size:14px">L'étoile ★ marque le choix recommandé. Profil, budget, centres d'intérêt et niveau physique calculent le score « Pour vous » de chaque lieu. Le niveau physique et l'accessibilité masquent les sorties qui ne conviennent pas.</p><form id="qf"></form></div></div>""",
+    """ <div id="pfull"><span id="psum2" hidden></span></div>""")
+PROFJS = open(SP + 'profile.js').read()
+rep("/* ---------- routage ---------- */", PROFJS + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'profile.css').read() + "</style>")
+open(F, 'w').write(S); print('profil ok')
+S = open(F).read()
+# ---- tutoiement complice dans toute l'appli (les descriptions d'origine du tableau restent telles quelles) ----
+TU = [
+ ("Indiquez la date du 1er jour", "Indique la date du 1er jour"),
+ ("Vérifiez-les avec « trajet »", "Vérifie-les avec « trajet »"),
+ ("Touchez une épingle", "Touche une épingle"),
+ ("Recommandés pour vous", "Recommandés pour toi"),
+ ("appelez le prestataire", "appelle le prestataire"),
+ ("N\\'y allez pas s\\'il a plu", "N\\'y va pas s\\'il a plu"),
+ ("puis comptez environ 1 h de route", "puis compte environ 1 h de route"),
+ ("score « Pour vous »", "score « Pour toi »"),
+ ("Votre programme actuel", "Ton programme actuel"),
+ ("Vos changements à la main sont remplacés", "Tes changements à la main sont remplacés"),
+ ("autour de vos logements", "autour de tes logements"),
+ ("Où dormez-vous ?", "Où dors-tu ?"),
+ ("Indiquez le logement :", "Indique le logement :"),
+ ("Vos changements sur ces jours seront remplacés (vous pourrez annuler)", "Tes changements sur ces jours seront remplacés (tu pourras annuler)"),
+ ("Quand vous changez d'hébergement, indiquez-le le jour", "Quand tu changes d'hébergement, indique-le le jour"),
+ ("faites un appui long sur le logement puis copiez les chiffres", "fais un appui long sur le logement puis copie les chiffres"),
+ ("Essayez sans accent, ou saisissez les coordonnées", "Essaie sans accent, ou saisis les coordonnées"),
+ ("Recherche de votre position", "Recherche de ta position"),
+ ("Votre position est hors de la Guadeloupe", "Ta position est hors de la Guadeloupe"),
+ ("introuvable : choisissez la commune", "introuvable : choisis la commune"),
+ ("2 nuits : indiquez un logement", "2 nuits : indique un logement"),
+ ("ou retirées par vous. Ouvrez une fiche", "ou retirées par toi. Ouvre une fiche"),
+ ("Combien de jours voulez-vous planifier ?", "Combien de jours veux-tu planifier ?"),
+ ("Vos changements de programme seront remplacés", "Tes changements de programme seront remplacés"),
+ ("Votre profil ou la date d'arrivée ont changé", "Ton profil ou ta date d'arrivée ont changé"),
+ ("Réservez à l\\'avance en haute saison", "Réserve à l\\'avance en haute saison"),
+ ("au programme : utilisez « Ajouter au programme »", "au programme : utilise « Ajouter au programme »"),
+ ("Prévoyez un taxi ou une excursion organisée", "Prévois un taxi ou une excursion organisée"),
+ ("Consultez la vigilance de Météo-France avant de partir, et renoncez", "Consulte la vigilance de Météo-France avant de partir, et renonce"),
+ ("Consultez la vigilance de Météo-France le matin même", "Consulte la vigilance de Météo-France le matin même"),
+ ("loin d\\'un bourg, prévoyez un taxi", "loin d\\'un bourg, prévois un taxi"),
+ ("'Votre programme':d.auto?(baseOf(d)?'Proposé selon votre logement'", "'Ton programme':d.auto?(baseOf(d)?'Proposé selon ton logement'"),
+ ("journée chargée, pensez à retirer", "journée chargée, pense à retirer"),
+ ("dans la journée : vérifiez les horaires", "dans la journée : vérifie les horaires"),
+ ("Ajoutez des activités avec le bouton ci-dessous, depuis une fiche ou depuis vos favoris", "Ajoute des activités avec le bouton ci-dessous, depuis une fiche ou depuis tes favoris"),
+ ("copié : collez-le dans", "copié : colle-le dans"),
+ ("Copiez ce texte", "Copie ce texte"),
+ ("et enregistrez-le dans un fichier", "et enregistre-le dans un fichier"),
+ ("'Votre programme');", "'Ton programme');"),
+ ("Pour vous ${match(p)} %", "Pour toi ${match(p)} %"),
+ ("'Classé selon votre profil.'", "'Classé selon ton profil.'"),
+ ("masqué(s) selon votre profil", "masqué(s) selon ton profil"),
+ ("Ouvrez une fiche et touchez « Ajouter aux favoris » pour composer votre propre itinéraire", "Ouvre une fiche et touche « Ajouter aux favoris » pour composer ton propre itinéraire"),
+ ("Essayez un autre mot ou retirez un filtre", "Essaie un autre mot ou retire un filtre"),
+ ("musée de Marie-Galante. Comptez 1 h à 1 h 30.", "musée de Marie-Galante. Compte 1 h à 1 h 30."),
+ ("Cochez ceux à ajouter aux activités, puis validez.", "Coche ceux à ajouter aux activités, puis valide."),
+ ("Qu\\'est-ce qui compte le plus pour vous ?", "Qu\\'est-ce qui compte le plus pour toi ?"),
+ ("Quel est votre niveau physique ?", "Quel est ton niveau physique ?"),
+ ("un fort dénivelé ne vous font pas peur", "un fort dénivelé ne te font pas peur"),
+ ("Comment vous déplacez-vous ?", "Comment te déplaces-tu ?"),
+ ("Quand partez-vous ?", "Quand pars-tu ?"),
+ ("Demandez « pas de piment »", "Demande « pas de piment »"),
+ ("Répartissez 100 % entre les 4 thèmes", "Répartis 100 % entre les 4 thèmes"),
+ ("Préparons votre voyage", "Préparons ton voyage"),
+ ("Changez seulement ce qui ne vous correspond pas", "Change seulement ce qui ne te correspond pas"),
+ ("classées selon votre profil", "classées selon ton profil"),
+ ("'Selon votre profil : envies, rythme, budget'", "'Selon ton profil : envies, rythme, budget'"),
+ ("'Jours (votre programme)'", "'Jours (ton programme)'"),
+]
+for o, n in TU:
+    assert S.count(o) >= 1, o
+    S = S.replace(o, n)
+open(F, 'w').write(S); print('tu ok')
