@@ -21,7 +21,7 @@ const BALADES=[
 const FERRY=[[[15.9727,-61.645],[15.869,-61.583]],[[16.231,-61.537],[15.884,-61.315]],[[16.2525,-61.268],[16.302,-61.079]],[[16.2525,-61.268],[16.173,-61.112],1]];
 const DAYC=['#d93a5b','#138a9c','#e08a00','#3f8a3c','#7b4bb7','#0a5f8c','#b8860b','#c0392b'];
 let cth=new Set(store.get('cth',Object.keys(CG))),CL=Object.assign({amb:true,prog:false,bal:false,near:false},store.get('carteL',{}));
-let cv=null,cSel=null,cBal=-1,cDay='all',cIsl=null,cNear=null,cSup=0,cZ=0;
+let cv=null,cSel=null,cBal=-1,cDay='all',cIsl=null,cIslL=null,cNear=null,cSup=0,cZ=0;
 const cIsle=p=>p.ile===ILETS?(p.geo==='Grand Cul-de-Sac marin'?'Basse-Terre':p.geo):p.ile;
 const cVis=()=>P.filter(p=>p.lat&&cth.has(grpOf(p.cat))&&mcat.has(p.cat)&&!hideReason(p));
 const cImg=p=>IMG[p.id]?(IMG[p.id][0][3]||IMG[p.id][0][0]):'';
@@ -62,18 +62,17 @@ function cAmb(){const u=cU(),g=$('camb');if(!g)return;if(!CL.amb){g.innerHTML=''
    FERRY.map(([a,b,f])=>{const [x1,y1]=pj(a[1],a[0]),[x2,y2]=pj(b[1],b[0]),mx=(x1+x2)/2+(y2-y1)*.18,my=(y1+y2)/2-(x2-x1)*.18;return `<path d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#2c7f8c" stroke-width="${1.6*u}" stroke-dasharray="${5*u} ${4*u}" opacity="${f?.45:.7}" stroke-linecap="round"/><g transform="translate(${(x1+2*mx+x2)/4} ${(y1+2*my+y2)/4}) scale(${u})"><circle r="8" fill="#fff" opacity=".85"/><path d="M-5 1h10l-2 3h-6zM-1 0v-6l4 6" fill="#2c7f8c"/></g>`}).join('')+
    `<g transform="translate(${cx} ${cy}) scale(${u*1.2})" class="crose"><circle r="22" fill="#fff" opacity=".35"/><circle r="22" fill="none" stroke="#8a6d45" stroke-width=".7"/><path d="M0-30 4-4 0 0-4-4ZM0 30 4 4 0 0-4 4Z" fill="#8a6d45"/><path d="M-30 0-4 4 0 0-4-4ZM30 0 4 4 0 0 4-4Z" fill="#c9a26b"/><path d="M0-30 4-4 0 0Z" fill="#d93a5b"/><text y="-34" text-anchor="middle" style="font-size:11px">N</text></g>`}
 function cRoutes(){const u=cU(),g=$('crt');if(!g)return;let h='';
-  const line=(pts,c,w,dash)=>pts.length>1?`<polyline points="${pts.map(p=>pj(p.lon,p.lat).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w*u}" stroke-linecap="round" stroke-linejoin="round" ${dash?`stroke-dasharray="${dash*u} ${dash*u}"`:''} opacity=".9"/>`:'';
+  const line=(pts,c,w,dash)=>pts.length>1?`<polyline points="${pts.map(p=>(Array.isArray(p)?pj(p[0],p[1]):pj(p.lon,p.lat)).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w*u}" stroke-linecap="round" stroke-linejoin="round" ${dash?`stroke-dasharray="${dash*u} ${dash*u}"`:''} opacity=".9"/>`:'';
   if(CL.prog)plan.days.forEach((d,i)=>{if(cDay!=='all'&&cDay!==d.id)return;const H=home(baseOf(d)),pts=[H,...d.steps.map(s=>byId(s.id)),H].filter(p=>p&&p.lat);
-    let seg=[];const segs=[];pts.forEach((p,k)=>{if(k&&zone(p)!==zone(pts[k-1])){segs.push([seg,0]);segs.push([[pts[k-1],p],1]);seg=[p]}else seg.push(p)});segs.push([seg,0]);
-    h+=segs.map(([s,b])=>line(s,DAYC[i%DAYC.length],cDay==='all'?2.4:4,b?4:0)).join('')});
-  if(CL.bal&&cBal>=0){const pts=BALADES[cBal].s.map(byId).filter(p=>p&&p.lat);h+=line(pts,'#fff',8)+line(pts,'#d93a5b',4.2,5)}
+    h+=rLegs(pts).map(l=>line(l.pts,DAYC[i%DAYC.length],cDay==='all'?2.4:4,l.boat?4:0)).join('')});
+  if(CL.bal&&cBal>=0){const pts=BALADES[cBal].s.map(byId).filter(p=>p&&p.lat);h+=rLegs(pts).map(l=>line(l.pts,'#fff',l.boat?5:8)+line(l.pts,'#d93a5b',l.boat?3:4.2,l.boat?5:0)).join('')}
   if(CL.near&&cNear){const [x,y]=pj(cNear.lon,cNear.lat),k=pj(-61.5,16.2)[1]-pj(-61.5,16.2+1/111.32)[1];
     h+=[5,15].map(r=>`<circle cx="${x}" cy="${y}" r="${r*k}" fill="none" stroke="#2c7f8c" stroke-width="${1.2*u}" stroke-dasharray="${3*u} ${3*u}" opacity=".7"/>`).join('')}
   g.innerHTML=h}
 function cPins(){const g=$('cpins'),svg=$('bigmap').querySelector('svg');if(!g||!svg)return;
-  const k=cv[2]/(svg.clientWidth||1);cDeco(k);if(!cPins.k||Math.abs(k-cPins.k)/k>.02){cPins.k=k;cAmb();cRoutes()}const L=cList(),vis=cVis(),top=new Set(cTop(vis)),inL=new Set(L.map(p=>p.id));
+  const k=cv[2]/(svg.clientWidth||1);cDeco(k);if(!cPins.k||Math.abs(k-cPins.k)/k>.02){cPins.k=k;cAmb();cRoutes()}const L=cList(),vis=cVis(),top=new Set(cTop(cIslL?L:vis)),inL=new Set(L.map(p=>p.id));
   const stops=CL.bal&&cBal>=0?BALADES[cBal].s:CL.prog&&cDay!=='all'?(plan.days.find(d=>d.id===cDay)?.steps||[]).map(s=>s.id):null;
-  let ps=stops?stops.map(byId).filter(p=>p&&p.lat):vis;
+  let ps=stops?stops.map(byId).filter(p=>p&&p.lat):cIslL?L:vis;
   const pos=p=>pj(p.lon,p.lat);let out='',cl=[];
   const pin=(p,i)=>{const [x,y]=pos(p),c=isDone(p.id)?'#9aa5a8':CG[grpOf(p.cat)][1],sel=p.id===cSel,s=k*(sel?1.3:1);
     if(stops)return `<g class="cp" data-id="${p.id}" transform="translate(${x} ${y}) scale(${s})" tabindex="0" role="button" aria-label="${i+1}. ${esc(p.nom)}"><path d="M0 0C-4-7-13-11-13-21A13 13 0 1 1 13-21C13-11 4-7 0 0Z" fill="${CL.bal&&cBal>=0?'#d93a5b':c}" stroke="#fff" stroke-width="2.2"/><text y="-21" text-anchor="middle" dominant-baseline="central" class="cpn">${i+1}</text></g>`;
@@ -90,7 +89,9 @@ function cPins(){const g=$('cpins'),svg=$('bigmap').querySelector('svg');if(!g||
   if(CL.near&&cNear&&cNear.src==='gps'){const [x,y]=pj(cNear.lon,cNear.lat);out+=`<g transform="translate(${x} ${y}) scale(${k})" class="cme"><circle r="16" fill="#1a73e8" opacity=".18"/><circle r="7" fill="#1a73e8" stroke="#fff" stroke-width="2.5"/></g>`}
   g.innerHTML=out;g._cl=cl}
 /* ---------- liste du carrousel selon le calque actif ---------- */
-function cList(){if(CL.bal&&cBal>=0)return BALADES[cBal].s.map(byId).filter(p=>p&&p.lat);
+const cIslP=n=>P.filter(p=>p.lat&&cIsle(p)===n).sort((a,b)=>(!!hideReason(a)-!!hideReason(b))||match(b)-match(a));
+function cList(){if(cIslL)return cIslP(cIslL);
+  if(CL.bal&&cBal>=0)return BALADES[cBal].s.map(byId).filter(p=>p&&p.lat);
   const vis=cVis();
   if(CL.near&&cNear)return vis.slice().sort((a,b)=>km(cNear,a)-km(cNear,b)).slice(0,15);
   if(CL.prog&&cDay!=='all')return (plan.days.find(d=>d.id===cDay)?.steps||[]).map(s=>byId(s.id)).filter(p=>p&&p.lat);
@@ -103,32 +104,35 @@ function cBottom(){const b=$('cbot');if(!b)return;
   if(CL.bal&&cBal<0){head=`<div class="chd"><b>Balades thématiques</b><span>8 idées de journées avec les lieux du carnet</span></div>`;
     body=`<div class="ccar">${BALADES.map((x,i)=>{const p=byId(x.s[0]);return `<button type="button" class="ccard bal" data-bal="${i}"><span class="cim" style="background-image:url(${p?cImg(p):''})"></span><span class="ctx"><small style="color:${CG[x.g][1]}">${esc(x.i)} · ${x.s.length} étapes</small><b>${esc(x.n)}</b></span></button>`}).join('')}</div>`}
   else{const L=cList();
-    if(CL.bal&&cBal>=0){const x=BALADES[cBal];head=`<div class="chd bal"><button type="button" class="cback" id="cbalx" aria-label="Toutes les balades">‹</button><span><b>${esc(x.n)}</b><span>${esc(x.t)}</span></span><button type="button" class="btn go cadd" id="cbadd">Ajouter</button></div>`}
+    if(cIslL)head=`<div class="chd bal"><button type="button" class="cback" id="cislx" aria-label="Retour à la carte postale">‹</button><span><b>${esc(cIslL)}</b><span>${L.length} lieu${L.length>1?'x':''} sur l'île</span></span>${ISLES.includes(cIslL)?'<button type="button" class="btn sea cadd" id="cislv">En liste</button>':''}</div>`;
+    else if(CL.bal&&cBal>=0){const x=BALADES[cBal];head=`<div class="chd bal"><button type="button" class="cback" id="cbalx" aria-label="Toutes les balades">‹</button><span><b>${esc(x.n)}</b><span>${esc(x.t)}</span></span><button type="button" class="btn go cadd" id="cbadd">Ajouter</button></div>`}
     else if(CL.near&&cNear)head=`<div class="chd"><b>Autour ${cNear.src==='gps'?'de toi':'de ton logement'}</b><span>Les ${L.length} lieux les plus proches, à vol d'oiseau</span></div>`;
     else if(CL.prog&&cDay!=='all'){const d=plan.days.find(x=>x.id===cDay);head=`<div class="chd"><b>${dayLabel(d)}</b><span>${L.length} étape${L.length>1?'s':''} sur la carte</span></div>`}
     body=L.length?`<div class="ccar" id="ccar">${L.map(cCard).join('')}</div>`:'<p class="cempty">Aucun lieu avec ces filtres. Active un autre thème.</p>'}
   const days=CL.prog?`<div class="cdays" role="toolbar" aria-label="Jour du programme">${[['all','Tous les jours'],...plan.days.map(d=>[d.id,'J'+d.id.slice(1)])].map(([k,l],i)=>`<button type="button" data-day="${k}" aria-pressed="${cDay===k}"${k!=='all'?` style="--dc:${DAYC[(i-1)%DAYC.length]}"`:''}>${l}</button>`).join('')}</div>`:'';
   const near=CL.near?`<div class="cnear"><span>Autour de</span><button type="button" data-near="gps" aria-pressed="${cNear?.src==='gps'}">Ma position</button><button type="button" data-near="home" aria-pressed="${cNear?.src==='home'}"${uniqBases().length?'':' disabled'}>Mon logement</button></div>`:'';
   b.innerHTML=days+near+head+body;
-  b.querySelectorAll('[data-day]').forEach(x=>x.onclick=()=>{cDay=x.dataset.day;cSel=null;cRoutes();cBottom();cPins();if(cDay!=='all'){const d=plan.days.find(y=>y.id===cDay);cFit(d.steps.map(s=>byId(s.id)).filter(p=>p&&p.lat))}else cFit(null)});
+  b.querySelectorAll('[data-day]').forEach(x=>x.onclick=()=>{cDay=x.dataset.day;cSel=null;cRoutes();cBottom();cPins();if(cDay!=='all'){const d=plan.days.find(y=>y.id===cDay);cFit([home(baseOf(d)),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat))}else cFit(null)});
   b.querySelectorAll('[data-near]').forEach(x=>x.onclick=()=>cNearSet(x.dataset.near));
   b.querySelectorAll('[data-bal]').forEach(x=>x.onclick=()=>{cBal=+x.dataset.bal;cSel=null;cRoutes();cBottom();cPins();cFit(BALADES[cBal].s.map(byId).filter(p=>p&&p.lat))});
   $('cbalx')&&($('cbalx').onclick=()=>{cBal=-1;cSel=null;cRoutes();cBottom();cPins();cFit(null)});
   $('cbadd')&&($('cbadd').onclick=()=>cBalAdd(cBal));
+  $('cislx')&&($('cislx').onclick=()=>{cIsl=cIslL;cIslL=null;cSel=null;cBottom();cPins()});
+  $('cislv')&&($('cislv').onclick=()=>{lisl=cIslL;lcat='';favOnly=false;$('q').value='';renderList();location.hash='lieux';scrollTo(0,0)});
   const car=$('ccar');if(car){car.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=()=>{if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)});
     let t;const ux=()=>car._u=1;car.addEventListener('pointerdown',ux);car.addEventListener('wheel',ux,{passive:true});car.addEventListener('touchstart',ux,{passive:true});car.addEventListener('keydown',ux);car.onscroll=()=>{if(cSup||!car._u)return;clearTimeout(t);t=setTimeout(()=>{const r=car.getBoundingClientRect(),m=r.left+r.width/2;let best=null,bd=1e9;car.querySelectorAll('.ccard').forEach(c=>{const q=c.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-m);if(d<bd){bd=d;best=c}});if(best&&+best.dataset.id!==cSel)cPick(+best.dataset.id,0)},140)}}
 }
 function cPick(id,scroll){cSel=id;const p=byId(id);$('bigmap').querySelectorAll('.ccard').forEach(c=>c.classList.toggle('on',+c.dataset.id===id));cPins();if(p)cGo(p);
   if(scroll){const c=$('cbot').querySelector(`.ccard[data-id="${id}"]`);if(c){cSup=1;c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});setTimeout(()=>cSup=0,600)}}}
 /* ---------- carte postale d'une île ---------- */
-function cPost(){const b=$('cbot'),I=CISL.find(x=>x[1]===cIsl),L=P.filter(p=>cIsle(p)===cIsl&&!p.na&&!hideReason(p)),t3=L.filter(p=>IMG[p.id]).sort((a,b)=>match(b)-match(a)).slice(0,3),n=P.filter(p=>cIsle(p)===cIsl).length;
+function cPost(){const b=$('cbot'),I=CISL.find(x=>x[1]===cIsl),L=P.filter(p=>cIsle(p)===cIsl&&!p.na&&!hideReason(p)),t3=L.filter(p=>IMG[p.id]).sort((a,b)=>match(b)-match(a)).slice(0,3),n=cIslP(cIsl).length;
   b.innerHTML=`<div class="cpost"><div class="cph" style="--x:url(${I[2]})"><button type="button" class="cx" id="cpx" aria-label="Fermer la carte postale">×</button><span class="cstamp">Gwada</span><h3>${esc(cIsl)}</h3><p>${esc(I[3])}</p></div>
    <div class="cpb"><small>Tes 3 coups de cœur ici</small>${t3.map(p=>`<button type="button" class="cprow" data-open="${p.id}"><img src="${cImg(p)}" alt=""><span><b>${esc(p.nom)}</b><span>${match(p)} % pour toi</span></span></button>`).join('')||'<p class="cempty">Aucun lieu pour ton profil sur cette île.</p>'}
-   <button type="button" class="btn go" id="cpall">Voir les ${n} lieux de l'île</button></div></div>`;
-  $('cpx').onclick=()=>{cIsl=null;cBottom();cFit(null)};
+   <button type="button" class="btn go" id="cpisl">Voir les ${n} lieux de l'île</button></div></div>`;
+  $('cpx').onclick=()=>{cIsl=cIslL=null;cBottom();cFit(null)};
   b.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openSheet(+x.dataset.open));
-  $('cpall').onclick=()=>{lisl=ISLES.includes(cIsl)?cIsl:'';location.hash='lieux';renderList()}}
-function cIsle0(name){cIsl=name;cSel=null;cBottom();const rings=CISL.filter(x=>x[1]===name).map(x=>GP[x[0]]).flat();cFit(rings.map(([lon,lat])=>({lon,lat})),1)}
+  $('cpisl').onclick=()=>{cIslL=cIsl;cIsl=null;cSel=null;cBottom();cPins();const c=$('ccar');if(c)c.scrollLeft=0}}
+function cIsle0(name){cIsl=name;cIslL=null;cSel=null;cBottom();const rings=CISL.filter(x=>x[1]===name).map(x=>GP[x[0]]).flat();cFit(rings.map(([lon,lat])=>({lon,lat})),1)}
 /* ---------- vue : déplacement animé, cadrage ---------- */
 function cSafe(){const m=$('bigmap'),svg=m.querySelector('svg'),r=svg.getBoundingClientRect(),top=($('ctop')?.getBoundingClientRect().bottom||r.top)-r.top+8,bot=r.bottom-($('cbot')?.getBoundingClientRect().top||r.bottom)+8;return {r,top:Math.max(0,top),bot:Math.max(0,bot)}}
 function cAnim(to){const from=cv.slice(),t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?0:420;cancelAnimationFrame(cAnim.f);
@@ -161,7 +165,7 @@ const CLD=[['amb','Ambiance et repères','Rose des vents, noms des mers, liaison
 function cLayers(){const m=$('clay');if(!m.hidden){m.hidden=true;$('clb').setAttribute('aria-expanded','false');return}
   m.innerHTML=`<p class="clt">Calques</p>${CLD.map(([k,l,d])=>`<label class="csw"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-l="${k}" ${CL[k]?'checked':''}><i></i></label>`).join('')}<p class="cnote">Liaisons en bateau : tracés indicatifs, horaires et durées [À VÉRIFIER]. Positions des lieux : 49 précises, 13 probables, 5 approximatives (voir chaque fiche).</p>`;
   m.hidden=false;$('clb').setAttribute('aria-expanded','true');
-  m.querySelectorAll('[data-l]').forEach(i=>i.onchange=()=>{const k=i.dataset.l;CL[k]=i.checked;cSave();cIsl=null;cSel=null;
+  m.querySelectorAll('[data-l]').forEach(i=>i.onchange=()=>{const k=i.dataset.l;CL[k]=i.checked;cSave();cIsl=cIslL=null;cSel=null;
     if(k==='bal'&&!CL.bal)cBal=-1;if(k==='prog'&&!CL.prog)cDay='all';if(k==='near'){if(CL.near&&!cNear&&uniqBases().length)cNearSet('home',1);if(!CL.near)cNear=null}
     $('clb').classList.toggle('act',CL.prog||CL.bal||CL.near);cAmb();cRoutes();cBottom();cPins();if(k==='bal'&&!CL.bal||k==='near'&&!CL.near)cFit(null)})}
 function cNearSet(src,quiet){if(src==='home'){const h=uniqBases()[0];if(!h)return toast('Indique d\'abord un logement dans le programme');cNear={lat:h.lat,lon:h.lon,src:'home'};cAfterNear();return}
@@ -187,7 +191,7 @@ renderBig=function(){
   cThemes();cAmb();cRoutes();cBottom();
   requestAnimationFrame(()=>{cFit(null);setTimeout(cPins,450)});
   $('clb').onclick=cLayers;
-  m.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>+b.dataset.z?(cZoom(+b.dataset.z),0):(cIsl=null,cSel=null,cBottom(),cFit(null)));
+  m.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>+b.dataset.z?(cZoom(+b.dataset.z),0):(cIsl=cIslL=null,cSel=null,cBottom(),cFit(null)));
   /* déplacement au doigt, pincement, molette */
   const pts=new Map();let st=null,moved=0;
   svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
@@ -200,7 +204,7 @@ renderBig=function(){
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();cZoom(e.deltaY<0?.85:1.18,e.clientX-r.left,e.clientY-r.top)},{passive:false});
   svg.addEventListener('click',e=>{if(moved)return;const c=e.target.closest('.cp'),cc=e.target.closest('.cc'),il=e.target.closest('[data-isl],[data-ring]');
-    if(c){const id=+c.dataset.id;if(id===cSel)return openSheet(id);if(cIsl){cIsl=null;cBottom()}return cPick(id,1)}
+    if(c){const id=+c.dataset.id;if(id===cSel)return openSheet(id);if(cIsl){cIsl=cIslL=null;cBottom()}return cPick(id,1)}
     if(cc){const ids=$('cpins')._cl[+cc.dataset.cl];return cFit(ids.map(byId),1)}
     if(il){const n=il.dataset.isl||CISL.find(x=>x[0]===+il.dataset.ring)?.[1];if(n&&CISL.some(x=>x[1]===n))cIsle0(n)}});
   svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.cp,.cc');if(c){e.preventDefault();c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
@@ -209,4 +213,4 @@ renderBig=function(){
 addEventListener('resize',()=>{if(document.body.dataset.v==='carte'&&$('bigmap').querySelector('svg')){cDims();cFit(null)}});
 addEventListener('hashchange',()=>{if(location.hash==='#carte'&&drawn.c){cDims();cThemes();cAmb();cRoutes();if(!cIsl)cBottom();setTimeout(cPins,50)}});
 
-function cFocusOn(id){const p=byId(id);if(!p||!p.lat||!$('bigmap').querySelector('svg'))return;cIsl=null;cSel=id;cBottom();const s=cSafe(),w=FULL[2]*.22,k=w/s.r.width,[x,y]=pj(p.lon,p.lat);cAnim([x-w/2,y-(s.top+(s.r.height-s.top-s.bot)/2)*k,w,s.r.height*k]);const c=$('cbot').querySelector(`.ccard[data-id="${id}"]`);if(c){cSup=1;c.scrollIntoView({inline:'center',block:'nearest'});setTimeout(()=>cSup=0,600)}}
+function cFocusOn(id){const p=byId(id);if(!p||!p.lat||!$('bigmap').querySelector('svg'))return;cIsl=cIslL=null;cSel=id;cBottom();const s=cSafe(),w=FULL[2]*.22,k=w/s.r.width,[x,y]=pj(p.lon,p.lat);cAnim([x-w/2,y-(s.top+(s.r.height-s.top-s.bot)/2)*k,w,s.r.height*k]);const c=$('cbot').querySelector(`.ccard[data-id="${id}"]`);if(c){cSup=1;c.scrollIntoView({inline:'center',block:'nearest'});setTimeout(()=>cSup=0,600)}}

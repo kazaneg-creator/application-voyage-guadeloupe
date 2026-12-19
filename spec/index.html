@@ -267,6 +267,18 @@ places.forEach(p =&gt; L.marker([p.lat, p.lon]).addTo(map)
 <ol><li>Répondre au QCM (section 4).</li>
 <li>Coordonnées : fait (49 précises, 13 probables, 5 approximatives). Téléphones et sites officiels : fait pour 24 lieux (section 2). Reste à tester ces numéros et ces sites, et à trouver un lien officiel pour les plages et stands (souvent inexistant).</li>
 <li>Confirmer les horaires des adresses ajoutées par téléphone (section 5 ter).</li>
+<li><b>Fait le 19/12/2026 : retouches de la Carte.</b>
+ <ul>
+  <li>Sur mobile, les 4 thèmes et le bouton de filtres tiennent sur une seule ligne, sans faire glisser : icône, nom sur deux lignes et nombre de lieux.</li>
+  <li>Carte postale d'une île : le bouton « Voir les lieux de l'île » marche. Il affiche sur la carte tous les lieux de l'île, en épingles et en carrousel. « ‹ » revient à la carte postale, « En liste » ouvre l'onglet Lieux filtré sur l'île. Le bouton ne marchait pas parce qu'il avait le même identifiant que « Copier tout mon programme », qui est réparé du même coup.</li>
+  <li>Calques « Mon programme » et « Balades » : les trajets suivent maintenant les vraies routes, et ne passent plus sur l'eau :
+   <ul>
+    <li>réseau routier OpenStreetMap (nationales, départementales et petites routes), extrait d'Overture Maps (version du 16/12/2026, licence ODbL) et embarqué dans l'appli, donc utilisable hors connexion ;</li>
+    <li>chemin le plus rapide calculé dans l'appli ;</li>
+    <li>les trajets qui demandent un bateau (îlets, autres îles) restent en pointillés droits ;</li>
+    <li>ce tracé sert seulement au dessin sur la carte : les temps de trajet affichés ailleurs ne changent pas.</li>
+   </ul></li>
+ </ul></li>
 <li><b>Fait le 19/12/2026 : nouvelle fiche de lieu, immersive, avec une barre d'actions fixe.</b>
  <ul>
   <li>Grande photo en tête, avec la catégorie, le nom et l'île. La fiche occupe tout l'écran sur téléphone. Quand on descend, le nom du lieu reste affiché en haut.</li>

@@ -431,3 +431,8 @@ S = S[:_i] + _j.dumps(_PH, ensure_ascii=False) + S[_k:]
 rep("/* ---------- routage ---------- */", open(SP + 'fiche.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'fiche.css').read() + "</style>")
 open(F, 'w').write(S); print('fiche ok')
+S = open(F).read()
+# ---- itinéraires en voiture sur le vrai réseau routier (Overture Maps / OpenStreetMap, ODbL) ----
+rep("/* ---------- routage ---------- */", "const ROADS=" + open(SP + 'roads.json').read() + ";\n" + open(SP + 'routes.js').read() + "\n/* ---------- routage ---------- */")
+rep("Fond de carte : Natural Earth.</p>", "Fond de carte : Natural Earth. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés.</p>")
+open(F, 'w').write(S); print('routes ok')
