@@ -45,6 +45,24 @@ Lancer les tests :
 cd tests && for t in base_test base_t2 nbj_test rep_test coh_test; do node $t.js | tail -1; done
 ```
 
+## Mettre en ligne (GitHub Pages)
+
+La branche `gh-pages` contient uniquement le dossier `public/`. Après une modification :
+
+```bash
+./build.sh pwa
+```
+
+```bash
+git add -A && git commit -m "…" && git push
+```
+
+```bash
+./deploy.sh
+```
+
+Réglage à faire une seule fois sur GitHub : Settings → Pages → Source « Deploy from a branch », branche `gh-pages`, dossier `/ (root)`. Le dépôt doit être public, ou bien le compte doit avoir un abonnement payant.
+
 ## À savoir
 
 - Les informations non confirmées (horaires, tarifs, téléphones, coordonnées) sont marquées **[À VÉRIFIER]** dans l'application.
