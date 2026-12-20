@@ -143,3 +143,55 @@ SUG += [
   "r": []},
 ]
 NOTES_NONE.update({119: "Aucune note comparable trouvée : Trip.com affiche 2,1 sans échelle ni nombre d'avis.", 121: "Aucune note ni avis trouvés en ligne."})
+
+# Aventure : 8 activités validées par l'utilisateur le 20/12/2026 pour la boussole d'envies (axe aventure).
+# Chiffres relevés par recherche web le 20/12/2026 ; les pages sources n'ont pas pu être ouvertes depuis la session.
+_AVJ = "Retenue pour l'aventure (validée le 20/12/2026) : note web bien notée ou fiche d'une source sérieuse (Parc national, office de tourisme)."
+_RESA = {"t": "Sur réservation · horaire de rendez-vous donné par le prestataire [À VÉRIFIER]", "k": "x", "d": None}
+_LIBRE = {"t": "Accès libre (sentier) · partir tôt, de jour", "k": "l", "d": None}
+SUG += [
+ {"id": 122, "nom": "Canyoning de la Ravine Chaude", "cat": "rando", "ile": "Basse-Terre", "lieu": "Gourbeyre (rendez-vous au parking des Bassins Bleus)", "lat": 16.01808, "lon": -61.66607, "gc": "p",
+  "src": "Point des Bassins Bleus déjà dans l'application : rendez-vous à leur parking selon CheckYeti et Funbooker, alors que Manawa parle d'un départ de Saint-Claude [À VÉRIFIER à la réservation]", "tarif": "À partir de 65 € par personne selon Manawa et Funbooker [À VÉRIFIER]", "duree": "5h", "diff": "Modéré", "resa": 3, "just": _AVJ,
+  "pres": "Descente guidée d'un canyon de Basse-Terre avec Vert Intense : cinq rappels (le plus haut d'environ 15 m), deux sauts et un toboggan naturel selon Manawa. Dès 12 ans, il faut savoir nager. Débit plus faible que les autres canyons, donc praticable toute l'année selon le prestataire. À ne pas confondre avec les bains de Ravine Chaude, au Lamentin.",
+  "h": _RESA,
+  "r": [{"v": 4.9, "n": 52, "s": "Manawa", "u": "https://www.manawa.com/fr-FR/activite/guadeloupe/la-soufriere/canyoning/canyon-de-ravine-chaude-en-guadeloupe/3364/"},
+        {"v": 5.0, "n": 26, "s": "CheckYeti", "u": "https://www.checkyeti.com/fr/d/1008/7142"}]},
+ {"id": 123, "nom": "Canyon de Vauchelet", "cat": "rando", "ile": "Basse-Terre", "lieu": "Saint-Claude (cascade Vauchelet)", "lat": 16.0332, "lon": -61.68735, "gc": "p",
+  "src": "Overture Maps, « Cascade Vauchelet » : le point marque le site, le rendez-vous dépend du prestataire [À VÉRIFIER]", "tarif": "Tarif non trouvé [À VÉRIFIER]", "duree": "5h", "diff": "Difficile", "resa": 3, "just": _AVJ,
+  "pres": "Canyon technique, pour un public qui connaît déjà le canyoning selon Manawa : environ 5 h, dont 3 h 30 d'effort. Âge minimum 16 ans chez un prestataire (14 ans si sportif et habitué à l'escalade), 14 ans chez un autre ; savoir nager. Des avis signalent une marche de retour exigeante. Plusieurs prestataires le proposent : comparer niveau requis et point de rendez-vous.",
+  "h": _RESA, "r": []},
+ {"id": 124, "nom": "Trace Merwart", "cat": "rando", "ile": "Basse-Terre", "lieu": "Vieux-Habitants (col Merwart, Parc national)", "lat": 16.1, "lon": -61.71666, "gc": "a",
+  "src": "Overture Maps, « Col Merwart » (coordonnées arrondies) : départ exact du sentier [À VÉRIFIER] sur la fiche du Parc national", "tarif": "Gratuit", "duree": "3h30", "diff": "Difficile", "just": _AVJ,
+  "pres": "Randonnée au cœur du Parc national : 6,6 km, 3 h 30 et 753 m de dénivelé positif, classée « difficile » par le Parc. Pour randonneurs entraînés : chaussures de marche, eau, départ tôt. Vérifier l'ouverture du sentier sur le site du Parc national avant de partir.",
+  "h": _LIBRE, "r": []},
+ {"id": 125, "nom": "Rando littorale de l'Anse Laborde à la Porte d'Enfer", "cat": "rando", "ile": "Grande-Terre", "lieu": "Anse-Bertrand (départ : Anse Laborde)", "lat": 16.48377, "lon": -61.50187, "gc": "v",
+  "src": "Overture Maps, plage « Anse Laborde » (départ) ; itinéraire sur la fiche du Parc national (Boucle du Nord Grande-Terre, étape 2)", "tarif": "Gratuit", "duree": "5h", "diff": "Facile", "just": _AVJ,
+  "pres": "Le littoral sauvage du nord de la Grande-Terre à pied, en passant par les falaises de la Pointe de la Grande Vigie : 12,8 km, environ 5 h, 273 m de dénivelé positif, balisage jaune. Classée facile par le Parc national, mais longue. Aller simple : prévoir une seconde voiture ou un retour organisé, et emporter de l'eau.",
+  "h": _LIBRE, "r": []},
+ {"id": 126, "nom": "Kayak de mer vers les îlets de Vieux-Bourg", "cat": "nautique", "ile": "Grande-Terre", "lieu": "Morne-à-l'Eau (port de Vieux-Bourg)", "lat": 16.34268, "lon": -61.51088, "gc": "v",
+  "src": "Overture Maps, « Ti Evasion Kayak », port de Vieux-Bourg", "tarif": "Tarif non trouvé [À VÉRIFIER]", "duree": "1/2 journée", "diff": "", "resa": 2, "just": _AVJ,
+  "pres": "Sortie guidée en kayak de mer avec Ti Évasion, dans le Grand Cul-de-Sac marin, vers les îlets Jacques, Rat et Macou. Une demi-journée au départ de Vieux-Bourg. C'est le pendant guidé, côté Grande-Terre, du kayak dans la mangrove de Sainte-Rose.",
+  "h": _RESA,
+  "r": [{"v": 4.9, "n": 144, "s": "Manawa", "u": "https://www.manawa.com/fr-FR/view-activity/10682"},
+        {"v": 4.9, "n": 43, "s": "CheckYeti", "u": "https://www.checkyeti.com/fr/d/4237/30265"}]},
+ {"id": 127, "nom": "Plongée au Sec Pâté", "cat": "marin", "ile": "Les Saintes", "lieu": "Terre-de-Haut (départ du club La Dive Bouteille)", "lat": 15.86409, "lon": -61.58873, "gc": "v",
+  "src": "Overture Maps, « La Dive Bouteille », impasse de la Batterie (point de départ) ; le Sec Pâté est un haut-fond au large [position À VÉRIFIER]", "tarif": "Tarif non trouvé [À VÉRIFIER]", "duree": "4h", "diff": "Difficile", "resa": 3, "just": _AVJ,
+  "pres": "Le site de plongée réputé des Saintes, réservé aux plongeurs confirmés : niveau 2 et au moins 25 plongées selon un guide de plongée [À VÉRIFIER]. À Terre-de-Haut, le club La Dive Bouteille embarque une dizaine de plongeurs sur un bateau de 20 places. Infini Plongée, à Gourbeyre, propose aussi ce site selon les sources [À VÉRIFIER]. Pour un baptême, choisir un autre site.",
+  "h": {"t": "Sorties le matin : départ 8h30, retour vers 12h30 selon le club (deux plongées) [À VÉRIFIER] · sur réservation", "o": 510, "c": 750, "d": None, "k": "u", "s": "lesilesdeguadeloupe.com (fiche La Dive Bouteille) · tél. 0690 49 80 91"},
+  "r": []},
+ {"id": 128, "nom": "Sentier de Vieux-Fort", "cat": "rando", "ile": "Marie-Galante", "lieu": "Saint-Louis (départ : plage de l'Anse Canot)", "lat": 15.9819, "lon": -61.30539, "gc": "v",
+  "src": "Overture Maps, « Plage de l'Anse Canot », route de Vieux-Fort (départ) ; tracé sur la fiche du Parc national", "tarif": "Gratuit", "duree": "3h", "diff": "Facile", "just": _AVJ,
+  "pres": "Boucle de 8,9 km (environ 3 h, 222 m de dénivelé positif) au nord-ouest de l'île, au départ de l'Anse Canot : forêt sèche, forêt marécageuse et plages. Classée facile par le Parc national. Prévoir eau et chaussures fermées.",
+  "h": _LIBRE, "r": []},
+ {"id": 129, "nom": "Sentier Montana", "cat": "rando", "ile": "La Désirade", "lieu": "Baie-Mahault (départ près de l'école) → Pointe Doublé", "lat": 16.33348, "lon": -61.00567, "gc": "p",
+  "src": "Overture Maps, « Phare de la Pointe Doublé » : le point marque le phare, le départ est au village de Baie-Mahault, près de l'école, selon le Parc national", "tarif": "Gratuit", "duree": "1h30", "diff": "Facile", "just": _AVJ,
+  "pres": "Boucle de 4 km (1 h 30, 90 m de dénivelé, facile selon le Parc national) au bout de l'île : réserve naturelle géologique, ancienne station météo et phare de la Pointe Doublé, tous deux inscrits monuments historiques en 2008. Retour par la route du phare, l'ancienne cotonnerie et le cimetière marin. Partir tôt, avec de l'eau.",
+  "h": _LIBRE, "r": []},
+]
+NOTES_NONE.update({
+ 123: "Note non trouvée : fiches Manawa et CheckYeti sans moyenne lisible.",
+ 124: "Pas de note : sentier retenu sur la fiche officielle du Parc national.",
+ 125: "Pas de note : itinéraire retenu sur la fiche officielle du Parc national.",
+ 127: "Note moyenne du club non trouvée (Trip.com compte 322 avis Tripadvisor sans afficher la moyenne).",
+ 128: "Pas de note : sentier retenu sur la fiche officielle du Parc national.",
+ 129: "Pas de note : sentier retenu sur la fiche officielle du Parc national."})
