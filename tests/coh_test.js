@@ -11,7 +11,7 @@ await p.click('[data-ed=transport]');await p.click('#sheet [data-k=transport][da
 await p.goto(U+'#programme');await p.waitForTimeout(200);if(await p.$('#stalego')){await p.click('#stalego');await p.waitForTimeout(400)}
 console.log('date',(await LS('plan1')).date);
 await p.goto(U+'#programme');await p.waitForTimeout(300);
-await p.click('#days [data-d=J3]');console.log('pause rows:',await p.$$eval('#dlist .leg.pause',a=>a.map(x=>x.textContent)));
+await p.click("#dnum");await p.click('#days [data-d=J3]');console.log('pause rows:',await p.$$eval('#dlist .leg.pause',a=>a.map(x=>x.textContent)));
 console.log('warnings:',await p.$$eval('#dsum .note',a=>a.map(x=>x.textContent.slice(0,90))));
 // menu
 await p.click('#dlist details.stm summary');await p.waitForTimeout(100);await p.click('#dlist details[open] [data-a=plus]');await p.waitForTimeout(200);
@@ -23,7 +23,7 @@ console.log('stale banner:',!!await p.$('#stalego'));await p.click('#stalego');a
 // lodging + excursion
 await p.click('#bchg');await p.fill('#bq','Sainte-Anne');await p.click('#blist .bpick');await p.waitForTimeout(400);
 const pl=await LS('plan1');console.log('exc days:',pl.days.filter(d=>d.exc).map(d=>d.id+' '+d.steps.length+' steps start '+d.start));
-const ex=pl.days.find(d=>d.exc);if(ex){await p.click(`#days [data-d=${ex.id}]`);await p.waitForTimeout(200);console.log('exc dsub:',await p.textContent('#dsub'));console.log(await p.$$eval('#dlist .leg',a=>a.map(x=>x.textContent.slice(0,70))));await p.screenshot({path:'c2.png'})}
+const ex=pl.days.find(d=>d.exc);if(ex){await p.click("#dnum");await p.click(`#days [data-d=${ex.id}]`);await p.waitForTimeout(200);console.log('exc dsub:',await p.textContent('#dsub'));console.log(await p.$$eval('#dlist .leg',a=>a.map(x=>x.textContent.slice(0,70))));await p.screenshot({path:'c2.png'})}
 console.log('MG note:',await p.evaluate(()=>!!document.querySelector('#dleft .note')));
 // bus tag in Lieux
 await p.goto(U+'#lieux');await p.waitForTimeout(200);console.log('tags loin/crue:',await p.$$eval('#llist .tag.tw',a=>[...new Set(a.map(x=>x.textContent))].join(', '),));

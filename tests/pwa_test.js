@@ -15,7 +15,7 @@ const imgs=await p.$$eval('#llist img',a=>a.slice(0,5).map(i=>i.complete&&i.natu
 await p.screenshot({path:'o1.png'});
 await p.evaluate(()=>openSheet(37));await p.waitForTimeout(400);await p.screenshot({path:'o2.png'});await p.keyboard.press('Escape');
 await p.goto('http://localhost:8765/index.html#programme');await p.waitForTimeout(500);
-const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}),p.click('#gpxday')]);console.log('download:',dl.suggestedFilename());
+const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}),p.$eval("#dtools",e=>e.hidden=false).then(()=>p.click("#gpxday"))]);console.log('download:',dl.suggestedFilename());
 await c.setOffline(false);
 await p.goto('http://localhost:8765/index.html#carte');await p.waitForTimeout(500);await p.click('#lmbtn');await p.waitForTimeout(1500);
 console.log('leaflet markers:',await p.$$eval('#lmap path.leaflet-interactive',a=>a.length));

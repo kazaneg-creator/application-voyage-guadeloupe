@@ -1,0 +1,27 @@
+<section class="view" id="v-programme">
+ <div class="pg">
+  <header class="pghero">
+   <div class="pgimg" id="dhimg"></div>
+   <div class="pgnav"><button type="button" class="pgarw" id="dprev" aria-label="Jour précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="pgnum" id="dnum" aria-haspopup="true" aria-expanded="false" aria-controls="dpanel"></button><button type="button" class="pgarw" id="dnext" aria-label="Jour suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button type="button" class="pgtd" id="dtoday" hidden>Aujourd'hui</button></div>
+   <div class="pght"><h2 id="dtitle"></h2><p id="damb"></p><div id="dsub"></div></div>
+  </header>
+  <div class="pgdays" id="dpanel" hidden><div id="days"></div></div>
+  <div class="pgbody">
+   <div class="pgset"><button type="button" class="pgs" id="bchg"></button><label class="pgs"><span class="pgsl">Départ</span><input type="time" id="dstart" value="08:30"></label><label class="pgs"><span class="pgsl">1er jour</span><input type="date" id="ddate" aria-label="Date du premier jour, pour vérifier les jours de fermeture"></label></div>
+   <div id="dbase"></div>
+   <div id="dsum"><div class="pgsum"><div class="pgsumc" id="dsumc"></div><button type="button" class="pgrain" id="rainday" aria-pressed="false"></button></div><div id="dwarn"></div></div>
+   <details class="pgmap" open><summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Carte du jour</b><span id="dmapn"></span></summary><div class="pgmapw"><div id="daymap"></div><button type="button" class="pgbig" id="dmapbig">Agrandir sur la carte ›</button></div></details>
+   <div class="pgfr" id="dlist"></div>
+   <button type="button" class="pgadd" id="dadd"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une étape</button>
+   <div id="planb"></div>
+   <div id="dleft"></div>
+   <div class="pgtools"><button type="button" class="pgtb" id="dtoolsb" aria-expanded="false" aria-controls="dtools"><svg class="fi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>Outils du jour</button>
+    <div class="pgtm" id="dtools" hidden>
+     <h4>Réorganiser ma journée</h4><button type="button" class="pgti" id="dopt">Optimiser l'ordre des étapes<small>au plus court depuis le logement</small></button><button type="button" class="pgti" id="dreset">Recalculer ce jour<small>nouvelle proposition autour du secteur ou du logement</small></button><button type="button" class="pgti" id="dreplan">Recalculer à partir de ce jour<small>ce jour et les suivants, autour de tes logements</small></button>
+     <h4>Partager</h4><button type="button" class="pgti" id="cpday">Copier ce jour<small>à coller dans un message</small></button><button type="button" class="pgti" id="cpall">Copier tout mon programme</button>
+     <h4>Itinéraire</h4><a class="pgti" id="droute" target="_blank" rel="noopener">Itinéraire complet du jour<small>dans Google Maps</small></a><button type="button" class="pgti" id="gpxday">Copier la trace GPX du jour</button>
+     <h4>Séjour</h4><button type="button" class="pgti" id="repbtn"></button><button type="button" class="pgti" id="addday2">+ Ajouter un jour</button><button type="button" class="pgti" id="ddone" hidden></button>
+    </div></div>
+  </div>
+ </div>
+</section>

@@ -11,10 +11,10 @@ await p.click('#wnext');await p.waitForTimeout(200);await p.fill('#nbz','12');aw
 for(let i=0;i<6;i++){await p.click('#wnext');await p.waitForTimeout(150)}await p.click('#wprog');await p.waitForTimeout(300);await p.goto(U+'#profil');await p.click('[data-ed=rep]');await p.click('#sheet [data-rep="debut"]');await p.waitForTimeout(500);await p.screenshot({path:'r1.png'});
 console.log('debut 12j  main/total:',await prof());
 await p.goto(U+'#programme');await p.waitForTimeout(300);await p.screenshot({path:'r2.png'});
-for(const r of ['fin','bords','milieu','eq']){await p.click('#repbtn');await p.waitForTimeout(150);if(r==='fin')await p.screenshot({path:'r3.png'});await p.click(`#sheet [data-rep="${r}"]`);await p.waitForTimeout(400);console.log(r.padEnd(7),await prof())}
+for(const r of ['fin','bords','milieu','eq']){await p.$eval("#dtools",e=>e.hidden=false);await p.click("#repbtn");await p.waitForTimeout(150);if(r==='fin')await p.screenshot({path:'r3.png'});await p.click(`#sheet [data-rep="${r}"]`);await p.waitForTimeout(400);console.log(r.padEnd(7),await prof())}
 // 20 days eq: balanced?
 await p.goto(U+'#profil');await p.click('[data-ed=nbj]');await p.fill('#nbq','20');await p.dispatchEvent('#nbq','change');await p.click('#nbok');await p.waitForTimeout(500);console.log('eq 20j  ',await prof());
 await p.goto(U+'#profil');await p.click('[data-ed=nbj]');await p.fill('#nbq','15');await p.dispatchEvent('#nbq','change');await p.click('#nbok');await p.waitForTimeout(500);console.log('eq 15j (Marc)',await prof(),await p.textContent('#dsub'));
-await p.click('#repbtn');await p.click('#sheet [data-rep="debut"]');await p.waitForTimeout(400);console.log('debut 15j',await prof());
+await p.$eval("#dtools",e=>e.hidden=false);await p.click("#repbtn");await p.click('#sheet [data-rep="debut"]');await p.waitForTimeout(400);console.log('debut 15j',await prof());
 console.log('arrival tag:',await p.textContent('#dsub'));
 console.log('errors',errs);await b.close()})();

@@ -18,14 +18,14 @@ const dayInfo=async()=>p.evaluate(()=>document.querySelector('#dsum').innerText.
 console.log(await sum());console.log(await dayInfo());
 await p.screenshot({path:'b3.png',fullPage:true});
 // day 6 : move to Deshaies from that day
-await p.click('#days [data-d=J6]');await p.click('#bchg');await p.fill('#bq','Deshaies');await p.waitForTimeout(150);await p.click('#blist .bpick');await p.waitForTimeout(500);
+await p.click("#dnum");await p.click('#days [data-d=J6]');await p.click('#bchg');await p.fill('#bq','Deshaies');await p.waitForTimeout(150);await p.click('#blist .bpick');await p.waitForTimeout(500);
 // day 9 : Terre-de-Haut only that day
-await p.click('#days [data-d=J9]');await p.click('#bchg');await p.check('[name=bs][value=only]');await p.fill('#bq','Terre-de-Haut');await p.waitForTimeout(150);await p.click('#blist .bpick');await p.waitForTimeout(500);
+await p.click("#dnum");await p.click('#days [data-d=J9]');await p.click('#bchg');await p.check('[name=bs][value=only]');await p.fill('#bq','Terre-de-Haut');await p.waitForTimeout(150);await p.click('#blist .bpick');await p.waitForTimeout(500);
 console.log('--- after Deshaies J6 + Saintes J9 only');console.log(await sum());
 // done: mark first step of J6 done and check removal elsewhere
 const pl=await LS('plan1');const id=pl.days.find(x=>x.id==='J6').steps[0].id;pl.days.find(x=>x.id==='J10').steps.push({id,d:null});await p.evaluate(v=>localStorage.setItem('gwada.plan1',v),JSON.stringify(pl));await p.reload();await p.waitForTimeout(300);
-await p.click('#days [data-d=J6]');await p.waitForTimeout(200);
-await p.click('#dlist .stc [data-a="done"]');await p.waitForTimeout(300);
+await p.click("#dnum");await p.click('#days [data-d=J6]');await p.waitForTimeout(200);
+await p.click("#dlist details.stm summary");await p.click('#dlist .stc [data-a="done"]');await p.waitForTimeout(300);
 console.log('done',JSON.stringify(await LS('done')),'id',nm(id),'still in J10?',(await LS('plan1')).days.find(x=>x.id==='J10').steps.some(s=>s.id===id));console.log(await dayInfo());
 await p.screenshot({path:'b4.png',fullPage:true});
 // undo test

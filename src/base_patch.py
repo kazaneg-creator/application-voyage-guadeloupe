@@ -436,3 +436,12 @@ S = open(F).read()
 rep("/* ---------- routage ---------- */", "const ROADS=" + open(SP + 'roads.json').read() + ";\n" + open(SP + 'routes.js').read() + "\n/* ---------- routage ---------- */")
 rep("Fond de carte : Natural Earth.</p>", "Fond de carte : Natural Earth. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés.</p>")
 open(F, 'w').write(S); print('routes ok')
+S = open(F).read()
+# ---- Programme : page de carnet, frise du jour, carte aquarelle, outils regroupés ----
+import re as _re
+_m = _re.search(r'<section class="view" id="v-programme">.*?</section>', S, _re.S)
+assert _m and S.count('<section class="view" id="v-programme">') == 1
+S = S[:_m.start()] + open(SP + 'prog.html').read().rstrip('\n') + S[_m.end():]
+rep("/* ---------- routage ---------- */", open(SP + 'prog.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'prog.css').read() + "</style>")
+open(F, 'w').write(S); print('programme ok')
