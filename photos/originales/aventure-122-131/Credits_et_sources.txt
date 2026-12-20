@@ -1,0 +1,246 @@
+﻿GWADA, CARNET DE ROUTE   /   GUADELOUPE   /   122 – 131
+10 activités de plein air   ·   10 créations IA et 20 photographies sourcées
+
+Après extraction de l’archive, ouvrez Galerie.html pour parcourir les images hors ligne. Conservez les dossiers Creations_IA et Photos_sources à côté de la galerie. Utilisez le filtre en haut de page pour distinguer les deux séries.
+
+Le dossier Creations_IA contient dix illustrations photoréalistes créées avec ChatGPT. Les paysages, les personnes, les équipements et les parcours y sont interprétés. Il ne s’agit pas de prises de vue sur place. Les illustrations ne représentent pas les prestataires cités.
+
+Le dossier Photos_sources contient deux photographies par activité, repérées A et B. Leur rattachement repose sur les pages et les légendes citées. Il ne constitue pas une vérification indépendante de la géolocalisation de chaque prise de vue. Les fichiers conservent le cadrage et les dimensions des sources. Les conversions WebP en JPEG sont signalées. Les vues de la galerie autonome peuvent être réduites pour l’écran.
+
+Le nom d’un organisme indique la provenance du cliché. Lorsqu’un photographe ou une licence sont identifiés, ils sont mentionnés. Une photo sans licence indiquée ne bénéficie d’aucune autorisation de réutilisation établie ici. Vérifier les droits de publication dans une application, y compris pour les personnes reconnaissables.
+
+Les étoiles reprennent la sélection initiale. Les données de marche proviennent des fiches de Rando Guadeloupe.
+
+
+122 ★   Canyoning de la Ravine Chaude  ·  Gourbeyre · Basse-Terre
+Vert Intense  —  https://www.vert-intense.com/fr/activite-guadeloupe/canyoning-guadeloupe/canyoning-ravine-chaude-guadeloupe/
+Le parcours de Vert Intense alterne cascades, toboggans et vasques en forêt tropicale.
+
+Creations_IA/122_IA_Ravine_Chaude.png   |   Dans le toboggan naturel
+Une canyoniste en combinaison glisse sur un rocher lisse vers une vasque verte sous les arbres.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/122_A_Ravine_Chaude_Vasques.jpg   |   Les vasques de la Ravine Chaude
+De petites cascades se succèdent entre les parois moussues de la ravine.
+1227 × 920 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+Vert Intense sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/la-soufriere/canyoning/canyon-de-ravine-chaude-en-basse-terre-guadeloupe/3364
+Fichier source  —  https://res.cloudinary.com/manawa/image/private/f_auto,c_limit,w_3840,q_auto/319734481d144892f1ffaae7d7adbae3
+
+Photos_sources/122_B_Ravine_Chaude_Saut.jpg   |   Le saut dans le bassin
+Un membre du groupe s’élance au-dessus de l’eau, sous le couvert des arbres.
+3840 × 2160 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+Vert Intense sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/la-soufriere/canyoning/canyon-de-ravine-chaude-en-basse-terre-guadeloupe/3364
+Fichier source  —  https://res.cloudinary.com/manawa/image/private/f_auto,c_limit,w_3840,q_auto/oxbgqivscf6wynlbwxjx
+
+
+123   Canyon de Vauchelet  ·  Saint-Claude · Basse-Terre
+Vert Intense  —  https://www.vert-intense.com/fr/activite-guadeloupe/canyoning-guadeloupe/canyoning-vauchelet/
+Dans le canyon de Vauchelet, les rappels permettent de franchir les cascades entre les blocs volcaniques.
+
+Creations_IA/123_IA_Canyon_Vauchelet.png   |   En rappel le long de la cascade
+Un canyoniste descend une paroi rocheuse à côté d’une cascade en pleine forêt.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/123_A_Vauchelet_Rappel.jpg   |   En rappel au-dessus de la cascade
+Un canyoniste descend le long d’une corde rouge au-dessus d’une vasque encaissée.
+1728 × 1296 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+Vert Intense sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/la-soufriere/canyoning/canyon-de-vauchelet-en-basse-terre-guadeloupe/8688
+Fichier source  —  https://res.cloudinary.com/manawa/image/private/f_auto,c_limit,w_3840,q_auto/b16ee1cd89f31870be96b548615f3abe
+
+Photos_sources/123_B_Vauchelet_Cascades.jpg   |   Le groupe au pied des cascades
+Des participants casqués progressent parmi les rochers au pied des chutes d’eau.
+1728 × 1296 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+Vert Intense sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/la-soufriere/canyoning/canyon-de-vauchelet-en-basse-terre-guadeloupe/8688
+Fichier source  —  https://res.cloudinary.com/manawa/image/private/f_auto,c_limit,w_3840,q_auto/4f0e8757c6d85a90cc51257fad2ba93c
+
+
+124   Trace Merwart  ·  Petit-Bourg · Basse-Terre
+Rando Guadeloupe  —  https://geotrek.guadeloupe-parcnational.fr/api/fr/treks/69463/merwart.pdf
+Le départ se situe allée Merwart, à Vernou. La trace rejoint celle des Alizés après 6,6 km et 753 m de montée. Rando Guadeloupe prévoit 3 h 30 pour cet aller simple difficile.
+
+Creations_IA/124_IA_Trace_Merwart.png   |   La montée en forêt humide
+Une randonneuse gravit un sentier de montagne entre les racines et les fougères.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/124_A_Merwart_Mamelles.jpg   |   La vue vers les Mamelles
+Les grandes feuilles de la forêt tropicale encadrent une vue sur les crêtes sous les nuages.
+1600 × 1200 pixels  ·  Fichier JPEG de la source
+Crédit photo  —  E. Delannay
+Rando Guadeloupe  —  https://www.randoguadeloupe.gp/fr/trek/69463-Merwart
+Fichier source  —  https://geotrek.guadeloupe-parcnational.fr/media/paperclip/trekking_trek/69463/img-20240502-wa0017-fg1wvbz66r5r.jpg
+
+Photos_sources/124_B_Merwart_Source.jpg   |   Le repère de la source
+Un écriteau en bois portant le mot « Source » se détache dans la végétation du sous-bois.
+500 × 375 pixels  ·  Fichier JPEG de la source
+Crédit photo  —  AAMG
+Rando Guadeloupe  —  https://www.randoguadeloupe.gp/fr/trek/69463-Merwart
+Fichier source  —  https://geotrek.guadeloupe-parcnational.fr/media/paperclip/trekking_poi/69485/20180508_082757_t98kCmS.jpg
+
+
+125 ★   De l’Anse Laborde à la Porte d’Enfer  ·  Anse-Bertrand · Grande-Terre
+Rando Guadeloupe  —  https://www.randoguadeloupe.gp/trek/5963-D-Anse-Laborde-a-Porte-d-Enfer-%28BNGT-2%29
+Le sentier passe par la pointe de la Grande Vigie. Rando Guadeloupe classe cet aller simple de 12,8 km comme facile et indique 5 h de marche pour 273 m de montée.
+
+Creations_IA/125_IA_Pointe_Grande_Vigie.png   |   Le sentier des falaises
+Deux marcheurs suivent le rivage au-dessus des falaises calcaires et des vagues de l’Atlantique.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/125_A_Grande_Vigie_Falaises.jpg   |   Les falaises de la Grande Vigie
+Une vue aérienne révèle les sentiers du plateau, la falaise calcaire et l’écume de l’Atlantique.
+1536 × 1023 pixels  ·  WebP converti en JPEG sans redimensionnement
+Crédit photo  —  Aurélien Brusini
+Les îles de Guadeloupe  —  https://www.lesilesdeguadeloupe.com/decouvrir/espaces-naturels/pointe-de-la-grande-vigie/
+Fichier source  —  https://www.lesilesdeguadeloupe.com/app/uploads/2025/03/pointe-grande-vigie-anse-bertrand-grande-terre-guadeloupe-27124-aurelien-brusini-1-1-1536x1023.webp
+
+Photos_sources/125_B_Porte_Enfer_Lagon.jpg   |   L’arrivée à la Porte d’Enfer
+La mer s’engouffre dans une étroite baie bordée de falaises basses couvertes de végétation.
+800 × 367 pixels  ·  WebP converti en JPEG sans redimensionnement
+Photographe non indiqué
+Les îles de Guadeloupe  —  https://www.lesilesdeguadeloupe.com/patrimoine-naturel/plage-de-la-porte-denfer/
+Fichier source  —  https://cdn.iris-etourism.io/media/ctig/7318217/25ce286011245239.webp
+
+
+126 ★   En kayak vers les îlets à Jacques, Rat et Macou  ·  Morne-à-l’Eau · Grande-Terre
+Ti Évasion sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/morne-a-leau/kayak-de-mer/excursion-en-kayak-de-mer-depuis-morne-a-leau-guadeloupe/10682
+La sortie de Ti Évasion part de Vieux-Bourg. Les photos montrent deux ambiances de la balade sans permettre d’identifier chaque îlet.
+
+Creations_IA/126_IA_Kayak_Vieux_Bourg.png   |   Du lagon à la mangrove
+Deux adultes en kayak orange pagaient le long des racines des palétuviers.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/126_A_Kayak_Ti_Evasion_Anse.jpg   |   Les kayaks au bord d’une anse
+Des kayaks colorés longent une petite plage bordée d’arbres, dans une eau peu profonde.
+966 × 745 pixels  ·  WebP converti en JPEG sans redimensionnement
+Photographe non indiqué
+Les îles de Guadeloupe  —  https://www.lesilesdeguadeloupe.com/commerce-service/ti-evasion-kayak/
+Fichier source  —  https://cdn.iris-etourism.io/media/ctig/7537379/d8134b1293a8214e.webp
+
+Photos_sources/126_B_Kayak_Ti_Evasion_Mangrove.jpg   |   Sous les palétuviers
+La pointe du kayak s’engage sous une voûte de branches et de racines de palétuviers.
+944 × 936 pixels  ·  WebP converti en JPEG sans redimensionnement
+Photographe non indiqué
+Les îles de Guadeloupe  —  https://www.lesilesdeguadeloupe.com/commerce-service/ti-evasion-kayak/
+Fichier source  —  https://cdn.iris-etourism.io/media/ctig/7537379/b17c01b05563b5fd.webp
+
+
+127   Plongée au Sec Pâté  ·  Canal des Saintes · Les Saintes
+Les Heures Saines  —  https://www.heures-saines.com/spots-de-plongee/plongee-sur-sec-pate/
+Ces deux photos illustrent les fiches du Sec Pâté de deux clubs de plongée. Elles ne documentent pas une sortie de La Dive Bouteille.
+
+Creations_IA/127_IA_Sec_Pate.png   |   Dans le bleu du canal des Saintes
+Des plongeurs évoluent près des gorgones et des éponges d’une paroi sous-marine.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/127_A_Sec_Pate_Plongeur.jpg   |   Entre les parois du récif
+La silhouette d’un plongeur se détache dans le bleu entre deux parois couvertes de gorgones.
+2000 × 1319 pixels  ·  WebP converti en JPEG sans redimensionnement
+Photographe non indiqué
+Les Heures Saines  —  https://www.heures-saines.com/spots-de-plongee/plongee-sur-sec-pate/
+Fichier source  —  https://www.heures-saines.com/wp-content/uploads/2025/02/Sec-pate-guadeloupe.webp
+
+Photos_sources/127_B_Sec_Pate_Poisson_Ange.jpg   |   Un poisson-ange royal
+Un poisson-ange bleu et jaune nage au ras d’une paroi rocheuse.
+640 × 480 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+Anse Caraïbe Plongée  —  https://www.plongee-guadeloupe-reserve-cousteau.fr/nos-sites-de-plongee/le-sec-pate/
+Fichier source  —  https://www.plongee-guadeloupe-reserve-cousteau.fr/wp-content/uploads/2017/07/ange-royal.jpg
+
+
+128   En kayak transparent au Pain de Sucre  ·  Terre-de-Haut · Les Saintes
+Loisirs aux Saintes sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/les-saintes/kayak-de-mer/location-de-kayak-transparent-aux-saintes-a-terre-de-haut-guadeloupe/17412
+La balade proposée par Loisirs aux Saintes commence sur la plage de Bois Joli, face à la baie de Terre-de-Haut.
+
+Creations_IA/128_IA_Kayak_Pain_de_Sucre.png   |   Au fil de l’eau transparente
+Deux personnes en kayak transparent découvrent une anse au pied d’un promontoire rocheux.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/128_A_Pain_de_Sucre_Kayaks.jpg   |   À la pagaie le long des rochers
+Deux kayaks transparents à deux places longent un promontoire rocheux dans les eaux des Saintes.
+3840 × 2530 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+Loisirs aux Saintes sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/les-saintes/kayak-de-mer/location-de-kayak-transparent-aux-saintes-a-terre-de-haut-guadeloupe/17412
+Fichier source  —  https://res.cloudinary.com/manawa/image/private/f_auto,c_limit,w_3840,q_auto/aa51b796f367ca60705de0f1934a227c
+
+Photos_sources/128_B_Pain_de_Sucre_Baie.jpg   |   Le Pain de Sucre depuis les hauteurs
+Des voiliers sont au mouillage devant le relief arrondi du Pain de Sucre, au-delà des toits de la plage de Bois Joli.
+3840 × 2519 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+Loisirs aux Saintes sur Manawa  —  https://www.manawa.com/fr-FR/activite/guadeloupe/les-saintes/kayak-de-mer/location-de-kayak-transparent-aux-saintes-a-terre-de-haut-guadeloupe/17412
+Fichier source  —  https://res.cloudinary.com/manawa/image/private/f_auto,c_limit,w_3840,q_auto/88b89821ed7ecfa5551e616488363848
+
+
+129 ★   Sentier de Vieux-Fort  ·  Saint-Louis · Marie-Galante
+Rando Guadeloupe  —  https://www.randoguadeloupe.gp/trek/9012-Sentier-de-Vieux-Fort-%28M.G.%29
+Au départ de la plage de l’Anse Canot, cette boucle facile relie le littoral et la forêt marécageuse. Rando Guadeloupe indique 8,9 km, 3 h de marche et 222 m de montée.
+
+Creations_IA/129_IA_Sentier_Vieux_Fort.png   |   La trouée sur l’anse
+Sur un chemin ombragé, une randonneuse aperçoit une petite plage de sable clair au bord de l’eau turquoise.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/129_A_Vieux_Fort_Anse_Canot.jpg   |   La plage de l’Anse Canot
+Le soleil traverse les nuages et se reflète dans l’eau peu profonde de l’Anse Canot.
+1920 × 1080 pixels  ·  WebP converti en JPEG sans redimensionnement
+Crédit photo  —  Aurélien Brusini
+Les îles de Guadeloupe  —  https://www.lesilesdeguadeloupe.com/decouvrir/les-plages/anse-canot-marie-galante/
+Fichier source  —  https://www.lesilesdeguadeloupe.com/app/uploads/iris-images/8039/guadeloupe-3268-aurelien-brusini-1-1920x1080-f50_50.webp
+
+Photos_sources/129_B_Vieux_Fort_Foret.jpg   |   Les racines du mangle médaille
+Les grands contreforts des arbres se déploient à la surface du sol dans la forêt marécageuse.
+500 × 375 pixels  ·  Fichier JPEG de la source
+Crédit photo  —  F. Frederic · CD 971
+Rando Guadeloupe  —  https://www.randoguadeloupe.gp/trek/9012-Sentier-de-Vieux-Fort-%28M.G.%29
+Fichier source  —  https://geotrek.guadeloupe-parcnational.fr/media/paperclip/trekking_poi/9020/dscn6859_pterocarpus-officinalis.JPG
+
+
+130   La mangrove de Vieux-Fort en pédalo  ·  Saint-Louis · Marie-Galante
+Les îles de Guadeloupe  —  https://www.lesilesdeguadeloupe.com/patrimoine-naturel/mangrove-vieux-fort/
+Le CISMAG propose la découverte de la rivière en pédalo ou en bateau électrique. La seconde photo provient du récit d’une sortie en pédalo avec l’association.
+
+Creations_IA/130_IA_Mangrove_Vieux_Fort.png   |   Sur la rivière en pédalo
+Un couple en gilet orange s’éloigne sur un pédalo blanc entre les deux rives de la mangrove.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/130_A_Vieux_Fort_Ponton.jpg   |   La rivière depuis le ponton
+Les rambardes du ponton ouvrent la vue sur la rivière calme, entre les berges boisées de Vieux-Fort.
+1600 × 900 pixels  ·  WebP converti en JPEG sans redimensionnement
+Photographe non indiqué
+Les îles de Guadeloupe  —  https://www.lesilesdeguadeloupe.com/patrimoine-naturel/mangrove-vieux-fort/
+Fichier source  —  https://cdn.iris-etourism.io/media/ctig/7601339/b5694b72bf7aa65b.webp
+
+Photos_sources/130_B_Vieux_Fort_CISMAG_Pedalo.jpg   |   Une sortie en pédalo avec le CISMAG
+Les participants, en gilets de sauvetage orange, sont assis sur des pédalos blancs au bord de la mangrove.
+477 × 468 pixels  ·  Fichier JPEG de la source
+Photographe non indiqué
+MFR de Grande-Terre  —  https://mfrgrandeterre.e-monsite.com/pages/actions-soutenues-par-les-fonds-europeens-fse/voyage-pedagogique-marie-galante.html
+Fichier source  —  https://mfrgrandeterre.e-monsite.com/medias/images/visite3.jpg
+
+
+131   Sentier Montana  ·  Baie-Mahault · La Désirade
+Rando Guadeloupe  —  https://www.randoguadeloupe.gp/fr/trek/9969-Sentier-Montana
+Au départ de l’école de Baie-Mahault, la boucle longe la réserve géologique. Rando Guadeloupe la classe facile et indique 4 km, 1 h 30 de marche et 90 m de montée.
+
+Creations_IA/131_IA_Sentier_Montana.png   |   Le phare à l’horizon
+Deux randonneurs suivent un sentier bordé de cactus et d’agaves en direction d’un phare blanc et rouge.
+1536 × 1024 pixels  ·  PNG original généré par IA
+
+Photos_sources/131_A_Montana_Phare_Pointe_Double.jpg   |   Le phare de la pointe Doublé
+La tour blanche du phare, coiffée d’une galerie rouge, se détache sur le ciel de La Désirade.
+985 × 1793 pixels  ·  Fichier JPEG de la source
+Crédit photo  —  Nathalie Bordy et François Barthélemy  ·  1ᵉʳ septembre 2009
+Wikimedia Commons  —  https://commons.wikimedia.org/wiki/File:Phare_de_la_Pointe-Doubl%C3%A9.jpg
+CC BY-SA 4.0  —  https://creativecommons.org/licenses/by-sa/4.0/deed.fr
+Titre d’origine  —  Phare de la Pointe-Doublé.jpg. Photo originale inchangée dans l’archive.
+Fichier source  —  https://upload.wikimedia.org/wikipedia/commons/4/47/Phare_de_la_Pointe-Doubl%C3%A9.jpg
+
+Photos_sources/131_B_Montana_Station_Meteo.jpg   |   L’ancienne station météo
+Le bâtiment blanc de l’ancienne station météorologique, percé d’un hublot, fait face à l’Atlantique.
+4608 × 3456 pixels  ·  Fichier JPEG de la source
+Crédit photo  —  Desiderio MAURO  ·  25 février 2017
+Wikimedia Commons  —  https://commons.wikimedia.org/wiki/File:ANCIENNE_STATION_METEO_LA_DESIRADE.jpg
+CC0 1.0  —  https://creativecommons.org/publicdomain/zero/1.0/deed.fr
+Titre d’origine  —  ANCIENNE STATION METEO LA DESIRADE.jpg. Photo originale inchangée dans l’archive.
+Fichier source  —  https://upload.wikimedia.org/wikipedia/commons/0/05/ANCIENNE_STATION_METEO_LA_DESIRADE.jpg

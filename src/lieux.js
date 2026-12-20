@@ -2,7 +2,7 @@
 const LXN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
 const LXFAR=[5,10,20,35,60,Infinity],LXBUD=[0,10,20,40,80,Infinity],LXDUR=[60,120,240,Infinity];
 const LXFARL=['≤ 5 km','≤ 10 km','≤ 20 km','≤ 35 km','≤ 60 km','Peu importe'],LXBUDL=['Gratuit','≤ 10 €','≤ 20 €','≤ 40 €','≤ 80 €','Peu importe'],LXDURL=['≤ 1 h','≤ 2 h','≤ demi-journée','Peu importe'];
-const LXDEF0={x:null,y:null,far:5,bud:5,dur:3,ic:[],isl:[],com:'',t:[],nt:[],q:''};
+const LXDEF0={x:null,y:null,far:5,bud:5,dur:3,ic:[],isl:[],com:'',t:[],nt:[],q:'',av:0};
 const lxD0=()=>JSON.parse(JSON.stringify(LXDEF0));
 let LX=Object.assign(lxD0(),store.get('lx',{}));
 let lxPass=new Set(store.get('lxpass',[])),lxNowK=0,lxMore=false,lxDk=null;
@@ -125,6 +125,7 @@ function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>
     if(ic.includes('afaire')&&isDone(p.id))continue;
     if(ic.includes('coeur')&&p.note!==5)continue;
     if(LX.isl.length&&!LX.isl.includes(p.ile))continue;
+    if(LX.av&&lxAx(p).fa<.45)continue;
     if(cc&&(!p.lat||km(cc,p)>8))continue;
     const b=LXBUD[LX.bud];if(b!==Infinity){if(!priceOk(p)){unk++;continue}if(price(p)>b)continue}
     const dm=LXDUR[LX.dur];if(dm!==Infinity&&durMin(p.duree)>dm)continue;
@@ -198,7 +199,7 @@ function lxPol(x){const p=x.p,rot=(rnd(p.id*13+1)()*6-3).toFixed(1),dn=isDone(p.
    <figcaption><b class="lxhand">${esc(p.nom)}</b><small>${esc(p.lieu)} · ${esc(p.duree||'durée ?')}${x.k!=null?' · '+Math.round(x.k)+' km':''}</small><small class="ppct">Pour toi ${match(p)} %</small></figcaption></button>
    ${favBtn(p)}${p.note===5?'<span class="pstamp">Coup de cœur</span>':''}${dn?'<span class="pstamp pdn">Fait</span>':''}</figure>`}
 function lxChips(){const C=[];LX.ic.forEach(k=>C.push(['ic:'+k,lxIcL(k)]));LX.isl.forEach(i=>C.push(['isl:'+i,i]));
-  if(LX.com)C.push(['com','Autour de '+LX.com+' (8 km)']);if(LX.x!=null)C.push(['dial',lxDialTxt()]);
+  if(LX.com)C.push(['com','Autour de '+LX.com+' (8 km)']);if(LX.x!=null)C.push(['dial',lxDialTxt()]);if(LX.av)C.push(['av','Aventure seulement']);
   if(LX.far<5&&lxHome())C.push(['far',LXFARL[LX.far]+' du logement']);if(LX.bud<5)C.push(['bud',LXBUDL[LX.bud]]);if(LX.dur<3)C.push(['dur',LXDURL[LX.dur]]);
   LX.t.forEach(w=>C.push(['t:'+w,'« '+w+' »']));
   $('lxund').innerHTML=(C.length?`<span class="lxul">J'ai compris :</span>${C.map(([k,l])=>`<button type="button" class="lxch" data-rm="${esc(k)}" aria-label="Retirer : ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}`:'')
@@ -325,8 +326,9 @@ renderBan=function(){};
     const il=e.target.closest('.lxil');if(il){lxTogIsl(il.dataset.i);return}
     const rm=e.target.closest('[data-rm]');if(rm){const k=rm.dataset.rm;
       LX.q='';if(k.startsWith('ic:'))LX.ic=LX.ic.filter(x=>x!==k.slice(3));else if(k.startsWith('isl:'))LX.isl=LX.isl.filter(x=>x!==k.slice(4));else if(k.startsWith('t:'))LX.t=LX.t.filter(x=>x!==k.slice(2));
-      else if(k==='com')LX.com='';else if(k==='dial')LX.x=LX.y=null;else if(k==='far')LX.far=5;else if(k==='bud')LX.bud=5;else if(k==='dur')LX.dur=3;
+      else if(k==='com')LX.com='';else if(k==='av')LX.av=0;else if(k==='dial')LX.x=LX.y=null;else if(k==='far')LX.far=5;else if(k==='bud')LX.bud=5;else if(k==='dur')LX.dur=3;
       lxSave();lxRender();return}
+    if(e.target.closest('#lxav')){LX.av=1;lxSetPuck(LX.x==null?0:LX.x,.8,false);const r=$('lxcount');r&&r.scrollIntoView({behavior:'smooth',block:'start'});return}
     if(e.target.closest('#lxmore')){lxMore=true;lxResults();return}
     if(e.target.closest('#lxclear2')||e.target.closest('#lxclear')){LX=lxD0();$('lxq').value='';$('lxtools').hidden=true;$('lxtoolsb').setAttribute('aria-expanded','false');lxSave();lxRender();return}
     if(e.target.closest('#lxunpass')){lxPass.clear();store.set('lxpass',[]);toast('Les cartes passées reviennent dans le tirage');lxRender();return}
