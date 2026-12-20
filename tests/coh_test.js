@@ -7,7 +7,7 @@ await p.goto(U);await p.waitForTimeout(400);await p.evaluate(()=>location.hash='
 await p.click('#wnext');await p.waitForTimeout(200);await p.fill('#wdate','2027-01-04');await p.dispatchEvent('#wdate','change');
 for(let i=0;i<6;i++){await p.click('#wnext');await p.waitForTimeout(150)}await p.click('#wprog');await p.waitForTimeout(300);
 await p.goto(U+'#profil');await p.waitForTimeout(200);console.log('affiner:',(await p.$$eval('#aff .affr span',a=>a.map(x=>x.textContent))).join(' | '));
-await p.click('[data-ed=transport]');await p.click('#sheet [data-k=transport][data-v=bus]');await p.waitForTimeout(400);await p.click('[data-ed=saison]');await p.click('#sheet [data-k=saison][data-v=hivernage]');await p.waitForTimeout(400);
+await p.click('#aff summary');await p.click('[data-ed=transport]');await p.click('#sheet [data-k=transport][data-v=bus]');await p.waitForTimeout(400);await p.click('[data-ed=saison]');await p.click('#sheet [data-k=saison][data-v=hivernage]');await p.waitForTimeout(400);
 await p.goto(U+'#programme');await p.waitForTimeout(200);if(await p.$('#stalego')){await p.click('#stalego');await p.waitForTimeout(400)}
 console.log('date',(await LS('plan1')).date);
 await p.goto(U+'#programme');await p.waitForTimeout(300);

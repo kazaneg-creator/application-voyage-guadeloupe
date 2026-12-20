@@ -8,7 +8,7 @@ const main=id=>{const x=PP.find(q=>q.id===id);return x&&!['resto','soiree','gout
 const prof=async()=>{const pl=await LS('plan1');return pl.days.map(d=>d.steps.filter(s=>main(s.id)).length+'/'+d.steps.length).join(' ')};
 await p.goto(U);await p.waitForTimeout(400);await p.evaluate(()=>location.hash='profil');await p.waitForTimeout(150);
 await p.click('#wnext');await p.waitForTimeout(200);await p.fill('#nbz','12');await p.dispatchEvent('#nbz','change');
-for(let i=0;i<6;i++){await p.click('#wnext');await p.waitForTimeout(150)}await p.click('#wprog');await p.waitForTimeout(300);await p.goto(U+'#profil');await p.click('[data-ed=rep]');await p.click('#sheet [data-rep="debut"]');await p.waitForTimeout(500);await p.screenshot({path:'r1.png'});
+for(let i=0;i<6;i++){await p.click('#wnext');await p.waitForTimeout(150)}await p.click('#wprog');await p.waitForTimeout(300);await p.goto(U+'#profil');await p.click('#aff summary');await p.click('[data-ed=rep]');await p.click('#sheet [data-rep="debut"]');await p.waitForTimeout(500);await p.screenshot({path:'r1.png'});
 console.log('debut 12j  main/total:',await prof());
 await p.goto(U+'#programme');await p.waitForTimeout(300);await p.screenshot({path:'r2.png'});
 for(const r of ['fin','bords','milieu','eq']){await p.$eval("#dtools",e=>e.hidden=false);await p.click("#repbtn");await p.waitForTimeout(150);if(r==='fin')await p.screenshot({path:'r3.png'});await p.click(`#sheet [data-rep="${r}"]`);await p.waitForTimeout(400);console.log(r.padEnd(7),await prof())}
