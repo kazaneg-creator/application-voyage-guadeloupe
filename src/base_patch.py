@@ -480,3 +480,8 @@ rep("x.p.cat==='resto'&&x.st>=690&&x.st<=840", "x.p.cat==='resto'&&x.st>=660&&x.
 rep("const savePlan=()=>store.set('plan1',plan);", "const savePlan=()=>{try{restoFixAll()}catch(e){}store.set('plan1',plan)};")
 rep("/* ---------- routage ---------- */", open(SP + 'resto.js').read() + "\n/* ---------- routage ---------- */")
 open(F, 'w').write(S); print('restos ok')
+S = open(F).read()
+# ---- logo « Le carnet » en tête de l'Accueil ----
+rep('<div class="hov"><p class="hkick">Carnet de route</p>', '<div class="hov"><img class="hlogo" src="img/logo/le-carnet-192.jpg" alt="Le carnet" width="72" height="72"><p class="hkick">Carnet de route</p>')
+rep("</style>", ".hlogo{display:block;width:72px;height:72px;border-radius:18px;margin:0 0 10px;box-shadow:0 6px 18px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.85)}\n</style>")
+open(F, 'w').write(S); print('logo ok')

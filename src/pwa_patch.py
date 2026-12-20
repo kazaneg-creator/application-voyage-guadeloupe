@@ -21,7 +21,8 @@ S = S[:i] + '''<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gwada">
+<meta name="apple-mobile-web-app-title" content="Le carnet">
+<script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('pwa-splash')</script>
 <meta name="description" content="Carnet de route pour un voyage en Guadeloupe : programme jour par jour, carte, fiches de lieux, horaires, mode pluie. Fonctionne hors connexion.">''' + S[j:]
 rep('<div class="toast" id="toast"', '<script src="vendor/leaflet/leaflet.js"></script>\n<div class="toast" id="toast"')
 
@@ -71,7 +72,7 @@ rep("  navigator.clipboard?.writeText(x).then(()=>toast('GPX copié : colle-le d
 S = S.replace('Copier la trace GPX du jour', 'Télécharger la trace GPX du jour').replace('Copier le GPX des favoris', 'Télécharger le GPX des favoris')
 
 # ---- aide à l'installation dans Pratique ----
-rep('<!--pwa-install-->', '''<section class="ptinst"><span class="pti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg></span><h2>Installer sur mon téléphone</h2>
+rep('<!--pwa-install-->', '''<section class="ptinst"><span class="pti ptlogo"><img src="img/logo/le-carnet-192.jpg" alt="" width="52" height="52"></span><h2>Installer sur mon téléphone</h2>
     <p>Une fois installée, l'application s'ouvre depuis l'écran d'accueil et fonctionne <b>sans connexion</b> : programme, fiches, carte simplifiée, horaires et images. La carte détaillée garde les zones déjà consultées.</p>
     <button class="btn go" id="instbtn">Installer l'application</button>
     <ul><li><b>iPhone (Safari) :</b> bouton Partager, puis « Sur l'écran d'accueil ».</li><li><b>Android (Chrome) :</b> menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ul>
@@ -79,9 +80,9 @@ rep('<!--pwa-install-->', '''<section class="ptinst"><span class="pti"><svg view
 open(F, 'w').write(S)
 
 # ---- manifeste ----
-json.dump({"name": "Gwada, carnet de route", "short_name": "Gwada", "description": "Programme, carte et fiches pour un voyage en Guadeloupe, utilisable hors connexion.",
+json.dump({"name": "Gwada, carnet de route", "short_name": "Le carnet", "description": "Programme, carte et fiches pour un voyage en Guadeloupe, utilisable hors connexion.",
   "lang": "fr", "start_url": "./index.html", "scope": "./", "display": "standalone", "orientation": "portrait",
-  "background_color": "#F7F4EC", "theme_color": "#075E68",
+  "background_color": "#00217D", "theme_color": "#075E68",
   "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
             {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
   open(D + '/manifest.webmanifest', 'w'), ensure_ascii=False, indent=1)
@@ -147,3 +148,10 @@ self.addEventListener('fetch', e => {{
 '''
 open(D + '/sw.js', 'w').write(SW)
 print('ok', len(files), 'files, version', h)
+
+# ---- écran d'ouverture (application installée) et logo de la carte d'installation ----
+S = open(F).read()
+rep('<div class="toast" id="toast"', '<div id="splash" aria-hidden="true"><img src="img/logo/le-carnet-marge-512.jpg" alt="" width="512" height="512"></div>\n<div class="toast" id="toast"')
+rep('</style>', '#splash{display:none;position:fixed;inset:0;z-index:9999;background:#00217D;place-items:center;transition:opacity .45s}.pwa-splash #splash{display:grid}#splash img{width:min(72vw,360px);height:auto;border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.35)}#splash.out{opacity:0}\n.ptinst .ptlogo{width:52px;height:52px;background:none;padding:0;overflow:hidden;border-radius:14px}.ptinst .ptlogo img{display:block;width:52px;height:52px}#instbtn:disabled{background:rgba(255,255,255,.12);color:#cfeeea;border:1px solid rgba(255,255,255,.35);opacity:1}\n</style>')
+rep('/* ---------- routage ---------- */', "{const sp=document.getElementById('splash');if(sp&&document.documentElement.classList.contains('pwa-splash')){const t0=Date.now(),go=()=>setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),500)},Math.max(0,900-(Date.now()-t0)));document.readyState==='complete'?go():addEventListener('load',go)}else if(sp)sp.remove()}\n/* ---------- routage ---------- */")
+open(F, 'w').write(S); print('splash ok')
