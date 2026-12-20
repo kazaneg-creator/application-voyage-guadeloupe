@@ -73,7 +73,7 @@ function lxNow(){const el=$('lxnow'),L=lxNowList();if(!L.length){el.innerHTML=''
   if(x.inDay)W.push(`<li>Déjà prévu au ${esc(dayLabel(d))}</li>`);
   if(isDone(p.id))W.push('<li>Déjà fait</li>');
   const ctx=`${late?'Demain matin':esc(mo[0])} · ${late?'il est '+hm(rn.getHours()*60+rn.getMinutes()):hm(now.getHours()*60+now.getMinutes())} · ${pluie?'il pleut':'pas de pluie signalée'}${H?' · depuis '+esc(H.nom):''}${late?'<small>Il est tard : voici une idée pour demain matin.</small>':''}`;
-  el.innerHTML=`<div class="lxnimg">${IMG[p.id]?`<img src="${bigImg(p)}" alt="">`:illus(p,'tart')}${lxAi(p)}<span class="lxtape lxhand">Ici et maintenant</span></div>
+  el.innerHTML=`<div class="lxnimg">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}<span class="lxtape lxhand">Ici et maintenant</span><span class="lxsx yes">J'aime</span><span class="lxsx no">Une autre</span><span class="lxswh" aria-hidden="true">← glisse →</span></div>
    <div class="lxnc"><p class="lxctx">${ctx}${tid?'':`<small>Voyage pas encore commencé : je pars du logement du ${esc(dayLabel(d))}.</small>`}</p>
     <h2 class="lxnt">${esc(p.nom)}</h2><p class="lxnm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)} · ${esc(p.duree||'Durée [À VÉRIFIER]')} · ${lxTarif(p)}</p>
     ${lxWord(p,'lxhand')}
@@ -233,27 +233,43 @@ function lxPassport(){const D=P.filter(p=>isDone(p.id)),n=D.length,sun=store.get
   const sc=$('lxsunc');if(sc)sc.onchange=()=>{store.set('lxsun',sc.checked);lxPassport()}}
 
 /* ---------- tirage de cartes ---------- */
-function lxDeckOpen(){const {R}=lxList(),L=R.map(x=>x.p).filter(p=>!lxPass.has(p.id)&&!fav.has(p.id)&&!isDone(p.id));
-  lxDk={L,i:0,kept:0,prog:0,skip:0};lxDeckDraw();const d=$('lxdeck');if(!d.open)d.showModal()}
+const lxDeckList=()=>lxList().R.map(x=>x.p).filter(p=>!lxPass.has(p.id)&&!fav.has(p.id)&&!isDone(p.id));
+function lxDeckOpen(){const L=lxDeckList();
+  lxDk={L,i:0,kept:0,prog:0,skip:0,K:[],placed:null};lxDeckDraw();const d=$('lxdeck');if(!d.open)d.showModal()}
 function lxCard(p,k){return `<article class="lxcard" data-k="${k}" style="--z:${3-k}"><div class="lxci">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}</div>
-  <span class="lxsx yes">Gardé</span><span class="lxsx no">Passé</span><span class="lxsx up">Au programme</span>
+  <span class="lxsx yes">J'y vais</span><span class="lxsx no">Pas pour moi</span><span class="lxsx up">Au programme</span>
   <div class="lxcc"><h3>${esc(p.nom)}</h3><p class="lxcm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)}</p><p class="lxcm">${esc(p.duree||'Durée [À VÉRIFIER]')} · ${lxTarif(p)} · <b>Pour toi ${match(p)} %</b></p>${lxWord(p,'lxhand')}
   <button class="lxcf" type="button" data-lxo="${p.id}">Fiche complète</button></div></article>`}
 function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget();
-  const head=`<div class="lxdh"><h2 id="lxdeckt" class="lxhand">Tirage</h2><span class="lxdn">${left>0?left+' carte'+(left>1?'s':''):'Pile terminée'}</span><button class="lxdx" id="lxdx" type="button" aria-label="Fermer le tirage">×</button></div>`;
-  if(!k.L.length||left<=0){d.innerHTML=head+`<div class="lxdend"><p class="lxhand lxbig">${k.L.length?'Pile terminée !':'Aucune carte à tirer'}</p>
-    <p>${k.L.length?`${k.kept} gardé${k.kept>1?'s':''} en favori · ${k.prog} ajouté${k.prog>1?'s':''} au programme · ${k.skip} passé${k.skip>1?'s':''}`:'Tous les lieux de ta sélection sont déjà en favori, faits ou passés. Élargis tes filtres ou remets les cartes passées.'}</p>
-    <div class="lxdeb">${lxPass.size?`<button class="btn" id="lxdre" type="button">Remettre les ${lxPass.size} cartes passées</button>`:''}<button class="btn go" id="lxdok" type="button">Retour aux lieux</button></div></div>`;
-    $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};return}
+  const head=`<div class="lxdh"><h2 id="lxdeckt" class="lxhand">Coup de foudre</h2><span class="lxdn">${left>0?left+' carte'+(left>1?'s':''):'Pile terminée'}</span><button class="lxdx" id="lxdx" type="button" aria-label="Fermer le tirage">×</button></div>`;
+  if(!k.L.length||left<=0){const K=k.K.map(byId).filter(Boolean);
+    d.innerHTML=head+`<div class="lxdend">${K.length?`<p class="lxhand lxbig">Tes coups de foudre</p><p>${K.length} lieu${K.length>1?'x':''} gardé${K.length>1?'s':''} en favori${k.prog?` · ${k.prog} déjà ajouté${k.prog>1?'s':''} au programme`:''}${k.skip?` · ${k.skip} passé${k.skip>1?'s':''}`:''}</p>
+      <div class="lxdk">${K.map(p=>lxPol({p,k:null})).join('')}</div>
+      <div id="lxdplres">${k.placed||`<button class="btn go" id="lxdplace" type="button">Tout placer dans mon programme</button><p class="lxdpn">Chaque lieu va au jour dont le logement est le plus proche (ou au jour le moins chargé si aucun logement n'est indiqué). Tu pourras tout déplacer ensuite.</p>`}</div>`
+     :`<p class="lxhand lxbig">${k.L.length?'Pile terminée !':'Aucune carte à tirer'}</p><p>${k.L.length?`Aucun coup de foudre cette fois${k.prog?` · ${k.prog} ajouté${k.prog>1?'s':''} au programme`:''} · ${k.skip} passé${k.skip>1?'s':''}`:'Tous les lieux de ta sélection sont déjà en favori, faits ou passés. Élargis tes filtres ou remets les cartes passées.'}</p>`}
+    <div class="lxdeb">${lxPass.size?`<button class="btn" id="lxdre" type="button">Remettre les ${lxPass.size} cartes passées</button>`:''}<button class="btn ${K.length?'':'go'}" id="lxdok" type="button">Retour aux lieux</button></div></div>`;
+    $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};
+    const pl=$('lxdplace');if(pl)pl.onclick=()=>{k.placed=lxPlace(k.K);lxDeckDraw()};return}
   d.innerHTML=head+`<div class="lxstack" id="lxstack">${k.L.slice(k.i,k.i+3).map((p,j)=>lxCard(p,j)).reverse().join('')}</div>
-   <p class="lxhint">Glisse → pour garder · ← pour passer · ↑ pour le programme</p>
+   <p class="lxhint">→ J'y vais · ← Pas pour moi · ↑ Au programme <button type="button" class="lxdemo" id="lxdemo">Revoir le geste</button></p>
    <div class="lxdb"><button type="button" class="lxdbn no" id="lxdno" aria-label="Passer">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
     <button type="button" class="lxdbn up" id="lxdup" aria-label="Ajouter au programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     <button type="button" class="lxdbn yes" id="lxdyes" aria-label="Garder en favori">${lxSvg('fav')}</button></div>
    <label class="lxdd">Ajouter au programme du <select id="lxdday">${plan.days.map(x=>`<option value="${x.id}"${x.id===tg?' selected':''}>${esc(dayLabel(x))}</option>`).join('')}</select></label>`;
   $('lxdx').onclick=()=>d.close();$('lxdno').onclick=()=>lxFling('no');$('lxdyes').onclick=()=>lxFling('yes');$('lxdup').onclick=()=>lxFling('up');
   $('lxdday').onchange=e=>store.set('lxday',e.target.value);
-  const c=d.querySelector('.lxcard[data-k="0"]');if(c)lxDrag(c)}
+  const c=d.querySelector('.lxcard[data-k="0"]');if(c){lxDrag(c);$('lxdemo').onclick=()=>lxDemo(c);if(!store.get('lxdemo',false)&&k.i===0)setTimeout(()=>lxDemo(c),450)}}
+function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : → j\'y vais, ← pas pour moi, ↑ au programme');return}
+  const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';st.appendChild(h)}
+  c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
+  const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
+function lxPlace(ids){const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
+    const B=plan.days.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
+    if(B.length){const m=Math.min(...B.map(x=>km(x.b,p)));d=B.filter(x=>km(x.b,p)<=m+3).sort((a,b)=>a.d.steps.length-b.d.steps.length)[0].d}
+    else d=plan.days.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
+    d.steps.push({id,d:null});d.mod=true;out.push([p,d,0])}
+  savePlan();renderDay();const n=out.filter(x=>!x[2]).length;toast(n?n+' lieu'+(n>1?'x':'')+' ajouté'+(n>1?'s':'')+' au programme':'Déjà tous au programme');
+  return `<ul class="lxdpl">${out.map(([p,d,a])=>`<li><b>${esc(dayLabel(d))}</b> ${esc(p.nom)}${a?' <small>(déjà prévu)</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
 function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;
   c.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId);c.classList.add('drag')});
   c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
@@ -262,10 +278,29 @@ function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;
     if(dy<-90&&Math.abs(dx)<90)lxFling('up');else if(dx>90)lxFling('yes');else if(dx<-90)lxFling('no');else{c.style.transform='';['--yes','--no','--up'].forEach(v=>c.style.setProperty(v,0))}dx=dy=0};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
 function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],c=$('lxdeck').querySelector('.lxcard[data-k="0"]');
-  if(a==='yes'){fav.add(p.id);store.set('fav',[...fav]);k.kept++}
+  if(a==='yes'){fav.add(p.id);store.set('fav',[...fav]);k.kept++;k.K.push(p.id)}
   else if(a==='no'){lxPass.add(p.id);store.set('lxpass',[...lxPass]);k.skip++}
   else{const dd=$('lxdday')?$('lxdday').value:lxTarget();store.set('lxday',dd);addTo(p.id,dd);k.prog++}
   k.i++;if(c){c.style.setProperty('--'+a,1);c.classList.add('fl-'+a);setTimeout(lxDeckDraw,230)}else lxDeckDraw()}
+
+/* ---------- coup de foudre : pile visible, glisser « Ici et maintenant », bloc Accueil ---------- */
+const LXLEG=`<ul class="lxleg"><li><span class="r">→</span>J'y vais <small>en favori</small></li><li><span class="l">←</span>Pas pour moi</li><li><span class="u">↑</span>Au programme</li></ul>`;
+function lxFoudre(){const el=$('lxfd');if(!el)return;const L=lxDeckList(),T=L.slice(0,3);
+  el.innerHTML=`<div class="lxfdt"><h2 class="lxhand" id="lxfdt">Coup de foudre</h2><p>Glisse les cartes comme sur une appli de rencontre, et trouve tes lieux en deux minutes.</p>${LXLEG}
+   ${L.length?`<button class="btn go lxfgo" id="lxfgo" type="button">Commencer · ${L.length} carte${L.length>1?'s':''}</button>`:`<p class="lxfno">Toutes les cartes de ta sélection sont jouées.</p>${lxPass.size?'<button class="btn" id="lxunpass2" type="button">Remettre les cartes passées</button>':''}`}</div>
+   ${T.length?`<button class="lxpile" id="lxpile" type="button" aria-label="Ouvrir Coup de foudre">${T.map((p,i)=>`<span class="lxpc" style="--i:${i}">${thumb(p)}${i===0?`<b>${esc(p.nom)}</b>`:''}</span>`).reverse().join('')}<span class="lxpih" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg></span></button>`:''}`;
+  const pile=$('lxpile');if(pile){let x0=null;pile.addEventListener('pointerdown',e=>{x0=e.clientX});pile.addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>20){e.preventDefault();lxDeckOpen()}x0=null})}}
+function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)return;let x0=0,y0=0,dx=0,on=false,id=0;
+  im.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;on=true;x0=e.clientX;y0=e.clientY;dx=0;id=e.pointerId});
+  im.addEventListener('pointermove',e=>{if(!on||e.pointerId!==id)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dx)<12){return}
+    if(Math.abs(dx)>8&&!im.hasPointerCapture(id))im.setPointerCapture(id);im.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`;im.style.setProperty('--yes',Math.max(0,Math.min(1,dx/90)));im.style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)))});
+  const end=()=>{if(!on)return;on=false;const p=+($('lxnow').querySelector('[data-lxo]')||{}).dataset?.lxo;im.style.transform='';im.style.setProperty('--yes',0);im.style.setProperty('--no',0);
+    if(dx>80&&p){if(!fav.has(p)){fav.add(p);store.set('fav',[...fav])}toast('♥ '+byId(p).nom+' gardé en favori');lxNowK++;lxRender()}else if(dx<-80){lxNowK++;lxNow();lxNowSwipe()}dx=0};
+  im.addEventListener('pointerup',end);im.addEventListener('pointercancel',end)}
+{const _rh=renderHome;renderHome=function(){_rh();const h=$('hhero');if(!h)return;const L=lxDeckList(),T=L.slice(0,3),b=document.createElement('div');b.className='hsec hfd';
+  b.innerHTML=`<button class="hfdb" id="hfdb" type="button"><span class="hfdp" aria-hidden="true">${T.map((p,i)=>`<span class="lxpc" style="--i:${i}">${thumb(p)}</span>`).reverse().join('')}</span>
+   <span class="hfdx"><b class="lxhand">Coup de foudre</b><span>2 minutes pour trouver tes lieux : glisse les cartes comme sur une appli de rencontre.</span><em>${L.length?'Jouer · '+L.length+' cartes':'Voir mes lieux'} →</em></span></button>`;
+  h.insertAdjacentElement('afterend',b);$('hfdb').onclick=()=>{location.hash='lieux';scrollTo(0,0);if(L.length)setTimeout(lxDeckOpen,200)}}}
 
 /* ---------- rendu ---------- */
 function lxResetFrom(){LX=Object.assign(lxD0(),{x:LX.x,y:LX.y});const q=$('lxq');if(q)q.value=''}
@@ -274,7 +309,7 @@ function lxRender(){
   if(typeof lcat!=='undefined'&&lcat)lcat='';
   if(typeof favOnly!=='undefined'&&favOnly){lxResetFrom();LX.ic=['fav'];favOnly=false;lxSave()}
   if($('sort').value==='note'){lxResetFrom();LX.ic=['coeur'];$('sort').value=pluie?'pluie':'pref';lxSave()}
-  lxNow();const R=lxResults();lxDial(R);lxSliders();lxIcons();lxIsl(R);lxChips();lxPassport();
+  lxNow();lxNowSwipe();lxFoudre();const R=lxResults();lxDial(R);lxSliders();lxIcons();lxIsl(R);lxChips();lxPassport();
   const g=$('gpxfav');if(g)g.hidden=!fav.size;const u=$('lxunpass');if(u){u.hidden=!lxPass.size;u.textContent=`Remettre les ${lxPass.size} cartes passées`}
   const q=$('lxq');if(q&&document.activeElement!==q)q.value=LX.q||''}
 renderList=function(){lxRender()};
@@ -282,7 +317,10 @@ renderBan=function(){};
 {const V=$('v-lieux');let qT=0;
   V.addEventListener('click',e=>{const o=e.target.closest('[data-lxo]');if(o){openSheet(+o.dataset.lxo);return}
     const a=e.target.closest('[data-lxadd]');if(a){const id=+a.dataset.lxadd,tg=lxTarget();addTo(id,tg);return}
-    if(e.target.closest('#lxnext')){lxNowK++;lxNow();return}
+    if(e.target.closest('#lxnext')){lxNowK++;lxNow();lxNowSwipe();return}
+    if(e.target.closest('#lxfgo')||e.target.closest('#lxpile')){lxDeckOpen();return}
+    if(e.target.closest('#lxunpass2')){lxPass.clear();store.set('lxpass',[]);lxRender();return}
+    if(e.target.closest('#lxdgo')){$('lxdeck').close();return}
     const ic=e.target.closest('[data-ic]');if(ic){const k=ic.dataset.ic;LX.ic=LX.ic.includes(k)?LX.ic.filter(x=>x!==k):LX.ic.concat(k);lxMore=false;lxSave();lxRender();V.querySelector(`[data-ic="${k}"]`).focus();return}
     const il=e.target.closest('.lxil');if(il){lxTogIsl(il.dataset.i);return}
     const rm=e.target.closest('[data-rm]');if(rm){const k=rm.dataset.rm;
@@ -300,7 +338,7 @@ renderBan=function(){};
   const q=$('lxq'),go=()=>{const v=q.value.trim();if(v)lxParse(v);else{LX.t=[];LX.nt=[];LX.q='';lxSave()}lxMore=false;lxRender()};
   q.addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(go,650)});q.addEventListener('change',()=>{clearTimeout(qT);go()});
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qT);go();q.blur()}});
-  $('lxdeck').addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;const a={ArrowRight:'yes',ArrowLeft:'no',ArrowUp:'up'}[e.key];if(a&&lxDk&&lxDk.i<lxDk.L.length){e.preventDefault();lxFling(a)}});
+  document.addEventListener('keydown',e=>{if(!$('lxdeck').open||e.target.tagName==='SELECT'||$('sheet').open)return;const a={ArrowRight:'yes',ArrowLeft:'no',ArrowUp:'up'}[e.key];if(a&&lxDk&&lxDk.i<lxDk.L.length){e.preventDefault();lxFling(a)}});
   $('lxdeck').addEventListener('close',()=>{lxDk=null;lxRender()});
   document.addEventListener('click',e=>{const t=$('lxtools');if(t&&!t.hidden&&!e.target.closest('.lxtw')){t.hidden=true;$('lxtoolsb').setAttribute('aria-expanded','false')}})}
 function lxTogIsl(i){LX.isl=LX.isl.includes(i)?LX.isl.filter(x=>x!==i):LX.isl.concat(i);lxMore=false;lxSave();lxRender();const g=document.querySelector(`.lxil[data-i="${CSS.escape(i)}"]`);if(g)g.focus()}

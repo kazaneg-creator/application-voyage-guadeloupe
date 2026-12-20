@@ -72,7 +72,8 @@
 .ptabout summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .ptabout p{color:var(--mute)}
 .ptinst{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;margin:0 0 26px;padding:16px;border-radius:22px;background:#1d2b36;color:#fff}
-.ptinst .pti{--c:#F2B705;background:rgba(242,183,5,.18);grid-row:1/4}
+.ptinst .pti{--c:#F2B705;background:rgba(242,183,5,.18);grid-row:1;grid-column:1}
+.ptinst>*:not(.pti){grid-column:1/-1}.ptinst>h2:not(.pti){grid-column:2;grid-row:1;align-self:center}
 .ptinst h2{margin:0;font:800 19px Outfit,sans-serif;color:#fff}.ptinst p{margin:0;font-size:14px;color:#d6e1e3}.ptinst ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:#d6e1e3}
 .ptinst .btn{justify-self:start;margin-top:8px}
 
