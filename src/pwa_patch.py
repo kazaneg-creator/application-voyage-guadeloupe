@@ -63,12 +63,11 @@ rep("  navigator.clipboard?.writeText(x).then(()=>toast('GPX copié : colle-le d
 S = S.replace('Copier la trace GPX du jour', 'Télécharger la trace GPX du jour').replace('Copier le GPX des favoris', 'Télécharger le GPX des favoris')
 
 # ---- aide à l'installation dans Pratique ----
-rep('   <div class="panel"><h3>Avant de partir chaque matin</h3>', '''   <div class="panel" style="margin-bottom:14px"><h3>Installer sur mon téléphone</h3>
-    <p style="margin:0 0 8px">Une fois installée, l'application s'ouvre depuis l'écran d'accueil et fonctionne <b>sans connexion</b> : programme, fiches, carte simplifiée, horaires et images. La carte détaillée garde les zones déjà consultées.</p>
+rep('<!--pwa-install-->', '''<section class="ptinst"><span class="pti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg></span><h2>Installer sur mon téléphone</h2>
+    <p>Une fois installée, l'application s'ouvre depuis l'écran d'accueil et fonctionne <b>sans connexion</b> : programme, fiches, carte simplifiée, horaires et images. La carte détaillée garde les zones déjà consultées.</p>
     <button class="btn go" id="instbtn" hidden>Installer l'application</button>
-    <ul style="margin:8px 0 0"><li><b>iPhone (Safari) :</b> bouton Partager, puis « Sur l'écran d'accueil ».</li><li><b>Android (Chrome) :</b> menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ul>
-    <p class="mute" style="font-size:13px;margin:8px 0 0">Conseil : ouvre une fois la carte détaillée sur les zones du séjour avec le wifi de l'hébergement, pour les garder hors connexion.</p></div>
-   <div class="panel"><h3>Avant de partir chaque matin</h3>''')
+    <ul><li><b>iPhone (Safari) :</b> bouton Partager, puis « Sur l'écran d'accueil ».</li><li><b>Android (Chrome) :</b> menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ul>
+    <p style="font-size:13px;margin-top:6px">Conseil : ouvre une fois la carte détaillée sur les zones du séjour avec le wifi de l'hébergement, pour les garder hors connexion.</p></section>''')
 open(F, 'w').write(S)
 
 # ---- manifeste ----

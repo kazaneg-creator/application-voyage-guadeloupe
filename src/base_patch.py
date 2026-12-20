@@ -458,3 +458,13 @@ S = S[:_m.start()] + open(SP + 'lieux.html').read().rstrip('\n') + S[_m.end():]
 rep("/* ---------- routage ---------- */", open(SP + 'lieux.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'lieux.css').read() + "</style>")
 open(F, 'w').write(S); print('lieux ok')
+S = open(F).read()
+# ---- Pratique : carnet de bord (urgences en tuiles, rituel du matin, réflexes, saveurs à cocher, valise) ----
+_m = _re.search(r'<section class="view" id="v-plus">.*?</section>', S, _re.S)
+assert _m and S.count('<section class="view" id="v-plus">') == 1
+_c = _re.search(r'<h3>À propos des données</h3>.*?(<p style="margin:0;font-size:14px" class="mute">.*?</p>)', _m.group(0), _re.S)
+assert _c
+S = S[:_m.start()] + open(SP + 'pratique.html').read().rstrip('\n').replace('<!--credits-->', _c.group(1)) + S[_m.end():]
+rep("/* ---------- routage ---------- */", open(SP + 'pratique.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'pratique.css').read() + "</style>")
+open(F, 'w').write(S); print('pratique ok')
