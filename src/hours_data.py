@@ -111,8 +111,8 @@ SUG += [
 _MGJ = "Retenue pour mettre en valeur Marie-Galante (relevé du 20/12/2026). Elle fait partie du programme type de 2 jours proposé quand ton logement est sur l'île."
 SUG += [
  {"id": 116, "nom": "Chez Jeannette (bokits)", "cat": "resto", "ile": "Marie-Galante", "lieu": "Saint-Louis (section Fleurimont)", "lat": 15.96803, "lon": -61.24177, "gc": "a",
-  "src": "Centre de la section Fleurimont (Overture Maps) : le restaurant lui-même n'a pas été trouvé dans les bases, position exacte [À VÉRIFIER]", "tarif": "Prix non trouvés [À VÉRIFIER]", "duree": "1h", "diff": "", "just": _MGJ,
-  "pres": "Le bokit emblématique de Marie-Galante, entre Saint-Louis et Capesterre : bokits maison mangés dans le jardin, ambiance familiale. Des annuaires citent aussi le flan coco. Orthographe variable (Jeannette ou Jeanette) et section à confirmer [À VÉRIFIER].",
+  "src": "Centre de la section Fleurimont (Overture Maps) : section confirmée par l'utilisateur ; le restaurant lui-même n'a pas été trouvé dans les bases, emplacement exact dans la section [À VÉRIFIER]", "tarif": "Prix non trouvés [À VÉRIFIER]", "duree": "1h", "diff": "", "just": _MGJ,
+  "pres": "Le bokit emblématique de Marie-Galante, entre Saint-Louis et Capesterre : bokits maison mangés dans le jardin, ambiance familiale. Des clients citent aussi le flan coco.",
   "h": {"t": "Fermeture vers 20h selon un annuaire [À VÉRIFIER] · jours d'ouverture non trouvés : appeler ou passer la veille", "c": 1200, "d": None, "k": "u", "s": "annuaires en ligne (kwafaire.fr, lefrenchguide.com), non officiels"},
   "r": [{"v": 4.6, "n": 73, "s": "Le French Guide (annuaire)", "u": "https://www.lefrenchguide.com/restaurants/st-louis-97134"}]},
  {"id": 117, "nom": "O'Vivier", "cat": "resto", "ile": "Marie-Galante", "lieu": "Grand-Bourg (route de Beaufils)", "lat": 15.87382, "lon": -61.28378, "gc": "v",
