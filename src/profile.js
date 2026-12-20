@@ -47,11 +47,11 @@ const seasonOf=d=>{const m=+d.slice(5,7);return m>=7&&m<=11?'hivernage':m===5||m
 function setDate(v){plan.date=v||null;savePlan();if(v)prefs.saison=seasonOf(v),store.set('prefs2',prefs);renderDay()}
 
 /* ---------- le récit : 7 écrans plein écran ---------- */
-const STN=7;let stFirst=false;
-const SBG=['img/h/102.jpg','img/h/37.jpg','img/h/108.jpg','img/h/26.jpg','img/h/46.jpg','img/h/7.jpg','img/h/101.jpg','img/h/104.jpg'];
+const STN=8;let stFirst=false;
+const SBG=['img/h/102.jpg','img/h/37.jpg','img/h/108.jpg','img/h/26.jpg','img/h/46.jpg','img/h/7.jpg','img/h/101.jpg','img/h/125.jpg','img/h/104.jpg'];
 function tiles(k){return `<div class="stt" role="radiogroup" aria-label="${esc(PQ(k).t)}">${PQ(k).o.map(o=>`<button type="button" class="sttile" role="radio" data-k="${k}" data-v="${o[0]}" aria-checked="${prefs[k]===o[0]}" style="--im:url(${tileImg(k,o[0])})"><b>${esc(o[1])}${o[3]?' <i class="rec">★</i>':''}</b><span>${esc(o[2])}</span></button>`).join('')}</div>`}
 const STQ=[
- ()=>`<p class="stk">Byenvini !</p><h2>Ton voyage en Guadeloupe commence ici</h2><p class="stl">6 petites questions, une minute, et le carnet dessine un programme à ta mesure. Tu pourras tout changer ensuite.</p>
+ ()=>`<p class="stk">Byenvini !</p><h2>Quel est ton profil ?</h2><p class="stl">6 petites questions et quelques détails, une minute, et le carnet dessine un programme à ta mesure. Tu pourras tout changer ensuite.</p>
    <ul class="stp"><li>${picon('mix')}<span>Un portrait de voyageur rien qu'à toi</span></li><li>${picon('mer')}<span>Les lieux classés selon tes envies</span></li><li>${picon('rando')}<span>Un programme jour par jour, modifiable</span></li></ul>
    <button type="button" class="stlink" id="wfast">Pas le temps ? Je prends les choix recommandés ★</button>`,
  ()=>{const N=prefs.nbj||plan.days.length||NBDEF();return `<p class="stk">Étape 1 · Ton séjour</p><h2>Tu pars quand, et combien de temps ?</h2>
@@ -63,8 +63,13 @@ const STQ=[
  ()=>`<p class="stk">Étape 3 · Tes envies</p><h2>Qu'est-ce qui te fait vibrer ?</h2><p class="stl">Jusqu'à 3 cœurs par thème. Touche une photo pour ajouter un cœur.</p>${envHTML('s')}`,
  ()=>`<p class="stk">Étape 4 · La forme</p><h2>Côté marche, tu es plutôt…</h2>${tiles('physique')}`,
  ()=>`<p class="stk">Étape 5 · Le budget</p><h2>Pour les activités, tu prévois…</h2>${tiles('budget')}`,
- ()=>`<p class="stk">Étape 6 · Le rythme</p><h2>Et tes journées, à quel tempo ?</h2>${tiles('rythme')}`];
+ ()=>`<p class="stk">Étape 6 · Le rythme</p><h2>Et tes journées, à quel tempo ?</h2>${tiles('rythme')}`,
+ ()=>`<p class="stk">Étape 7 · Derniers détails <small>(facultatif)</small></p><h2>Quelques réglages</h2><p class="stl">Les choix ★ sont déjà cochés. Change seulement ce qui ne te correspond pas.</p>${detHTML()}`];
 function kidTiles(){return `<div class="stt stkids" role="radiogroup" aria-label="Âge du plus jeune enfant">${PQ('enfants').o.map(o=>`<button type="button" class="sttile" role="radio" data-k="enfants" data-v="${o[0]}" aria-checked="${(prefs.enfants||'6-12')===o[0]}"><b>${esc(o[1])}${o[3]?' <i class="rec">★</i>':''}</b><span>${esc(o[2])}</span></button>`).join('')}</div>`}
+/* écran « Derniers détails » : réglages compacts, sans passage automatique à l'écran suivant */
+const DET=['lever','transport','mobilite','saison','resa','alim','photo'];
+function detHTML(){const row=(k,t,opts,cur,h)=>`<div class="stdr"><span>${esc(t)}${h?`<small>${esc(h)}</small>`:''}</span><div class="stdc" role="radiogroup" aria-label="${esc(t)}">${opts.map(o=>`<button type="button" role="radio" data-dk="${k}" data-dv="${o[0]}" aria-checked="${cur===o[0]}">${esc(o[1])}${o[3]?' ★':''}</button>`).join('')}</div></div>`;
+  return `<div class="stdet">${DET.map(k=>{const q=PQ(k);return row(k,q.t,q.o,prefs[k]??DEF[k],k==='saison'&&plan.date?'d\'après ta date d\'arrivée':'')}).join('')}${row('rep','Répartition sur le séjour',REP.map((r,i)=>[r[0],r[1],'',i===0]),prefs.rep||'eq','')}</div>`}
 function stBar(n){return `<div class="stbar" aria-hidden="true">${[...Array(STN)].map((_,i)=>`<i class="${i<n?'d':i===n?'c':''}"></i>`).join('')}</div>`}
 function story(n){
   if(n===0&&!$('pwz').querySelector('.sto'))stFirst=!store.get('prefs2',null);
@@ -83,22 +88,25 @@ function story(n){
     $('wvol').onchange=e=>{prefs.vol=e.target.value||'';store.set('prefs2',prefs)};
     $('wdate').onchange=e=>{setDate(e.target.value);$('wseas').textContent=e.target.value?'Saison : '+PLAB('saison')+'. Le carnet en tient compte.':'Elle sert à écarter les lieux fermés ce jour-là.'}}
   if(n===3)bindEnv(d);
+  if(n===7)d.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{prefs[b.dataset.dk]=b.dataset.dv;store.set('prefs2',prefs);d.querySelectorAll(`[data-dk="${b.dataset.dk}"]`).forEach(x=>x.setAttribute('aria-checked',x===b))});
   wzShow(true);d.querySelector('.scx').focus?.();
 }
 function stSave(){if(!prefs.coeurs)prefs.coeurs=coeurs();store.set('prefs2',prefs);renderQ();refresh();setNbDays(prefs.nbj||NBDEF(),true)}
 /* ✕ : on garde les réponses données ; le reste vaut les choix recommandés ★ (ou le profil déjà enregistré) */
-function stClose(){const first=stFirst;stSave();wzShow(false);if(location.hash!=='#profil')location.hash='profil';scrollTo(0,0);
+function stClose(){const first=stFirst;stSave();revealView(1);
   toast(first?'Profil enregistré : le reste suit les choix recommandés ★':'Profil enregistré')}
-function reveal(){stSave();const ps=persona(),t3=top3(),d=$('pwz');
-  d.innerHTML=`<div class="sto rv" style="--bg:url(${t3[0]?imgOf(t3[0].p.id):SBG[7]})"><div class="stbg"></div>
+function reveal(){stSave();revealView(1)}
+/* portrait final : aussi l'écran d'ouverture de l'onglet Profil quand le profil est fait */
+function revealView(fresh){const ps=persona(),t3=top3(),d=$('pwz');
+  d.innerHTML=`<div class="sto rv" style="--bg:url(${t3[0]?imgOf(t3[0].p.id):SBG[8]})"><div class="stbg"></div>
    <div class="sttop">${stBar(STN)}<button type="button" class="stx" id="wskip" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="scx"><div class="rvb">${picon(ps.k)}</div><p class="stk">Ton portrait de voyageur</p><h2 class="rvn">${esc(ps.name)}</h2><p class="stl">${esc(ps.tag)}</p>
    <p class="rvh">Tes 3 coups de cœur probables</p><div class="rvl">${t3.map((x,i)=>`<button type="button" class="rvc" data-open="${x.p.id}" style="--i:${i}"><img src="${IMG[x.p.id][0][3]||imgOf(x.p.id)}" alt=""><span><b>${esc(x.p.nom)}</b><small>${esc(x.p.geo||x.p.ile)} · ${x.m} % pour toi</small></span></button>`).join('')}</div></div>
-   <div class="stfoot col"><button type="button" class="stbtn go" id="wprog">Découvrir mon programme</button><button type="button" class="stbtn ghost" id="wlieux">Explorer les lieux</button><button type="button" class="stlink" id="waff">Affiner mon profil (facultatif)</button></div>
+   <div class="stfoot col"><button type="button" class="stbtn go" id="wprog">${fresh?'Découvrir':'Voir'} mon programme</button><button type="button" class="stbtn ghost" id="wlieux">Explorer les lieux</button><button type="button" class="stlink" id="wedit">Modifier mon profil</button></div>
    <p class="stai">Images générées par IA</p></div>`;
   const out=h=>{wzShow(false);location.hash=h;scrollTo(0,0)};
-  $('wskip').onclick=()=>out('profil');$('wprog').onclick=()=>{out('programme');toast('Profil enregistré : programme calculé')};$('wlieux').onclick=()=>out('lieux');
-  $('waff').onclick=()=>{affOpen=true;out('profil');setTimeout(()=>{const a=$('aff');if(a){a.open=true;a.scrollIntoView({behavior:'smooth'})}},80)};
+  $('wskip').onclick=()=>out('accueil');$('wprog').onclick=()=>{out('programme');if(fresh)toast('Profil enregistré : programme calculé')};$('wlieux').onclick=()=>out('lieux');
+  $('wedit').onclick=()=>story(0);wzShow(true);
   d.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.open));
 }
 wizard=n=>story(Math.min(n,STN-1));
@@ -134,7 +142,10 @@ function renderBP(){
   $('qwiz').onclick=()=>story(0);
   $('qreset').onclick=()=>{prefs=JSON.parse(JSON.stringify(DEF));if(plan.date)prefs.saison=seasonOf(plan.date);store.set('prefs2',prefs);renderQ();refresh();toast('Choix recommandés rétablis')};
 }
-renderQ=renderBP;
+/* l'onglet Profil n'affiche plus que le parcours « Quel est ton profil ? » (demande de l'utilisateur, 20/12/2026) */
+renderQ=function(){$('pfull').innerHTML='<span id="psum2" hidden></span>';$('psum2').textContent=profSummary()};
+function profOpen(){if(location.hash!=='#profil'||!$('pwz').hidden)return;if(store.get('prefs2',null))revealView();else story(0)}
+addEventListener('hashchange',profOpen);setTimeout(profOpen,0);
 const PEDT={vol:'Heure du vol retour',date:'Ta date d\'arrivée',nbj:'La durée du séjour',envies:'Tes envies',rep:'Répartition des activités'};
 function pedSheet(k){const sh=$('sheet'),q=PQ(k);
   const done=(msg)=>{renderQ();refresh();if(msg)toast(msg)};
