@@ -23,7 +23,8 @@ const fAlert=p=>p.ver&&/interdit|fermé|vigilance/i.test(p.ver)?p.ver:'';
 function fListFrom(id){const v=document.querySelector('section.view.on');if(!v)return [id];
   const ids=[...v.querySelectorAll('[data-id],[data-open]')].map(e=>+(e.dataset.id||e.dataset.open)).filter((x,i,a)=>x&&a.indexOf(x)===i&&P.some(p=>p.id===x));
   return ids.includes(id)?ids:[id]}
-function fCoins(p){if(!p.tarif)return {n:-1,l:'Non indiqué'};const v=price(p);return v===0?{n:0,l:'Gratuit'}:v<20?{n:1,l:'Petit budget'}:v<60?{n:2,l:'Budget moyen'}:{n:3,l:'Sortie plaisir'}}
+const priceOk=p=>!!p.tarif&&(/gratuit/i.test(p.tarif)||/\d/.test(p.tarif));
+function fCoins(p){if(!priceOk(p))return {n:-1,l:p.tarif?'À vérifier':'Non indiqué'};const v=price(p);return v===0?{n:0,l:'Gratuit'}:v<20?{n:1,l:'Petit budget'}:v<60?{n:2,l:'Budget moyen'}:{n:3,l:'Sortie plaisir'}}
 function fDur(p){const m=durMin(p.duree);return {m,l:!m?'—':m<=120?'Courte visite':m<=270?'Demi-journée':'Journée'}}
 function fEff(p){const d=(p.diff||'').toLowerCase();return d.startsWith('fac')?1:d.startsWith('mod')?2:d.startsWith('dif')?3:0}
 function fTicket(p){const c=fCoins(p),d=fDur(p),e=fEff(p),r=rainOf(p),ct=CT[p.id],book=ct&&ct.web&&ct.k==='b';

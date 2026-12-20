@@ -433,7 +433,8 @@ rep("</style>", open(SP + 'fiche.css').read() + "</style>")
 open(F, 'w').write(S); print('fiche ok')
 S = open(F).read()
 # ---- itinéraires en voiture sur le vrai réseau routier (Overture Maps / OpenStreetMap, ODbL) ----
-rep("/* ---------- routage ---------- */", "const ROADS=" + open(SP + 'roads.json').read() + ";\n" + open(SP + 'routes.js').read() + "\n/* ---------- routage ---------- */")
+import sys as _sys; _sys.path.insert(0, SRC); from roads_enc import encode as _renc
+rep("/* ---------- routage ---------- */", "let ROADS=" + _renc(SP + 'roads.json') + ";\n" + open(SP + 'routes.js').read() + "\n/* ---------- routage ---------- */")
 rep("Fond de carte : Natural Earth.</p>", "Fond de carte : Natural Earth. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés.</p>")
 open(F, 'w').write(S); print('routes ok')
 S = open(F).read()
@@ -445,3 +446,7 @@ S = S[:_m.start()] + open(SP + 'prog.html').read().rstrip('\n') + S[_m.end():]
 rep("/* ---------- routage ---------- */", open(SP + 'prog.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'prog.css').read() + "</style>")
 open(F, 'w').write(S); print('programme ok')
+S = open(F).read()
+# ---- revue du code : tri par prix, tarifs inconnus en fin de liste ----
+rep("s==='prix'?(a,b)=>price(a)-price(b)", "s==='prix'?(a,b)=>(priceOk(b)-priceOk(a))||price(a)-price(b)")
+open(F, 'w').write(S); print('revue ok')

@@ -1,7 +1,13 @@
 /* ---------- itinéraires en voiture : réseau routier OpenStreetMap (données Overture Maps, licence ODbL) ---------- */
 let RG=null;
+/* décodage du réseau compact (entiers zigzag en base 64), fait une seule fois au premier trajet */
+function rDec(R){if(R.n)return R;const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',s=R.s;let i=0;
+  const nx=()=>{let z=0,k=0,c;do{c=A.indexOf(s[i++]);z+=(c&31)*2**k;k+=5}while(c&32);return z%2?-(z+1)/2:z/2};
+  const N=nx(),n=new Array(2*N);let x=0,y=0;for(let j=0;j<N;j++){x+=nx();y+=nx();n[2*j]=x;n[2*j+1]=y}
+  const M=nx(),e=new Array(M);let a=0;for(let j=0;j<M;j++){a+=nx();const b=a+nx(),t=nx()/10,q=nx(),r=[a,b,t];for(let k=0;k<2*q;k++)r.push(nx());e[j]=r}
+  return {o:R.o,n,e,src:R.src}}
 const rKm=(x1,y1,x2,y2)=>Math.hypot((x2-x1)*.9603,y2-y1)*111.32;
-function rInit(){if(RG)return RG;const [X0,Y0,S]=ROADS.o,n=ROADS.n,N=n.length/2,E=ROADS.e;
+function rInit(){if(RG)return RG;ROADS=rDec(ROADS);const [X0,Y0,S]=ROADS.o,n=ROADS.n,N=n.length/2,E=ROADS.e;
   const EG=E.map(e=>{let x=n[2*e[0]],y=n[2*e[0]+1];const pts=[[X0+x/S,Y0+y/S]];for(let i=3;i<e.length;i+=2){x+=e[i];y+=e[i+1];pts.push([X0+x/S,Y0+y/S])}pts.push([X0+n[2*e[1]]/S,Y0+n[2*e[1]+1]/S]);return pts});
   const EF=EG.map(g=>{const c=[0];for(let i=1;i<g.length;i++)c.push(c[i-1]+rKm(g[i-1][0],g[i-1][1],g[i][0],g[i][1]));const t=c[c.length-1]||1;return c.map(v=>v/t)});
   const adj=Array.from({length:N},()=>[]);E.forEach((e,k)=>{adj[e[0]].push(k);if(e[1]!==e[0])adj[e[1]].push(k)});

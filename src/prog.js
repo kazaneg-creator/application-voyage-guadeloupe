@@ -41,7 +41,7 @@ function pgMap(T){const pts=T.L.map(x=>x.p).filter(p=>p.lat),all=(T.H?[T.H]:[]).
    ${T.H?(()=>{const [x,y]=pj(T.H.lon,T.H.lat);return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="13" fill="#1d2b36" stroke="#fff" stroke-width="2.5"/><g transform="translate(-8 -8) scale(.67)" fill="none" stroke="#fff" stroke-width="2.6">${PGI.home}</g></g>`})():''}
    ${T.L.map((x,k)=>{if(!x.p.lat)return '';const [px,py]=pj(x.p.lon,x.p.lat),c=isDone(x.p.id)?'#9aa5a8':CG[grpOf(x.p.cat)][1];return `<g class="pgpin" data-k="${k}" transform="translate(${px} ${py}) scale(${s})" tabindex="0" role="button" aria-label="Étape ${k+1} : ${esc(x.p.nom)}"><path d="M0 0C-4-7-13-11-13-21A13 13 0 1 1 13-21C13-11 4-7 0 0Z" fill="${c}" stroke="#fff" stroke-width="2.4"/><text y="-21" text-anchor="middle" dominant-baseline="central">${k+1}</text></g>`}).join('')}</svg>`}
 function pgToMap(id){const d=plan.days.find(x=>x.id===id);CL.prog=true;cDay=id;cIsl=cIslL=null;cSel=null;cSave();location.hash='carte';
-  setTimeout(()=>{if(!$('bigmap').querySelector('svg'))return;$('clb')&&$('clb').classList.add('act');cRoutes();cBottom();cPins();cFit([home(baseOf(d)),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat))},250)}
+  setTimeout(()=>{if(!$('bigmap').querySelector('svg'))return;$('clb')&&$('clb').classList.add('act');const cb=document.querySelector('#clay [data-l=prog]');if(cb)cb.checked=true;cRoutes();cBottom();cPins();cFit([home(baseOf(d)),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat))},250)}
 /* carrousel de suggestions */
 function pgCar(list,sub,add){return `<div class="pgcar">${list.map(([p,t])=>`<div class="pgsg"><button type="button" class="pgsgi" data-sug="${p.id}" style="background-image:url(${cImg(p)})" aria-label="Ouvrir la fiche : ${esc(p.nom)}"></button>${add?`<button type="button" class="pgplus" data-add="${p.id}" aria-label="Ajouter ${esc(p.nom)} à ce jour">${pgi('plus')}</button>`:''}<b>${esc(p.nom)}</b><span>${esc(t)}</span></div>`).join('')}</div>`}
 function pgSwap(d,k){const st=d.steps,cur=byId(st[k].id),inPlan=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id))),g=grpOf(cur.cat),sh=$('sheet');
@@ -80,13 +80,13 @@ renderDay=function(){
   T.L.filter(x=>x.hi).forEach(x=>warn.push(`Horaires : ${x.p.nom} · ${x.hi}.`));seasonWarn(T).forEach(w=>warn.push(w));if(T.boat)warn.push('Traversée en bateau dans la journée : vérifie les horaires des ferries la veille.');
   T.L.filter(x=>grpOf(x.p.cat)==='rando'&&x.en>sun.set-15).forEach(x=>{x.dark=1;warn.push(`${x.p.nom} : fin estimée vers ${hm(x.en)}, après la tombée de la nuit (coucher du soleil ${hm(sun.set)}). Commence plus tôt ou raccourcis.`)});
   const mx={calme:2,equilibre:3,intense:5}[prefs?.rythme]||3;if(acts>mx)warn.push(`${acts} activités pour un rythme « ${({calme:'tranquille',equilibre:'équilibré',intense:'intense'})[prefs?.rythme]||'équilibré'} » : c'est beaucoup.`);
-  const kn=L.filter(p=>p.tarif),bud=kn.reduce((a,p)=>a+price(p),0),unk=L.length-kn.length;
+  const kn=L.filter(priceOk),bud=kn.reduce((a,p)=>a+price(p),0),unk=L.length-kn.length;
   $('dsumc').innerHTML=L.length?`<span>${pgi('clock')}<b>${d.start||'08:30'} → ${hm(T.end)}</b></span><span>${pgi('steps')}<b>${L.length} étape${L.length>1?'s':''}</b></span><span>${pgi('car')}<b>${dur(T.road)}</b>${T.boat?' + bateau':''}</span><span>${pgi('euro')}<b>${bud?'dès '+String(Math.round(bud*10)/10).replace('.',',')+' €':unk?'?':'Gratuit'}</b>${bud&&unk?' + ?':''}${bud?'<small>/pers.</small>':''}</span>`:'<span>Aucune étape pour l\'instant</span>';
   $('rainday').innerHTML=`${pgi('rain')}<span>${pluie?'Plans B affichés':'Il pleut ?'}</span>`;$('rainday').setAttribute('aria-pressed',!!pluie);
   $('dwarn').innerHTML=warn.map(w=>{const tip=w===NOTES[d.id];return `<div class="note ${tip?'':'warn'}">${pgi(tip?'info':'alert')}<span>${tip?'<b>Conseil :</b> ':''}${esc(w)}</span></div>`}).join('');
   /* carte */
   $('daymap').innerHTML=pgMap(T);$('dmapn').textContent=L.length?`${L.length} étape${L.length>1?'s':''}${T.H?' · départ du logement':''}`:'';
-  $('daymap').querySelectorAll('.pgpin').forEach(g=>{const go=()=>{const c=$('dlist').querySelector(`.pgst[data-k="${g.dataset.k}"]`);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $('daymap').querySelectorAll('.pgpin').forEach(g=>{const go=()=>{const c=$('dlist').querySelector(`.pgst[data-k="${g.dataset.k}"]`);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   /* frise */
   let mom=null,sunDone=false;const TIP='Temps de route estimés : distance à vol d\'oiseau × 1,35, à 40 km/h (20 km/h dans les petites îles), plus 5 min pour se garer. Vérifie avec « trajet ».';let tipShown=false;
   const legRow=(lg,a,b,k,home)=>{const ic=lg.t==='bateau'?'boat':lg.t==='pied'?'walk':'car',tx=lg.t==='bateau'?'Traversée en bateau · horaires à vérifier (environ 2 h avec l\'attente)':lg.t==='pied'?'À pied, quelques minutes':`≈ ${dur(lg.min)} de route · ${lg.km} km`;
@@ -116,7 +116,7 @@ renderDay=function(){
   if(T.L.length&&!sunDone&&T.end>sun.set)h+=sunRow();
   if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p;h+=legRow(b,lp,T.H,0,'Retour au logement')+`<div class="pgdep end">${pgi('home')}<span><b>${hm(T.end)}</b> Arrivée au logement</span></div>`}
   $('dlist').innerHTML=T.L.length?h:`<div class="pgempty">${pgi('steps')}<b>Aucune étape ce jour-là.</b><span>Ajoute une activité, pioche dans les idées plus bas, ou ouvre une fiche depuis Lieux.</span></div>`;
-  $('dlist').querySelectorAll('.pgc').forEach(c=>{c.onclick=()=>openSheet(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter')openSheet(+c.dataset.id)}});
+  $('dlist').querySelectorAll('.pgc').forEach(c=>{c.onclick=()=>openSheet(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(+c.dataset.id)}}});
   $('dlist').querySelectorAll('.pgtip').forEach(b=>b.onclick=()=>{let t=b.nextElementSibling;if(t&&t.classList.contains('pgtipt')){t.remove();return}t=document.createElement('span');t.className='pgtipt';t.textContent=b.dataset.tip;b.after(t)});
   $('dlist').querySelectorAll('details.stm').forEach(x=>x.addEventListener('toggle',()=>{if(x.open)$('dlist').querySelectorAll('details.stm[open]').forEach(o=>o!==x&&(o.open=false))}));
   $('dlist').querySelectorAll('.stc').forEach(c=>{const k=+c.dataset.k;c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev=a==='move'?'change':'click';b.addEventListener(ev,e=>{e.stopPropagation();
@@ -164,3 +164,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('details.stm'))docume
 {let sx=0,sy=0,ok=false;const pg=$('v-programme');
   pg.addEventListener('touchstart',e=>{ok=!e.target.closest('.pgcar,#daymap,#dpanel,input,select,details.stm,.pgtm');if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
   pg.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dy)<45){(dx<0?$('dnext'):$('dprev')).click()}},{passive:true})}
+addEventListener('keydown',e=>{if(e.key!=='Escape'||document.body.dataset.v!=='programme'||$('sheet').open)return;
+  if(!$('dpanel').hidden){$('dpanel').hidden=true;$('dnum').setAttribute('aria-expanded','false');$('dnum').focus()}
+  document.querySelectorAll('#dlist details.stm[open]').forEach(x=>{x.open=false;x.querySelector('summary').focus()})});
