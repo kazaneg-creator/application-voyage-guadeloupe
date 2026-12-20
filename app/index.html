@@ -836,9 +836,11 @@ dialog.fiche[open]{display:flex}
 .pth{margin:2px 0 18px}
 .pttl{margin:0;font:700 clamp(36px,9vw,52px)/1 Caveat,cursive;color:var(--ink)}
 .ptsub{margin:6px 0 12px;color:var(--mute);font-size:15px}
-.ptnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ptnav::-webkit-scrollbar{display:none}
-.ptnav a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);text-decoration:none;font:600 13.5px Inter,sans-serif}
-.ptnav a:hover{border-color:var(--sea)}
+.ptnav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ptnav a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:72px;padding:9px 2px 8px;border-radius:16px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);text-decoration:none;font:600 11.5px/1.15 Inter,sans-serif;text-align:center}
+.ptnav svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ptnav a:hover,.ptnav a:focus-visible{border-color:var(--c)}.ptnav a:active{transform:scale(.96)}
+@media (min-width:720px){.ptnav{display:flex;gap:8px}.ptnav a{flex-direction:row;min-height:44px;padding:8px 16px;border-radius:99px;font-size:13.5px}.ptnav svg{width:20px;height:20px}}
 #v-plus section[id^=pt-]{scroll-margin-top:80px}
 .pti{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c,#075E68) 14%,transparent);color:var(--c,#075E68)}
 .pti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -1035,7 +1037,7 @@ dialog.fiche[open]{display:flex}
 <section class="view" id="v-plus">
  <div class="ptw">
  <div class="pth"><p class="lxk">Le carnet de bord</p><h1 class="pttl">L'essentiel du voyage</h1><p class="ptsub">Les bons réflexes, les bons numéros, et tout ce qu'il ne faut pas oublier.</p>
-  <nav class="ptnav" aria-label="Rubriques de la page"><a href="#pt-urg">Urgences</a><a href="#pt-mat">Chaque matin</a><a href="#pt-ref">Réflexes</a><a href="#pt-gou">À goûter</a><a href="#pt-val">Valise</a></nav></div>
+  <nav class="ptnav" aria-label="Rubriques de la page"><a href="#pt-urg" style="--c:#b42318"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span>Urgences</span></a><a href="#pt-mat" style="--c:#0b7fa8"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="4"/><path d="M12 4v2M4.9 7l1.4 1.4M19.1 7l-1.4 1.4M3 20h18"/></svg><span>Chaque matin</span></a><a href="#pt-ref" style="--c:#c46a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Réflexes</span></a><a href="#pt-gou" style="--c:#d0603a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg><span>À goûter</span></a><a href="#pt-val" style="--c:#0F8F5A"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/></svg><span>Valise</span></a></nav></div>
 
  <section class="ptsos" id="pt-urg" aria-labelledby="pt-urgt">
   <h2 id="pt-urgt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>En cas d'urgence</h2>
