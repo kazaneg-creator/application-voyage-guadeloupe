@@ -104,3 +104,5 @@
 .pgfr .leg.pause{background:light-dark(#fff8e1,#2c2710);border-radius:0 10px 10px 0}
 .pgsumc .fi,.pgs .fi,.pga .fi,.pgfr .leg .fi,.pgmap summary .fi{color:light-dark(var(--sea),#7fd3cf)}
 .pgfr .leg a,.pglink,.pgd.add,.pgtb[aria-expanded=true]{color:light-dark(var(--sea),#7fd3cf)}
+
+.pgwhy{display:block;font-size:12.5px;line-height:1.35;opacity:.92;margin-top:4px}

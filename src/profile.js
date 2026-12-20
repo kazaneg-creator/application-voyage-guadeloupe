@@ -1,6 +1,11 @@
 /* ---------- profil : récit plein écran + carte d'embarquement ---------- */
+/* nouvelles questions du programme individualisé (20/12/2026) */
+QS.push({k:'enfants',t:'Âge du plus jeune enfant',o:[['6-12','6 à 12 ans','Pas de randonnée difficile au programme.',1],['moins6','Moins de 6 ans','Randos de 1 h au plus, pause de 2 h à midi (sieste), retour au logement avant 17 h 30, 30 min de route en moins par jour.'],['ados','Ados (13 ans et plus)','Sorties en mer mises en avant, soirées possibles.']]},
+ {k:'lever',t:'À quelle heure démarrer la journée ?',o:[['normal','Vers 8 h 30','',1],['tot','Lève-tôt : 7 h 30','Randos et sites très fréquentés avant la chaleur et la foule.'],['tard','Grasse matinée : 10 h','Des journées plus courtes.']]},
+ {k:'vol',t:'Heure du vol retour',o:[['','Non indiquée','',1]]});
+Object.assign(DEF,{enfants:'6-12',lever:'normal',vol:''});
 const PQ=k=>QS.find(q=>q.k===k);
-const PLAB=(k,v)=>{const o=(PQ(k).o.find(o=>o[0]===(v??prefs[k]))||PQ(k).o[0]);return o[1]};
+const PLAB=(k,v)=>{if(k==='vol'){const t=v??prefs.vol;return t?t.replace(':',' h '):'Non indiquée'}const o=(PQ(k).o.find(o=>o[0]===(v??prefs[k]))||PQ(k).o[0]);return o[1]};
 const STIMG={famille:2,couple:37,amis:64,solo:24,doux:42,sportif:51,serre:29,confort:61,calme:28,equilibre:33,intense:22,mer:108,rando:46,gout:59,cult:66};
 const STIMGK={physique:{moyen:49},budget:{moyen:2}};
 const imgOf=id=>IMG[id]?IMG[id][0][0]:'';
@@ -52,12 +57,14 @@ const STQ=[
  ()=>{const N=prefs.nbj||plan.days.length||NBDEF();return `<p class="stk">Étape 1 · Ton séjour</p><h2>Tu pars quand, et combien de temps ?</h2>
    <label class="stf1"><span>Date d'arrivée <small>(facultatif)</small></span><input type="date" id="wdate" value="${plan.date||''}"></label><p class="sts" id="wseas">${plan.date?'Saison : '+esc(PLAB('saison',seasonOf(plan.date)))+'. Le carnet en tient compte.':'Elle sert à écarter les lieux fermés ce jour-là et à adapter les conseils à la saison.'}</p>
    <div class="stnb"><button type="button" data-nb="-1" aria-label="Un jour de moins">−</button><output><input type="number" id="nbz" min="1" max="30" value="${N}" aria-label="Nombre de jours"><span>jours</span></output><button type="button" data-nb="1" aria-label="Un jour de plus">+</button></div>
-   <p class="sts">Par défaut, ${NBDEF()} jours : la durée proposée par le carnet.</p>`},
- ()=>`<p class="stk">Étape 2 · Les voyageurs</p><h2>Avec qui pars-tu ?</h2>${tiles('profil')}`,
+   <p class="sts">Par défaut, ${NBDEF()} jours : la durée proposée par le carnet.</p>
+   <label class="stf1"><span>Heure du vol retour <small>(facultatif)</small></span><input type="time" id="wvol" value="${prefs.vol||''}"></label><p class="sts">Rien n'est prévu le jour d'arrivée. Le dernier jour se termine 6 h avant le vol, près du logement.</p>`},
+ ()=>`<p class="stk">Étape 2 · Les voyageurs</p><h2>Avec qui pars-tu ?</h2>${tiles('profil')}<div id="wkids"${prefs.profil==='famille'?'':' hidden'}><p class="stl">Âge du plus jeune enfant :</p>${kidTiles()}</div>`,
  ()=>`<p class="stk">Étape 3 · Tes envies</p><h2>Qu'est-ce qui te fait vibrer ?</h2><p class="stl">Jusqu'à 3 cœurs par thème. Touche une photo pour ajouter un cœur.</p>${envHTML('s')}`,
  ()=>`<p class="stk">Étape 4 · La forme</p><h2>Côté marche, tu es plutôt…</h2>${tiles('physique')}`,
  ()=>`<p class="stk">Étape 5 · Le budget</p><h2>Pour les activités, tu prévois…</h2>${tiles('budget')}`,
  ()=>`<p class="stk">Étape 6 · Le rythme</p><h2>Et tes journées, à quel tempo ?</h2>${tiles('rythme')}`];
+function kidTiles(){return `<div class="stt stkids" role="radiogroup" aria-label="Âge du plus jeune enfant">${PQ('enfants').o.map(o=>`<button type="button" class="sttile" role="radio" data-k="enfants" data-v="${o[0]}" aria-checked="${(prefs.enfants||'6-12')===o[0]}"><b>${esc(o[1])}${o[3]?' <i class="rec">★</i>':''}</b><span>${esc(o[2])}</span></button>`).join('')}</div>`}
 function stBar(n){return `<div class="stbar" aria-hidden="true">${[...Array(STN)].map((_,i)=>`<i class="${i<n?'d':i===n?'c':''}"></i>`).join('')}</div>`}
 function story(n){
   if(n===0&&!$('pwz').querySelector('.sto'))stFirst=!store.get('prefs2',null);
@@ -69,9 +76,11 @@ function story(n){
    <p class="stai">Images générées par IA</p></div>`;
   const go=()=>{if(n<STN-1)story(n+1);else reveal()};
   $('wnext').onclick=go;$('wprev')&&($('wprev').onclick=()=>story(n-1));$('wskip').onclick=stClose;$('wfast')&&($('wfast').onclick=stClose);
-  d.querySelectorAll('.sttile').forEach(b=>b.onclick=()=>{prefs[b.dataset.k]=b.dataset.v;store.set('prefs2',prefs);d.querySelectorAll('.sttile').forEach(x=>x.setAttribute('aria-checked',x===b));clearTimeout(story.t);story.t=setTimeout(()=>{if(b.isConnected)go()},420)});
+  d.querySelectorAll('.sttile').forEach(b=>b.onclick=()=>{prefs[b.dataset.k]=b.dataset.v;store.set('prefs2',prefs);d.querySelectorAll(`.sttile[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-checked',x===b));clearTimeout(story.t);
+    if(b.dataset.k==='profil'){const w=$('wkids');if(w)w.hidden=b.dataset.v!=='famille';if(b.dataset.v==='famille'){w.scrollIntoView({behavior:'smooth',block:'nearest'});return}}story.t=setTimeout(()=>{if(b.isConnected)go()},420)});
   if(n===1){const inp=$('nbz'),set=v=>{v=Math.max(1,Math.min(30,(v|0)||1));inp.value=v;prefs.nbj=v;store.set('prefs2',prefs)};
     d.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>set(+inp.value+ +b.dataset.nb));inp.onchange=()=>set(+inp.value);
+    $('wvol').onchange=e=>{prefs.vol=e.target.value||'';store.set('prefs2',prefs)};
     $('wdate').onchange=e=>{setDate(e.target.value);$('wseas').textContent=e.target.value?'Saison : '+PLAB('saison')+'. Le carnet en tient compte.':'Elle sert à écarter les lieux fermés ce jour-là.'}}
   if(n===3)bindEnv(d);
   wzShow(true);d.querySelector('.scx').focus?.();
@@ -97,7 +106,7 @@ wzShow=function(on){$('pwz').hidden=!on;$('pfull').hidden=on;document.body.class
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('story')&&document.body.dataset.v==='profil'&&!$('sheet').open)$('wskip')?.click()});
 
 /* ---------- carte d'embarquement (profil enregistré) ---------- */
-const AFF=['transport','mobilite','saison','resa','alim','photo'];let affOpen=false;
+const AFF=['vol','lever','enfants','transport','mobilite','saison','resa','alim','photo'];let affOpen=false;
 const PLANE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>';
 const CHEV='<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function renderBP(){
@@ -126,18 +135,20 @@ function renderBP(){
   $('qreset').onclick=()=>{prefs=JSON.parse(JSON.stringify(DEF));if(plan.date)prefs.saison=seasonOf(plan.date);store.set('prefs2',prefs);renderQ();refresh();toast('Choix recommandés rétablis')};
 }
 renderQ=renderBP;
-const PEDT={date:'Ta date d\'arrivée',nbj:'La durée du séjour',envies:'Tes envies',rep:'Répartition des activités'};
+const PEDT={vol:'Heure du vol retour',date:'Ta date d\'arrivée',nbj:'La durée du séjour',envies:'Tes envies',rep:'Répartition des activités'};
 function pedSheet(k){const sh=$('sheet'),q=PQ(k);
   const done=(msg)=>{renderQ();refresh();if(msg)toast(msg)};
   let body='';
-  if(k==='date')body=`<label class="stf1 lt"><span>Date d'arrivée</span><input type="date" id="pdate" value="${plan.date||''}"></label><p class="mute" style="font-size:14px">Sert à écarter les lieux fermés ce jour-là, à repérer « aujourd'hui » pendant le voyage et à déduire la saison.</p><button type="button" class="btn" id="pdclr">Retirer la date</button>`;
+  if(k==='vol')body=`<label class="stf1 lt"><span>Heure du vol retour</span><input type="time" id="pvol" value="${prefs.vol||''}"></label><p class="mute" style="font-size:14px">Rien n'est prévu le jour d'arrivée. Le dernier jour du programme se termine 6 h avant le vol, près du dernier logement. Sans heure de vol, le dernier jour reste léger.</p><button type="button" class="btn" id="pvclr">Retirer l'heure</button>`;
+  else if(k==='date')body=`<label class="stf1 lt"><span>Date d'arrivée</span><input type="date" id="pdate" value="${plan.date||''}"></label><p class="mute" style="font-size:14px">Sert à écarter les lieux fermés ce jour-là, à repérer « aujourd'hui » pendant le voyage et à déduire la saison.</p><button type="button" class="btn" id="pdclr">Retirer la date</button>`;
   else if(k==='nbj')body=nbHTML('q');
   else if(k==='envies')body=`<p class="mute" style="margin-top:0;font-size:14px">Jusqu'à 3 cœurs par thème : le carnet en déduit la répartition.</p>${envHTML('p')}`;
   else if(k==='rep')body=repHTML('p');
   else body=(q.k==='profil'||q.k==='physique'||q.k==='budget'||q.k==='rythme')?tiles(k).replace('class="stt"','class="stt lt"'):optsHTML(q);
   sh.innerHTML=`<div class="body psh"><div class="dh"><h2 id="sname">${esc(PEDT[k]||q.t)}</h2><button class="btn" id="rclose">Fermer</button></div>${body}</div>`;
   $('rclose').onclick=()=>{sh.close();if(k==='envies')done()};
-  if(k==='date'){$('pdate').onchange=e=>{setDate(e.target.value);done(e.target.value?'Date d\'arrivée enregistrée':'');sh.close()};$('pdclr').onclick=()=>{setDate('');done('Date d\'arrivée retirée');sh.close()}}
+  if(k==='vol'){const sv=v=>{prefs.vol=v||'';store.set('prefs2',prefs);done(v?'Heure du vol enregistrée':'Heure du vol retirée');sh.close()};$('pvol').onchange=e=>sv(e.target.value);$('pvclr').onclick=()=>sv('')}
+  else if(k==='date'){$('pdate').onchange=e=>{setDate(e.target.value);done(e.target.value?'Date d\'arrivée enregistrée':'');sh.close()};$('pdclr').onclick=()=>{setDate('');done('Date d\'arrivée retirée');sh.close()}}
   else if(k==='nbj'){bindNb(sh,'q');$('nbok').addEventListener('click',()=>{sh.close();renderQ()})}
   else if(k==='envies'){bindEnv(sh);sh.addEventListener('close',()=>done(),{once:true})}
   else if(k==='rep'){bindRep(sh,'p');sh.querySelectorAll('[data-rep]').forEach(b=>b.addEventListener('click',()=>{renderQ();setTimeout(()=>sh.close(),250)}))}

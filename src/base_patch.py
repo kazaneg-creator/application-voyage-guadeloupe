@@ -289,7 +289,6 @@ rep("$('icats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{lisl=b.datas
 open(F, 'w').write(S); print('chip ok')
 S = open(F).read()
 # ---- Petite-Terre : top 4 des sorties, jamais placées automatiquement ----
-rep("zone(p)===H.z&&(!light", "zone(p)===H.z&&!p.na&&(!light")
 rep("function sheetNotes(p){let h='';", "function sheetNotes(p){let h='';if([43,114,115].includes(p.id))h+='<div class=\"note\"><b>Petite-Terre :</b> réserve naturelle nationale (1998), sans habitants, accessible seulement en sortie à la journée depuis Saint-François. Sur place : snorkeling dans le lagon (tortues, raies, jeunes requins-citrons), sentier vers le phare de Terre-de-Bas, iguanes des Petites Antilles (ne pas les nourrir). Une seule sortie suffit : '+(p.na?'cette compagnie est une alternative à l\\'excursion proposée par Marc ; elle n\\'est pas ajoutée automatiquement au programme.':'c\\'est la sortie proposée par Marc ; deux autres compagnies bien notées sont dans la rubrique : l\\'une ajoute une escale à La Désirade, l\\'autre mise sur le confort en catamaran.')+' Réservez à l\\'avance en haute saison.</div>';")
 open(F, 'w').write(S); print('pt ok')
 S = open(F).read()
@@ -352,11 +351,9 @@ TU = [
  ("puis comptez environ 1 h de route", "puis compte environ 1 h de route"),
  ("score « Pour vous »", "score « Pour toi »"),
  ("Votre programme actuel", "Ton programme actuel"),
- ("Vos changements à la main sont remplacés", "Tes changements à la main sont remplacés"),
  ("autour de vos logements", "autour de tes logements"),
  ("Où dormez-vous ?", "Où dors-tu ?"),
  ("Indiquez le logement :", "Indique le logement :"),
- ("Vos changements sur ces jours seront remplacés (vous pourrez annuler)", "Tes changements sur ces jours seront remplacés (tu pourras annuler)"),
  ("Quand vous changez d'hébergement, indiquez-le le jour", "Quand tu changes d'hébergement, indique-le le jour"),
  ("faites un appui long sur le logement puis copiez les chiffres", "fais un appui long sur le logement puis copie les chiffres"),
  ("Essayez sans accent, ou saisissez les coordonnées", "Essaie sans accent, ou saisis les coordonnées"),
@@ -366,7 +363,6 @@ TU = [
  ("2 nuits : indiquez un logement", "2 nuits : indique un logement"),
  ("ou retirées par vous. Ouvrez une fiche", "ou retirées par toi. Ouvre une fiche"),
  ("Combien de jours voulez-vous planifier ?", "Combien de jours veux-tu planifier ?"),
- ("Vos changements de programme seront remplacés", "Tes changements de programme seront remplacés"),
  ("Votre profil ou la date d'arrivée ont changé", "Ton profil ou ta date d'arrivée ont changé"),
  ("Réservez à l\\'avance en haute saison", "Réserve à l\\'avance en haute saison"),
  ("au programme : utilisez « Ajouter au programme »", "au programme : utilise « Ajouter au programme »"),
@@ -495,3 +491,10 @@ S = open(F).read()
 # ---- conseils du carnet ajoutés dans des fiches existantes (sélection travelwithtm.com validée le 20/12/2026) ----
 rep("function sheetNotes(p){let h='';", "const TIPS={51:'<b>Au pied de la Soufrière :</b> au parking de départ, les Bains Jaunes sont de petits bassins d\\'eau chaude sulfurée, agréables après la randonnée (gratuit). Plus haut sur le flanc du volcan, la Ravine Blanche du Galion offre une petite cascade et un bassin bleu turquoise sur roche blanche, à l\\'eau froide ; accès depuis le même parking, itinéraire [À VÉRIFIER]. Source : blog travelwithtm.com.',28:'<b>Plage voisine :</b> l\\'Anse de Mays, dans le prolongement de l\\'Anse Moustique à Saint-Louis, est une longue plage de sable blanc plus calme, appréciée pour le snorkeling (tortues). C\\'est la plage préférée des auteurs du blog travelwithtm.com à Marie-Galante.',118:'<b>Autre distillerie gratuite :</b> la distillerie Poisson (rhum du Père Labat), à Grand-Bourg, se visite aussi librement et gratuitement, avec un restaurant sur le domaine. Note : 4,2 sur 97 avis Google (cité par Pixidia), un peu en dessous de Bielle (4,4 sur 381). Horaires [À VÉRIFIER].',125:'<b>Crique en chemin :</b> le Trou à Man Louis, petite crique peu fréquentée, est tout près du départ. Depuis le parking de l\\'Anse Laborde, monter le sentier derrière les restaurants puis prendre à droite dans la forêt au croisement (blog travelwithtm.com) ; itinéraire exact [À VÉRIFIER].'};\nfunction sheetNotes(p){let h=TIPS[p.id]?'<div class=\"note\">'+TIPS[p.id]+'</div>':'';")
 open(F, 'w').write(S); print('conseils ok')
+S = open(F).read()
+# ---- programme individualisé : règles validées par l'utilisateur (20/12/2026) ----
+rep("function timeline(d,H){if(H===undefined)H=home(baseOf(d));let lunch=0;", "function timeline(d,H){if(H===undefined)H=homeFor(d);let lunch=0;")
+rep("x.pause=prefs?.rythme==='intense'?60:90;", "x.pause=KIDS()==='moins6'?120:prefs?.rythme==='intense'?60:90;")
+rep("if(prefs.profil==='famille'&&p.cat==='soiree')s-=10;", "if(prefs.profil==='famille'&&p.cat==='soiree'&&prefs.enfants!=='ados')s-=10;if(prefs.profil==='famille'&&prefs.enfants==='ados'&&(p.cat==='nautique'||p.cat==='marin'))s+=5;if(p.note===5)s+=10;")
+rep("d.steps.push({id,d:null});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}", "d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}")
+open(F, 'w').write(S); print('programme ok')

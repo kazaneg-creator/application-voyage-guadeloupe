@@ -270,7 +270,7 @@ function lxPlace(ids){const out=[];for(const id of ids){const p=byId(id);if(!p)c
     const B=plan.days.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
     if(B.length){const m=Math.min(...B.map(x=>km(x.b,p)));d=B.filter(x=>km(x.b,p)<=m+3).sort((a,b)=>a.d.steps.length-b.d.steps.length)[0].d}
     else d=plan.days.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
-    d.steps.push({id,d:null});d.mod=true;out.push([p,d,0])}
+    d.steps.push({id,d:null,lock:true});d.mod=true;out.push([p,d,0])}
   savePlan();renderDay();const n=out.filter(x=>!x[2]).length;toast(n?n+' lieu'+(n>1?'x':'')+' ajouté'+(n>1?'s':'')+' au programme':'Déjà tous au programme');
   return `<ul class="lxdpl">${out.map(([p,d,a])=>`<li><b>${esc(dayLabel(d))}</b> ${esc(p.nom)}${a?' <small>(déjà prévu)</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
 function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;

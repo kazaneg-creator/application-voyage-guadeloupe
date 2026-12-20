@@ -48,11 +48,24 @@ function pgSwap(d,k){const st=d.steps,cur=byId(st[k].id),inPlan=new Set(plan.day
   const L=P.filter(p=>p.lat&&!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)&&zone(p)===zone(cur)).map(p=>[p,km(cur,p)]).sort((a,b)=>(grpOf(b[0].cat)===g)-(grpOf(a[0].cat)===g)||a[1]-b[1]).slice(0,12);
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Remplacer « ${esc(cur.nom)} »</h2><button class="btn" id="swx">Fermer</button></div><p class="mute" style="margin:0;font-size:14px">Des lieux proches, pas encore au programme, en commençant par le même thème.</p>
    <div class="pgswl">${L.map(([p,dk])=>`<button type="button" class="pgsw" data-sw="${p.id}"><img src="${cImg(p)}" alt=""><span><b>${esc(p.nom)}</b><small>${CG[grpOf(p.cat)][0]} · ${dk<1?'à côté':'≈ '+Math.round(dk*1.35)+' km'} · ${match(p)} % pour toi</small></span></button>`).join('')||'<p class="empty">Pas d\'autre lieu proche disponible.</p>'}</div></div>`;
-  $('swx').onclick=()=>sh.close();sh.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{st[k]={id:+b.dataset.sw,d:null};d.mod=true;savePlan();sh.close();renderDay();renderFav();toast(cur.nom+' remplacé par '+byId(+b.dataset.sw).nom)});
+  $('swx').onclick=()=>sh.close();sh.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{st[k]={id:+b.dataset.sw,d:null,lock:true};d.mod=true;savePlan();sh.close();renderDay();renderFav();toast(cur.nom+' remplacé par '+byId(+b.dataset.sw).nom)});
   if(!sh.open)sh.showModal()}
 function pgListSheet(title,L,txt){const sh=$('sheet');sh.innerHTML=`<div class="body"><div class="dh"><h2>${title}</h2><button class="btn" id="plx">Fermer</button></div>${txt?`<p class="mute" style="margin:0;font-size:14px">${txt}</p>`:''}<div class="list">${L.map(card).join('')||'<div class="empty">Rien pour l\'instant.</div>'}</div></div>`;
   $('plx').onclick=()=>sh.close();bindOpen(sh);if(!sh.open)sh.showModal()}
 
+/* une ligne : pourquoi cette étape (calcul de l'application, pas un avis vérifié) */
+function whyLine(p,d,x){const k=kindOf(dIdx(d)),w=prefs.interets||DEF.interets,g=grpOf(p.cat),top=Math.max(...Object.values(w)),H=hubOf(d),o=[];
+  const s=d.steps.find(s=>s.id===p.id);if(s&&s.lock)return 'Ajoutée ou déplacée par toi';
+  if(k==='rest')o.push('Journée de repos');else if(d.exc)o.push('Excursion');
+  o.push(CG[g][0]+(w[g]===top&&Object.values(w).filter(v=>v===top).length===1?' : ton envie n° 1':''));
+  if(p.note===5)o.push('coup de cœur de Marc');
+  const kid=KIDS(),fam={'moins6':'adapté aux moins de 6 ans','6-12':'adapté aux 6–12 ans','ados':'adapté aux ados'}[kid];if(fam&&(PROF.famille.includes(p.cat)||p.cat==='rando'))o.push(fam);
+  else if((PROF[prefs.profil]||[]).includes(p.cat))o.push({famille:'en famille',couple:'pour un duo',amis:'entre amis',solo:'en solo'}[prefs.profil]);
+  if(prefs.budget==='serre'&&price(p)===0)o.push('gratuit');
+  const dow=dowOf(d),h=hoursOf(p);if(dow!=null&&(p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)o.push('c\'est le bon jour');
+  if(SUNSET(p))o.push('spot de coucher de soleil [À VÉRIFIER]');else if(BUSY(p))o.push('très fréquenté : mieux tôt');else if(wetSeason()&&rainOf(p)==='eviter')o.push('saison des pluies : le matin');
+  if(H&&H.cat==='home'&&!H.virt&&p.lat){const t=tmin(H,p);o.push(t<=5?'à côté du logement':'≈ '+dur(t)+' du logement')}
+  return o.join(' · ')}
 renderDay=function(){
   if(!plan.days.some(d=>d.id===day))day=plan.days[0].id;
   const d=curDay(),T=timeline(d),L=T.L.map(x=>x.p),N=plan.days.length,i=dIdx(d),dow=dowOf(d),tid=todayId();T.L.forEach(x=>x.hi=hourIssue(x,dow));
@@ -68,7 +81,7 @@ renderDay=function(){
   const HI=HISLES.find(h=>h[0]===isl[0]);$('damb').textContent=L.length?(HI?HI[2]:''):'Une journée à remplir à ton rythme.';
   $('dsub').innerHTML=`<span class="tag">${d.mod?'Ton programme':d.auto?(baseOf(d)?'Proposé selon ton logement':'Proposé par l\'application'):'Proposition de Marc'}</span>${dayKind(d)}`;
   /* liste des jours */
-  $('days').innerHTML=plan.days.map(x=>{const LL=x.steps.map(s=>byId(s.id)).filter(Boolean),m=pgMain(LL),is=pgIsl(LL)[0];return `<button type="button" class="pgd${x.id===d.id?' on':''}" data-d="${x.id}" aria-pressed="${x.id===d.id}"><span class="pgdi" style="${m?`background-image:url(${cImg(m)})`:''}"></span><span><b>${dayLabel(x)}${x.id===tid?' · aujourd\'hui':''}</b><small>${plan.date?esc(dateOf(x))+' · ':''}${is?esc(is===ILETS?'Îlets':is):'jour libre'}</small><small>${LL.length} étape${LL.length>1?'s':''}${isLight(dIdx(x))?' · léger':''}${x.exc?' · excursion':''}${x.mod?' · modifié':''}</small></span></button>`}).join('')+'<button type="button" class="pgd add" id="addday">+ Ajouter un jour</button>';
+  $('days').innerHTML=plan.days.map(x=>{const LL=x.steps.map(s=>byId(s.id)).filter(Boolean),m=pgMain(LL),is=pgIsl(LL)[0];return `<button type="button" class="pgd${x.id===d.id?' on':''}" data-d="${x.id}" aria-pressed="${x.id===d.id}"><span class="pgdi" style="${m?`background-image:url(${cImg(m)})`:''}"></span><span><b>${dayLabel(x)}${x.id===tid?' · aujourd\'hui':''}</b><small>${plan.date?esc(dateOf(x))+' · ':''}${is?esc(is===ILETS?'Îlets':is):'jour libre'}</small><small>${LL.length} étape${LL.length>1?'s':''}${({arr:' · arrivée',last:' · départ',rest:' · repos',move:' · changement de logement'})[kindOf(dIdx(x))]||''}${x.exc?' · excursion':''}${x.mod?' · modifié':''}</small></span></button>`}).join('')+'<button type="button" class="pgd add" id="addday">+ Ajouter un jour</button>';
   $('days').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pgGo(b.dataset.d));$('addday').onclick=pgAddDay;
   /* réglages : logement, départ, date */
   const B=baseOf(d);$('bchg').innerHTML=`${pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
@@ -106,7 +119,7 @@ renderDay=function(){
     h+=`<div class="step pgst${dn?' isdone':''}" data-k="${k}"><div class="when">${hm(x.st)}<span>${hm(x.en)}</span></div>
      <div class="pgc" data-id="${p.id}" role="button" tabindex="0" aria-label="${esc(p.nom)}, ouvrir la fiche" style="min-height:${hgt}px;--c:${CG[g][1]}"><span class="pgci" style="background-image:url(${cImg(p)})"></span>
       <span class="pgtop"><span class="pgcat">${picon(g)}${esc(CATS[p.cat][0])}</span>${dn?`<span class="pgok">${pgi('check')}Fait</span>`:''}</span>
-      <span class="pgbot">${x.hi||x.dark||rb?`<span class="pgal">${pgi('alert')}${esc(x.hi||(x.dark?'Fin après la nuit tombée':'À reporter sous la pluie'))}</span>`:''}<h3>${esc(p.nom)}</h3><span class="pgmeta"><span>${pgi('time')}${dur(x.du)}</span>${c.n>=0?`<span>${c.n?'€'.repeat(c.n):'Gratuit'}</span>`:''}<span>${esc(p.lieu||p.ile)}</span></span></span></div>
+      <span class="pgbot">${x.hi||x.dark||rb?`<span class="pgal">${pgi('alert')}${esc(x.hi||(x.dark?'Fin après la nuit tombée':'À reporter sous la pluie'))}</span>`:''}<h3>${esc(p.nom)}</h3><span class="pgmeta"><span>${pgi('time')}${dur(x.du)}</span>${c.n>=0?`<span>${c.n?'€'.repeat(c.n):'Gratuit'}</span>`:''}<span>${esc(p.lieu||p.ile)}</span></span>${d.auto?`<span class="pgwhy">${esc(whyLine(p,d,x))}</span>`:''}</span></div>
      <div class="stc" data-k="${k}"><details class="stm"><summary class="pgmb" aria-label="Actions pour ${esc(p.nom)}">${pgi('more')}</summary><div class="stcm">
       ${p.lat?`<a class="pga" href="${dirUrl(p)}" target="_blank" rel="noopener">${pgi('go')}M'y rendre</a>`:''}
       <button type="button" class="pga done-b" data-a="done" aria-pressed="${dn}">${pgi('check')}${dn?'Fait (annuler)':'Marquer fait'}</button>
@@ -121,17 +134,17 @@ renderDay=function(){
   $('dlist').querySelectorAll('details.stm').forEach(x=>x.addEventListener('toggle',()=>{if(x.open)$('dlist').querySelectorAll('details.stm[open]').forEach(o=>o!==x&&(o.open=false))}));
   $('dlist').querySelectorAll('.stc').forEach(c=>{const k=+c.dataset.k;c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev=a==='move'?'change':'click';b.addEventListener(ev,e=>{e.stopPropagation();
     const st=d.steps;openStep=a==='up'?k-1:a==='down'?k+1:(a==='minus'||a==='plus')?k:-1;if(a==='done'){toggleDone(st[k].id,d);return}if(a==='swap')return pgSwap(d,k);
-    if(a==='up')[st[k-1],st[k]]=[st[k],st[k-1]];if(a==='down')[st[k+1],st[k]]=[st[k],st[k+1]];
+    if(a==='up'){[st[k-1],st[k]]=[st[k],st[k-1]];st[k-1].lock=true}if(a==='down'){[st[k+1],st[k]]=[st[k],st[k+1]];st[k+1].lock=true}
     if(a==='minus'||a==='plus'){const cur=st[k].d??durMin(byId(st[k].id).duree);st[k].d=Math.max(15,cur+(a==='plus'?30:-30))}
     if(a==='del'){const r=st.splice(k,1)[0];toast(byId(r.id).nom+' retiré du '+dayLabel(d))}
-    if(a==='move'){if(!b.value)return;const r=st.splice(k,1)[0],o=plan.days.find(x=>x.id===b.value);o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
+    if(a==='move'){if(!b.value)return;const r=st.splice(k,1)[0],o=plan.days.find(x=>x.id===b.value);r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
     d.mod=true;savePlan();renderDay();renderFav()})})});
   {const o=$('dlist').querySelector('.stc[data-k="'+openStep+'"] details');if(o)o.open=true;openStep=-1}
   /* plans B et idées pour compléter */
   const inPlan=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id))),pts=L.filter(p=>p.lat),hub=hubOf(d),ctr=pts.length?{lat:pts.reduce((a,p)=>a+p.lat,0)/pts.length,lon:pts.reduce((a,p)=>a+p.lon,0)/pts.length,z:zone(pts[0])}:hub;
-  if(pluie&&ctr){const B2=P.filter(p=>p.lat&&!L.includes(p)&&['abri','mi'].includes(rainOf(p))&&!hideReason(p)).map(p=>[p,km(ctr,p)]).sort((a,b)=>RORD[rainOf(a[0])]-RORD[rainOf(b[0])]||a[1]-b[1]).filter(x=>x[1]<35).slice(0,8);
+  if((pluie||wetSeason())&&ctr){const B2=P.filter(p=>p.lat&&!L.includes(p)&&['abri','mi'].includes(rainOf(p))&&!hideReason(p)).map(p=>[p,km(ctr,p)]).sort((a,b)=>RORD[rainOf(a[0])]-RORD[rainOf(b[0])]||a[1]-b[1]).filter(x=>x[1]<35).slice(0,8);
     const bad=L.filter(p=>['eviter','reporter'].includes(rainOf(p))).length;
-    $('planb').innerHTML=`<h3 class="pgh">${pgi('rain')}Plans B sous la pluie</h3><p class="pghs">${bad?bad+' étape'+(bad>1?'s':'')+' du jour à reporter ou à éviter sous la pluie. ':'Les étapes du jour restent faisables. '}Lieux couverts à moins de 35 km :</p>${B2.length?pgCar(B2.map(([p,k])=>[p,Math.round(k)+' km · '+RAINTXT[rainOf(p)][0]]),'',1):'<p class="empty">Pas de lieu couvert proche dans le carnet.</p>'}`}else $('planb').innerHTML='';
+    $('planb').innerHTML=`<h3 class="pgh">${pgi('rain')}Plans B sous la pluie${!pluie?' <small>(saison des pluies)</small>':''}</h3><p class="pghs">${bad?bad+' étape'+(bad>1?'s':'')+' du jour à reporter ou à éviter sous la pluie. ':'Les étapes du jour restent faisables. '}Lieux couverts à moins de 35 km :</p>${B2.length?pgCar(B2.map(([p,k])=>[p,Math.round(k)+' km · '+RAINTXT[rainOf(p)][0]]),'',1):'<p class="empty">Pas de lieu couvert proche dans le carnet.</p>'}`}else $('planb').innerHTML='';
   const left=P.filter(p=>!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)),mg=left.some(p=>zone(p)==='M')&&!L.some(p=>zone(p)==='M');
   const sug=ctr?left.filter(p=>p.lat&&zone(p)===(ctr.z||zone(ctr))).map(p=>[p,km(ctr,p)]).sort((a,b)=>(!!IMG[b[0].id]-!!IMG[a[0].id])||a[1]-b[1]).slice(0,8):[];
   const MG=CISL.find(c=>c[1]==='Marie-Galante');

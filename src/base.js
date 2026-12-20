@@ -16,52 +16,95 @@ const EVE=p=>p.cat==='soiree'||p.cat==='resto'||late(p);
 const nrm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-'’]/g,' ');
 function todayId(){if(!plan.date)return null;const t0=new Date(plan.date+'T12:00:00'),n=new Date();n.setHours(12,0,0,0);const k=Math.round((n-t0)/864e5)+1;return plan.days.some(d=>d.id==='J'+k)?'J'+k:null}
 
-/* ordre des étapes : marché le matin, restaurants et soirées en fin de journée, le reste au plus court depuis le logement (plus proche voisin puis 2-opt) */
+/* ---------- règles du programme individualisé (validées par l'utilisateur, décembre 2026) ---------- */
+const RY=()=>prefs?.rythme||'equilibre';
+const KIDS=()=>prefs?.profil==='famille'?(prefs.enfants||'6-12'):'';
+const RADIUS=()=>({calme:45,equilibre:60,intense:90})[RY()]||60;           /* logement → lieu le plus éloigné */
+const ROADMAX=()=>(({calme:90,equilibre:150,intense:210})[RY()]||150)-(KIDS()==='moins6'?30:0); /* route cumulée par jour, hors bateau */
+const START=()=>({tot:'07:30',tard:'10:00'})[prefs?.lever]||'08:30';
+const REST=()=>({calme:4,equilibre:6})[RY()]||0;                            /* un jour libre tous les n jours */
+const volMin=()=>{const m=(prefs?.vol||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null};
+const wetSeason=()=>{if(plan.date){const m=+plan.date.slice(5,7);return m>=7&&m<=11}return prefs?.saison==='hivernage'};
+const isPT=p=>p&&p.ile===ILETS&&/Petite-Terre/i.test(p.nom);                 /* excursions d'une journée à Petite-Terre */
+const SUNSET=p=>p&&(p.id===22||(p.cat==='plage'&&p.ile==='Basse-Terre'&&p.lon<-61.7)); /* côte sous le vent, Pointe des Châteaux : [À VÉRIFIER] */
+const nRev=p=>webR(p).reduce((a,x)=>a+(x.n||0),0);
+const BUSY=p=>p&&!EVE(p)&&p.cat!=='resto'&&nRev(p)>=300;                    /* « très fréquenté » : 300 avis web ou plus */
+const MORNING=p=>p&&(p.cat==='rando'||BUSY(p)||(wetSeason()&&rainOf(p)==='eviter'));
+const ileOf=p=>p.ile===ILETS?p.geo:p.ile;
+function ileAt(pt){if(!pt||!pt.lat)return null;let b=null,bd=1e9;P.forEach(p=>{const i=ileOf(p);if(p.lat&&(i==='Grande-Terre'||i==='Basse-Terre')){const k=km(pt,p);if(k<bd){bd=k;b=i}}});return b}
+const islOk=(p,isl)=>!isl||zone(p)!=='G'||ileOf(p)==='Grand Cul-de-Sac marin'||ileOf(p)===isl;
+const mainCat=d=>{if(!d)return '';let b='',bm=0;d.steps.forEach(s=>{const p=byId(s.id);if(!p||EVE(p))return;const m=s.d??durMin(p.duree);if(m>bm){bm=m;b=p.cat}});return b};
+const hardRando=d=>!!d&&d.steps.some(s=>{const p=byId(s.id);return p&&p.cat==='rando'&&/^dif/i.test(p.diff||'')});
+function isMove(i){const d=plan.days[i];if(!d||!d.base||d.base.only||i<1)return false;const pb=baseOf(plan.days[i-1]);return !!pb&&(pb.lat!==d.base.lat||pb.lon!==d.base.lon)}
+/* nature du jour : arrivée (rien), départ (fin 6 h avant le vol), excursion, repos, changement de logement, ou journée normale */
+function kindOf(i){const N=plan.days.length,d=plan.days[i];if(!d)return '';if(N>=2&&i===0)return 'arr';if(N>=2&&i===N-1)return 'last';if(d.exc)return 'exc';if(d.rest)return 'rest';if(isMove(i))return 'move';return ''}
+const homeFor=d=>d.exc==='M'&&!d.base?EXC.M:home(baseOf(d));
+
+/* ordre des étapes : marché le matin, puis randos, sites très fréquentés et (saison des pluies) rivières ; le reste au plus court ; spots de coucher de soleil, restaurants et soirées en fin de journée */
 function orderFrom(H,ids){
   const ps=ids.map(byId).filter(Boolean);
-  const first=ps.filter(p=>p.cat==='marche'&&!late(p)),last=ps.filter(p=>EVE(p)),mid=ps.filter(p=>!first.includes(p)&&!last.includes(p));
+  const first=ps.filter(p=>p.cat==='marche'&&!late(p)),last=ps.filter(p=>EVE(p)&&!first.includes(p)),sun=ps.filter(p=>(SUNSET(p)||p.cat==='gouter')&&!first.includes(p)&&!last.includes(p)),
+    morn=ps.filter(p=>MORNING(p)&&![...first,...last,...sun].includes(p)),mid=ps.filter(p=>![...first,...last,...sun,...morn].includes(p));
   const seq=[];let cur=H;
   const nn=arr=>{arr=arr.slice();while(arr.length){let bi=0,bd=1e9;arr.forEach((q,k)=>{const x=cur&&cur.lat&&q.lat?tmin(cur,q):999;if(x<bd){bd=x;bi=k}});cur=arr.splice(bi,1)[0];seq.push(cur)}};
-  nn(first);nn(mid);nn(last);
+  nn(first);nn(morn);nn(mid);nn(sun);nn(last);
   const cost=s=>{let c=0,prev=H;s.forEach(p=>{if(prev&&prev.lat&&p.lat)c+=tmin(prev,p);prev=p});if(H&&prev&&prev.lat)c+=tmin(prev,H);return c};
-  const a=first.length,b=a+mid.length;let best=cost(seq),imp=true,guard=0;
+  const a=first.length+morn.length,b=a+mid.length;let best=cost(seq),imp=true,guard=0;
   while(imp&&guard++<50){imp=false;for(let i=a;i<b-1;i++)for(let j=i+1;j<b;j++){const s=seq.slice(0,i).concat(seq.slice(i,j+1).reverse(),seq.slice(j+1)),c=cost(s);if(c<best-0.5){best=c;seq.splice(0,seq.length,...s);imp=true}}}
   return seq.map(p=>p.id)}
 
-/* remplit une journée autour du logement : score « Pour vous » moins le temps de route, variété des catégories, horaires et rythme respectés */
+/* remplit une journée : score « Pour vous » moins le temps de route, rayon et route plafonnés selon le rythme, variété, horaires, calendrier */
 function fillDay(d,pool,tg){
-  const H=hubOf(d);if(!H)return;
-  const keep=d.steps.filter(s=>isDone(s.id)).map(s=>s.id);
-  const light=tg==='light'||tg===0,ry=prefs?.rythme||'equilibre',mx0={calme:2,equilibre:3,intense:5}[ry]||3,mx=typeof tg==='number'?Math.min(mx0,tg):mx0,maxSt=light?1:typeof tg==='number'?tg+Math.ceil(tg/1.5):99,vmax=({calme:330,equilibre:420,intense:600}[ry]||420)*(typeof tg==='number'?Math.max(.35,Math.min(1,tg/mx0)):1),emax=ry==='intense'?2:1,dow=dowOf(d),oldD=id=>(d.steps.find(s=>s.id===id)||{}).d??null;
-  const LIM={resto:1,soiree:1,gouter:1,marche:1,plage:2};
-  const test=ids=>{const tmp={start:d.start||'08:30',steps:orderFrom(H,ids).map(id=>({id,d:oldD(id)}))},T=timeline(tmp,H);
+  const i=dIdx(d),N=plan.days.length,kind=typeof tg==='string'?tg:kindOf(i)==='arr'?'arr':'',H=hubOf(d);
+  const keep=d.steps.filter(s=>isDone(s.id)||s.lock).map(s=>s.id),oldD=id=>(d.steps.find(s=>s.id===id)||{}).d??null,lockOf=id=>!!(d.steps.find(s=>s.id===id)||{}).lock;
+  const mk=ids=>ids.map(id=>({id,d:oldD(id),...(lockOf(id)?{lock:true}:{})}));
+  if(!d.start||d.auto||!d.mod)d.start=d.exc==='S'||d.exc==='D'||d.exc==='PT'?'07:30':START();
+  const fin=()=>{d.auto=true;d.mod=false};
+  if(kind==='arr'||!H){d.steps=mk(orderFrom(H,keep));if(kind==='arr')fin();return}
+  if(d.exc==='PT'){const pt=[...pool].map(byId).filter(p=>isPT(p)&&!isDone(p.id)&&!hideReason(p)).sort((a,b)=>match(b)-match(a))[0];d.steps=mk(keep.concat(pt&&!keep.includes(pt.id)?[pt.id]:[]));fin();return}
+  const ry=RY(),mx0={calme:2,equilibre:3,intense:5}[ry]||3,kids=KIDS(),dow=dowOf(d),vol=volMin();
+  let mx=typeof tg==='number'?Math.min(mx0,tg):mx0,maxSt=typeof tg==='number'?tg+Math.ceil(tg/1.5):99,rad=d.exc?90:RADIUS(),lim=null,catOk=()=>true;
+  if(kind==='rest'){mx=1;maxSt=1;rad=20;catOk=p=>p.cat==='plage'&&!late(p)}
+  else if(kind==='move'){mx=1;maxSt=1;rad=30}
+  else if(kind==='last'){if(vol!=null){lim=vol-360;rad=30;maxSt=mx+1;catOk=p=>!late(p)}else{mx=1;maxSt=1;rad=45;catOk=p=>LIGHT.includes(p.cat)&&!late(p)&&durMin(p.duree)<=180}}
+  const vmax=({calme:330,equilibre:420,intense:600}[ry]||420)*(typeof tg==='number'?Math.max(.35,Math.min(1,tg/mx0)):1),emax=kids==='moins6'?0:ry==='intense'?2:1;
+  const LIM={resto:1,soiree:1,gouter:1,marche:1,plage:2},rmax=ROADMAX();
+  const HT=d.exc&&homeFor(d)?homeFor(d):H,test=ids=>{const tmp={start:d.start,steps:orderFrom(H,ids).map(id=>({id,d:oldD(id)}))},T=timeline(tmp,HT);
     const day=T.L.filter(x=>!EVE(x.p)),dayEnd=day.length?day[day.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
     if(dayEnd>18.5*60||T.actEnd>(eve?21.5:19.5)*60)return null;
+    if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;
+    if(lim!=null&&(HT.virt?T.actEnd:T.end)>lim)return null;
+    if((d.exc==='S'||d.exc==='D')&&T.actEnd>17*60)return null; /* excursion en bateau : retour avant les derniers départs [À VÉRIFIER] */
+    if(T.road>rmax&&ids.length>keep.length)return null;
     if(day.filter(x=>x.p.cat!=='gouter'&&x.p.cat!=='marche').length>mx||day.reduce((a,x)=>a+x.du,0)>vmax||T.L.filter(x=>EVE(x.p)).length>emax)return null;
     if(T.L.length>Math.max(maxSt,keep.length))return null;
     if(T.L.some(x=>!keep.includes(x.p.id)&&(i=>i&&!/trop tôt/.test(i))(hourIssue(x,dow))))return null;
     return tmp};
-  let cand=[...pool].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&zone(p)===H.z&&(!light||(LIGHT.includes(p.cat)&&durMin(p.duree)<=180))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=(light?45:90));
-  const x0=p=>tmin(H,p);let ids=keep.slice(),best=test(ids)||{start:d.start||'08:30',steps:ids.map(id=>({id,d:oldD(id)}))};
+  const isl=N<=4&&!d.exc?ileAt(H):null,prev=plan.days[i-1],next=plan.days[i+1],noHard=hardRando(prev)||hardRando(next),pm=mainCat(prev),rep2=pm&&pm===mainCat(plan.days[i-2])?pm:'';
+  const kidOk=p=>kids==='moins6'?!(p.cat==='rando'&&(durMin(p.duree)>60||/^(dif|mod)/i.test(p.diff||'')))&&p.cat!=='soiree':kids==='6-12'?!(p.cat==='rando'&&/^dif/i.test(p.diff||'')):true;
+  const src=kind==='rest'||kind==='last'?new Set([...pool,...P.filter(p=>p.cat==='plage').map(p=>p.id)]):pool;
+  let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
+  const cal=p=>{if(dow==null)return 0;const h=hoursOf(p);let v=0;if((p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)v+=8;if(dow===0&&p.cat==='plage')v-=10;return v};
+  const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);let ids=keep.slice(),best=test(ids)||{start:d.start,steps:ids.map(id=>({id,d:oldD(id)}))};
   for(let n=0;n<10;n++){
     const cats={};ids.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
     const pts=ids.map(byId).filter(q=>q&&q.lat),near=p=>Math.min(x0(p),...pts.map(q=>tmin(q,p)));
-    const ranked=cand.filter(x=>!ids.includes(x.p.id)&&!(LIM[x.p.cat]&&(cats[x.p.cat]||0)>=LIM[x.p.cat])).map(x=>{const dm=pts.length?near(x.p):x.t;return {...x,dm,v:match(x.p)-dm-Math.max(0,dm-40)-12*(cats[x.p.cat]||0)}}).filter(x=>!pts.length||x.dm<=45).sort((a,b)=>b.v-a.v);
+    const ranked=cand.filter(x=>!ids.includes(x.p.id)&&!(LIM[x.p.cat]&&(cats[x.p.cat]||0)>=LIM[x.p.cat])).map(x=>{const dm=pts.length?near(x.p):x.t;return {...x,dm,v:match(x.p)-dm-Math.max(0,dm-40)-12*(cats[x.p.cat]||0)+cal(x.p)-(rep2&&x.p.cat===rep2&&!EVE(x.p)?30:0)-(used.has(x.p.id)?20:0)}}).filter(x=>!pts.length||x.dm<=45).sort((a,b)=>b.v-a.v);
     let added=false;
     for(const x of ranked){const r=test([...ids,x.p.id]);if(r){ids.push(x.p.id);best=r;added=true;break}}
     if(!added)break}
-  d.steps=best.steps;d.auto=true;d.mod=false}
+  d.steps=best.steps.map(s=>lockOf(s.id)?{...s,lock:true}:s);fin()}
 
 let undoPlan=null,undoMsg='';
 /* répartition des activités sur le séjour : 5 modèles, arrivée et départ allégés */
 const LIGHT=['plage','marche','gouter','resto'];
 const REP=[['eq','Équilibré','Le même nombre d\'activités chaque jour.',x=>1],['debut','Plus au début','On en profite tout de suite, on ralentit vers la fin.',x=>1.6-1.2*x],['fin','Plus à la fin','On se repose d\'abord, on accélère ensuite.',x=>.4+1.2*x],['bords','Début et fin chargés','Calme au milieu du séjour.',x=>.4+2.4*Math.abs(x-.5)],['milieu','Milieu chargé','Calme au début et à la fin.',x=>1.6-2.4*Math.abs(x-.5)]];
 const repOf=()=>REP.find(r=>r[0]===(prefs?.rep||'eq'))||REP[0];
-const isLight=i=>{const N=plan.days.length;return N>=3&&(i===0||i===N-1)};
-function shape(N,key){const f=(REP.find(r=>r[0]===key)||REP[0])[3],xs=[...Array(N)].map((_,i)=>f(N>1?i/(N-1):.5)),m=Math.max(...xs);return xs.map((v,i)=>N>=3&&(i===0||i===N-1)?0:v/m)}
+const isLight=i=>['arr','last','rest','move'].includes(kindOf(i));
+function shape(N,key){const f=(REP.find(r=>r[0]===key)||REP[0])[3],xs=[...Array(N)].map((_,i)=>f(N>1?i/(N-1):.5)),m=Math.max(...xs);return xs.map((v,i)=>N>=2&&(i===0||i===N-1)?0:v/m)}
 function targets(days,pool){const N=plan.days.length,ry=prefs?.rythme||'equilibre',mx={calme:2,equilibre:3,intense:5}[ry]||3,sh=shape(N,prefs?.rep||'eq');
-  const idx=days.map(dIdx),free=idx.filter(i=>!isLight(i)),out={};idx.forEach(i=>{if(isLight(i))out[i]='light'});if(!free.length)return out;
-  const avail=[...pool].map(byId).filter(p=>p&&p.lat&&!hideReason(p)&&!isDone(p.id)&&!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche').length;
+  const idx=days.map(dIdx),free=idx.filter(i=>!isLight(i)),out={};idx.forEach(i=>{if(isLight(i))out[i]=kindOf(i)});if(!free.length)return out;
+  const avail=[...pool].map(byId).filter(p=>p&&p.lat&&!hideReason(p)&&!isDone(p.id)&&!EVE(p)&&!isPT(p)&&p.cat!=='gouter'&&p.cat!=='marche').length;
   const caps=free.map(i=>mx*sh[i]),sum=caps.reduce((a,b)=>a+b,0),k=Math.min(1,avail*.85/sum),t=caps.map(c=>c*k);
   const fl=t.map(Math.floor),left=Math.round(t.reduce((a,b)=>a+b,0))-fl.reduce((a,b)=>a+b,0);
   t.map((v,j)=>[v-fl[j],j]).sort((a,b)=>b[0]-a[0]).slice(0,Math.max(0,left)).forEach(([,j])=>fl[j]++);
@@ -70,20 +113,40 @@ const bars=(vals,cls='')=>`<span class="bars ${cls}" aria-hidden="true">${vals.m
 const mainCount=d=>d.steps.map(s=>byId(s.id)).filter(p=>p&&!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche').length;
 function repHTML(x){const N=x==='z'?(prefs.nbj||NBDEF()):plan.days.length,cur=prefs.rep||'eq';
   return `<fieldset class="q"><legend><h3>Comment répartir les activités sur le séjour ?</h3></legend><div class="opts">${REP.map(r=>`<button type="button" class="opt rep" aria-pressed="${r[0]===cur}" data-rep="${r[0]}"><b>${r[1]}${r[0]==='eq'?' <span class="rec">★ recommandé</span>':''}</b>${bars(shape(Math.max(N,3),r[0]))}<span>${r[2]}</span></button>`).join('')}</div>
-  <p class="why" style="margin:6px 0 0;font-size:14px">Le jour d'arrivée et le jour du départ restent légers : une activité simple au plus (plage, marché, resto). Les barres claires les représentent.</p></fieldset>`}
+  <p class="why" style="margin:6px 0 0;font-size:14px">Rien n'est prévu le jour d'arrivée. Le dernier jour se termine 6 h avant le vol, près du logement. Les barres claires les représentent.</p></fieldset>`}
 function bindRep(root,x){root.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{prefs.rep=b.dataset.rep;store.set('prefs2',prefs);root.querySelectorAll('[data-rep]').forEach(o=>o.setAttribute('aria-pressed',o===b));if(x==='s'){$('sheet').close();setNbDays(plan.days.length,true)}})}
 function repSheet(){const sh=$('sheet'),N=plan.days.length,mx=Math.max(1,...plan.days.map(mainCount));
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Répartition des activités</h2><button class="btn" id="rclose">Fermer</button></div>
   <p class="mute" style="margin:0;font-size:14px">Votre programme actuel (activités principales par jour, ${N} jours) :</p>${bars(plan.days.map(d=>mainCount(d)/mx),'big')}
-  ${repHTML('s')}<p class="mute" style="font-size:13px;margin:0">Choisir un modèle recalcule tout le programme. Vos changements à la main sont remplacés (bouton Annuler ensuite) ; les activités faites restent.</p></div>`;
+  ${repHTML('s')}<p class="mute" style="font-size:13px;margin:0">Choisir un modèle recalcule tout le programme (bouton Annuler ensuite). Les activités faites et les étapes ajoutées ou déplacées à la main restent.</p></div>`;
   $('rclose').onclick=()=>sh.close();bindRep(sh,'s');if(!sh.open)sh.showModal()}
-function dayKind(d){const N=plan.days.length,i=dIdx(d);if(d.exc&&!d.base)return ' <span class="tag">Excursion aux Saintes · bateau à réserver</span>';if(!d.auto||N<3)return '';return i===0?' <span class="tag">Jour d\'arrivée · léger</span>':i===N-1?' <span class="tag">Jour du départ · léger</span>':''}
+const EXCL={S:'Excursion aux Saintes · bateau à réserver',M:'Excursion à Marie-Galante (2 jours) · bateau et 1 nuit à réserver',D:'Excursion à La Désirade · bateau à réserver',PT:'Excursion à Petite-Terre · à réserver'};
+function dayKind(d){const i=dIdx(d),k=kindOf(i);if(d.exc&&!d.base)return ` <span class="tag">${EXCL[d.exc]||'Excursion'}</span>`;if(!d.auto)return '';
+  if(k==='arr')return ' <span class="tag">Jour d\'arrivée · rien de prévu</span>';
+  if(k==='last')return volMin()!=null?` <span class="tag">Jour du départ · fin vers ${hm(volMin()-360)}, 6 h avant le vol</span>`:' <span class="tag">Jour du départ · léger (indique l\'heure du vol dans ton profil)</span>';
+  if(k==='rest')return ' <span class="tag">Journée de repos · plage près du logement</span>';
+  if(k==='move')return ' <span class="tag">Changement de logement · journée allégée</span>';return ''}
+/* sans logement : chaque jour vise le meilleur lieu restant pour le profil, en restant proche de la veille */
+const vcAt=p=>({id:0,nom:'secteur du jour ('+(p.lieu||ileOf(p))+')',lat:p.lat,lon:p.lon,z:'G',gc:'v',cat:'home',virt:1});
+function seedDays(days,pool){let prev=null,isl=null;const N=plan.days.length,alt=new Map();
+  days.forEach(d=>{const i=dIdx(d);if(d.base||baseOf(d)||d.exc||kindOf(i)==='arr'){if(d.vc)prev=d.vc;return}
+    const rest=kindOf(i)==='rest',c=[...(rest?new Set([...pool,...P.filter(p=>p.cat==='plage').map(p=>p.id)]):pool)].map(byId).filter(p=>p&&p.lat&&!p.na&&zone(p)==='G'&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!EVE(p)&&(!isl||islOk(p,isl))&&(!rest||p.cat==='plage'));
+    const used=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id))),L=c.map(p=>[p,match(p)-(prev?.5*tmin(prev,p):0)-(used.has(p.id)?40:0)]).sort((a,b)=>b[1]-a[1]);if(!L.length)return;
+    const p=L[0][0];d.vc=vcAt(p);alt.set(d,L.slice(1,8).map(x=>x[0]));prev=d.vc;if(N<=4&&!isl)isl=ileAt(p)});return alt}
+/* jours de repos : un tous les 4 jours (tranquille) ou 6 jours (équilibré), jamais la veille d'une excursion en bateau */
+function planRest(days){const P0=REST(),N=plan.days.length;if(!P0)return;
+  days.forEach(d=>{const i=dIdx(d);if(i<1||i>N-2||i%P0)return;let j=i;if(plan.days[j+1]&&plan.days[j+1].exc)j=i-1;const x=plan.days[j];
+    if(j>=1&&days.includes(x)&&!x.exc&&!x.rest&&!x.steps.some(s=>isDone(s.id)||s.lock)&&!(plan.days[j+1]&&plan.days[j+1].exc))x.rest=true})}
 function replanFrom(i){
   const before=new Set(plan.days.slice(0,i).flatMap(d=>d.steps.map(s=>s.id)));
   const pool=new Set(P.filter(p=>!before.has(p.id)&&!isDone(p.id)).map(p=>p.id));
-  const days=plan.days.slice(i);days.forEach(d=>{delete d.exc});planExc(days,pool);
+  const days=plan.days.slice(i);days.forEach(d=>{delete d.exc;delete d.rest;delete d.vc;d.steps=d.steps.filter(s=>isDone(s.id)||s.lock);d.steps.forEach(s=>pool.delete(s.id))});
+  planExc(days,pool);planRest(days);const alt=seedDays(days,pool);
   days.forEach(d=>{if(!hubOf(d))d.steps.forEach(s=>pool.delete(s.id))});
-  const tg=targets(days.filter(d=>hubOf(d)),pool);let n=0;days.forEach(d=>{if(!hubOf(d))return;fillDay(d,pool,d.exc&&typeof tg[dIdx(d)]==='number'?Math.min(2,Math.max(1,tg[dIdx(d)])):tg[dIdx(d)]);d.steps.forEach(s=>pool.delete(s.id));n++});
+  const tg=targets(days.filter(d=>hubOf(d)),pool);let n=0;days.forEach(d=>{const k=dIdx(d);if(!hubOf(d)&&kindOf(k)!=='arr')return;const t=d.exc&&typeof tg[k]==='number'?Math.min(2,Math.max(1,tg[k])):tg[k],nk=d.steps.length;fillDay(d,pool,t);
+    /* sans logement : si le secteur choisi ne donne rien, on essaie le suivant */
+    for(const q of alt.get(d)||[]){if(d.steps.length>nk||!pool.has(q.id))break;d.vc=vcAt(q);fillDay(d,pool,t)}
+    d.steps.forEach(s=>pool.delete(s.id));n++});
   plan.sig=sigNow();savePlan();return n}
 function remember(msg){undoMsg=msg}
 function doReplan(d,msg){const old=JSON.stringify(plan),n=replanFrom(dIdx(d));undoPlan=old;remember((msg?msg+' ':'')+(n?n+' jour'+(n>1?'s':'')+' recalculé'+(n>1?'s':'')+' autour de vos logements. Les activités faites ne bougent pas.':'Aucun jour à recalculer.'));renderDay();renderFav()}
@@ -105,7 +168,7 @@ const SRCL={loc:'centre du bourg ou du quartier',gps:'position GPS du téléphon
 function baseLine(d){const B=baseOf(d),from=baseDay(d);
   if(!B)return `<div class="baseline">${HOUSE}<div><b>Où dormez-vous ?</b><span class="mute"> Indiquez le logement : le programme part de là, y revient et se recalcule pour limiter la route.</span></div><button class="btn go" id="bchg">Indiquer mon logement</button></div>`;
   return `<div class="baseline">${HOUSE}<div><b>${esc(B.lab||B.n)}</b><span class="mute"> · ${B.lab&&B.lab!==B.n?esc(B.n)+' · ':''}${SRCL[B.src]||''}${from!==d?' · depuis le '+dayLabel(from).toLowerCase():''}${B.only?' · ce jour seulement':''}</span></div><button class="btn" id="bchg">Changer</button><button class="btn" id="breplan">Recalculer à partir de ce jour</button></div>`}
-function bindBase(d){$('bchg').onclick=()=>baseSheet();const r=$('breplan');if(r)r.onclick=()=>{if(confirm(`Recalculer le programme du ${dayLabel(d).toLowerCase()} et des jours suivants autour de vos logements ?\nVos changements sur ces jours seront remplacés (vous pourrez annuler). Les activités faites restent.`))doReplan(d)};
+function bindBase(d){$('bchg').onclick=()=>baseSheet();const r=$('breplan');if(r)r.onclick=()=>{if(confirm(`Recalculer le programme du ${dayLabel(d).toLowerCase()} et des jours suivants autour de vos logements ?\nLes activités faites et les étapes ajoutées ou déplacées à la main restent (tu pourras annuler).`))doReplan(d)};
   const u=$('undo');if(u)u.onclick=()=>{if(undoPlan){plan=JSON.parse(undoPlan);savePlan()}undoPlan=null;undoMsg='';renderDay();renderFav();toast('Programme précédent rétabli')};
   const x=$('undox');if(x)x.onclick=()=>{undoMsg='';renderDay()}}
 function undoBox(){return undoMsg?`<div class="note okn">${esc(undoMsg)} ${undoPlan?'<button class="btn" id="undo">Annuler</button>':''}<button class="btn" id="undox" aria-label="Masquer">×</button></div>`:''}
@@ -149,18 +212,18 @@ document.getElementById('sheet').addEventListener('click',e=>{const b=e.target.c
 
 /* ---------- nombre de jours choisi par l'utilisateur ---------- */
 /* sans logement, chaque jour vise un secteur : celui du jour correspondant dans la proposition de l'application, étalée sur le nombre de jours choisi */
-function vcOf(d){const N=plan.days.length,M=PROPO.days.length,i=Math.max(0,dIdx(d)),m=Math.min(M-1,Math.floor(i*M/N));
-  const ps=PROPO.days[m].steps.map(s=>byId(s.id)).filter(p=>p&&p.lat);if(!ps.length)return null;
-  const zc={};ps.forEach(p=>zc[zone(p)]=(zc[zone(p)]||0)+1);const z=Object.keys(zc).sort((a,b)=>zc[b]-zc[a])[0],q=ps.filter(p=>zone(p)===z);
-  return {id:0,nom:'secteur du jour',lat:q.reduce((a,p)=>a+p.lat,0)/q.length,lon:q.reduce((a,p)=>a+p.lon,0)/q.length,z,gc:'v',cat:'home',virt:1}}
-const EXC={S:{id:0,nom:'Les Saintes (Terre-de-Haut)',lat:15.86807,lon:-61.58215,z:'S',gc:'v',cat:'home',virt:1}};
+function vcOf(d){return d.vc||null}
+const EXC={S:{id:0,nom:'Les Saintes (Terre-de-Haut)',lat:15.86807,lon:-61.58215,z:'S',gc:'v',cat:'home',virt:1},
+ M:{id:0,nom:'Marie-Galante (Grand-Bourg, hébergement à réserver)',lat:15.88364,lon:-61.31468,z:'M',gc:'v',cat:'home',virt:1},
+ D:{id:0,nom:'La Désirade',lat:16.32004,lon:-61.04827,z:'D',gc:'v',cat:'home',virt:1},
+ PT:{id:0,nom:'Saint-François (départ des bateaux pour Petite-Terre)',lat:16.2532,lon:-61.27507,z:'G',gc:'v',cat:'home',virt:1}}; /* centres de bourg : Overture Maps */
 const hubOf=d=>(d.exc&&!d.base?EXC[d.exc]:null)||home(baseOf(d))||vcOf(d);
 const NBDEF=()=>PROPO.days.length;
 function setNbDays(N,force){N=Math.max(1,Math.min(30,N|0||NBDEF()));prefs.nbj=N;store.set('prefs2',prefs);const rep=prefs.rep||'eq';
   if(N===plan.days.length&&(plan.rep||'eq')===rep&&!force)return false;
   const old=JSON.stringify(plan),prev=plan.days;
   if(false){plan.days=JSON.parse(JSON.stringify(PROPO.days));const pd=new Set();Object.entries(done).forEach(([id,v])=>{plan.days.forEach((d,k)=>{const j=plan.days.findIndex(x=>x.id===v.j);if(j>=0&&k>j)d.steps=d.steps.filter(s=>s.id!==+id)})})}
-  else{plan.days=Array.from({length:N},(_,i)=>{const o=prev[i]||{};const d={id:'J'+(i+1),start:o.start||'08:30',mod:false,steps:[]};if(o.base)d.base=o.base;return d});
+  else{plan.days=Array.from({length:N},(_,i)=>{const o=prev[i]||{};const d={id:'J'+(i+1),start:o.start||'08:30',mod:false,steps:(o.steps||[]).filter(s=>s.lock&&!isDone(s.id))};if(o.base)d.base=o.base;return d});
     Object.entries(done).forEach(([id,v])=>{const d=plan.days.find(x=>x.id===v.j);if(d)d.steps.push({id:+id,d:null})});
     replanFrom(0)}
   if(!plan.days.some(d=>d.id===day))day='J1';
@@ -169,24 +232,30 @@ function resetDay(d){const inOther=new Set(plan.days.filter(x=>x!==d).flatMap(x=
   {const pool=new Set(P.filter(p=>!inOther.has(p.id)&&!isDone(p.id)).map(p=>p.id));fillDay(d,pool,targets([d],pool)[dIdx(d)])}savePlan();renderDay();renderFav();toast('Journée recalculée')}
 function nbHTML(x){const N=prefs.nbj||plan.days.length||NBDEF();
   return `<fieldset class="q"><legend><h3>Combien de jours voulez-vous planifier ?</h3></legend><div class="nbj"><button type="button" class="btn" data-nb="-1" aria-label="Un jour de moins">−</button><input type="number" id="nb${x}" min="1" max="30" value="${N}" aria-label="Nombre de jours"><button type="button" class="btn" data-nb="1" aria-label="Un jour de plus">+</button><span>jours</span>${x==='q'?'<button type="button" class="btn sea" id="nbok" hidden>Recalculer le programme</button>':''}</div>
-  <p class="why" style="margin:6px 0 0;font-size:14px">Par défaut : ${NBDEF()} jours, la durée proposée par l'application. Les activités sont réparties sur le nombre de jours choisi${x==='q'?'. Vos changements de programme seront remplacés (annulable) ; les activités faites restent':''}.</p></fieldset>`}
+  <p class="why" style="margin:6px 0 0;font-size:14px">Par défaut : ${NBDEF()} jours, la durée proposée par l'application. Les activités sont réparties sur le nombre de jours choisi${x==='q'?'. Le recalcul est annulable ; les activités faites et les étapes ajoutées ou déplacées à la main restent':''}.</p></fieldset>`}
 function bindNb(root,x){const inp=root.querySelector('#nb'+x),ok=root.querySelector('#nbok');if(!inp)return;
   const set=v=>{v=Math.max(1,Math.min(30,(v|0)||1));inp.value=v;if(x==='z'){prefs.nbj=v;store.set('prefs2',prefs)}else if(ok)ok.hidden=v===plan.days.length};
   root.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>set(+inp.value+ +b.dataset.nb));inp.onchange=()=>set(+inp.value);
   if(ok)ok.onclick=()=>{setNbDays(+inp.value);ok.hidden=true;location.hash='programme'}}
 
 /* ---------- cohérence : profil ou date modifiés, bus, saison, excursion, pause, cartes ---------- */
-const sigNow=()=>JSON.stringify([prefs.interets,prefs.profil,prefs.budget,prefs.physique,prefs.mobilite,prefs.rythme,prefs.transport,prefs.resa,plan.date||null]);
+const sigNow=()=>JSON.stringify([prefs.interets,prefs.profil,prefs.budget,prefs.physique,prefs.mobilite,prefs.rythme,prefs.transport,prefs.resa,plan.date||null,prefs.enfants||null,prefs.lever||null,prefs.vol||null,prefs.saison||null]);
 function staleBox(){return plan.sig&&plan.sig!==sigNow()&&plan.days.some(d=>d.auto)?`<div class="note warn stale"><b>Votre profil ou la date d'arrivée ont changé</b> depuis le calcul du programme. <span class="row" style="margin-top:6px"><button class="btn go" id="stalego">Recalculer le programme</button><button class="btn" id="staleno">Garder tel quel</button></span></div>`:''}
 function bindStale(){const g=$('stalego'),n=$('staleno');
   if(g)g.onclick=()=>{const t=todayId();if(t)doReplan(plan.days.find(x=>x.id===t),'Programme recalculé à partir d\'aujourd\'hui.');else setNbDays(plan.days.length,true)};
   if(n)n.onclick=()=>{plan.sig=sigNow();savePlan();renderDay()}}
-function planExc(days,pool){if(plan.days.length<7)return;
-  const sItems=[...pool].map(byId).filter(p=>p&&p.lat&&zone(p)==='S'&&!isDone(p.id)&&!hideReason(p));if(sItems.length<2)return;
-  if(plan.days.some(d=>{const h=hubOf(d);return h&&h.z==='S'}))return;
-  const N=plan.days.length,mid=Math.round((N-1)*.55);
-  const c=days.filter(d=>!d.base&&!isLight(dIdx(d))&&!d.steps.some(s=>isDone(s.id))&&(hubOf(d)||{}).z==='G').sort((a,b)=>Math.abs(dIdx(a)-mid)-Math.abs(dIdx(b)-mid))[0];
-  if(c){c.exc='S';c.start='07:30'}}
+/* îles ajoutées selon la durée : 7 j et plus les Saintes, 10 j et plus Marie-Galante (2 jours), 14 j et plus Petite-Terre ou La Désirade */
+function planExc(days,pool){const N=plan.days.length;if(N<7)return;
+  const ok=d=>!d.base&&!d.exc&&kindOf(dIdx(d))===''&&!d.steps.some(s=>isDone(s.id)||s.lock)&&(!baseOf(d)||zoneLL(baseOf(d).lat,baseOf(d).lon)==='G');
+  const put=(f,len,z,st)=>{const mid=Math.round((N-1)*f);let best=null,bd=1e9;
+    for(let j=0;j+len<=N;j++){const ds=plan.days.slice(j,j+len);if(!ds.every(d=>days.includes(d)&&ok(d)))continue;const dd=Math.abs(j-mid)+(plan.days[j-1]?.exc||plan.days[j+len]?.exc?2:0);if(dd<bd){bd=dd;best=ds}}
+    if(best)best.forEach(d=>{d.exc=z;if(st)d.start=st});return !!best};
+  const has=z=>plan.days.some(d=>{const b=baseOf(d);return b&&zoneLL(b.lat,b.lon)===z});
+  const av=f=>[...pool].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&f(p));
+  if(!has('S')&&av(p=>zone(p)==='S').length>=2)put(.55,1,'S','07:30');
+  if(N>=10&&!has('M')&&av(p=>zone(p)==='M').length>=2)put(.3,2,'M');
+  if(N>=14){const pt=av(isPT).map(match).sort((a,b)=>b-a)[0]||0,dz=has('D')?[]:av(p=>zone(p)==='D').map(match).sort((a,b)=>b-a),ds=dz.length?(dz[0]+(dz[1]??dz[0]))/2:0;
+    if(pt||ds)put(.8,1,pt>=ds?'PT':'D','07:30')}}
 const nearTown=p=>LOC.filter(l=>l[3]<2).reduce((m,l)=>{const k=km(p,{lat:l[1],lon:l[2]});return k<m[0]?[k,l[0]]:m},[1e9,'']);
 const farBus=p=>prefs?.transport==='bus'&&p.lat&&nearTown(p)[0]>3;
 const floodRisk=p=>prefs?.saison==='hivernage'&&rainOf(p)==='eviter';

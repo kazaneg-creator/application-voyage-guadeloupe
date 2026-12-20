@@ -284,6 +284,38 @@ places.forEach(p =&gt; L.marker([p.lat, p.lon]).addTo(map)
   <li>retirés après ajout, sur décision de l'utilisateur : Saut d'Acomat (accès signalé interdit par arrêté municipal) et musée des Beaux-Arts de Saint-François (fermeture définitive signalée), d'après la banque d'images de l'utilisateur ; non confirmés par ma recherche ;</li>
   <li>images : une illustration IA par nouvelle fiche (banque de l'utilisateur, photos/originales/lieux-133-148), 3e image IA d'un moulin pour la balade en charrette à bœufs ; carrousel de l'Accueil passé de 7 à 11 diapositives (baleine Shelltone, allée Dumanoir, Les Balançoires, Anse Feuillère) ; mention de l'image élargie pour les fiches à 3 vignettes.</li>
  </ul></li>
+<li><b>Fait le 20/12/2026 : programme individualisé.</b> Règles validées par l'utilisateur au QCM (16 questions). Le programme ne part plus des journées de Marc : tout est calculé à partir du profil, de la durée, du logement et du calendrier. Ce sont des calculs de l'application (recommandé), pas des avis vérifiés.
+ <ul>
+  <li><b>Score :</b> le score « Pour toi » décide (envies 45 %, note de Marc ou moyenne web 20 %, voyageurs, budget, niveau). Les coups de cœur de Marc (note 5) ont +10, sans être imposés.</li>
+  <li><b>Durée :</b> 4 jours ou moins, l'île du logement seulement. 5 à 6 jours : les deux îles principales. 7 jours et plus : + une journée aux Saintes. 10 jours et plus : + Marie-Galante sur 2 jours (bateau et 1 nuit à réserver, programme type). 14 jours et plus : + Petite-Terre ou La Désirade, selon le score. En dessous de 14 jours, les sorties d'une journée à Petite-Terre ne sont pas proposées automatiquement.</li>
+  <li><b>Arrivée et départ :</b> rien de prévu le jour d'arrivée. Le dernier jour se termine 6 h avant le vol (nouvelle question « Heure du vol retour »), à 30 min au plus du dernier logement. Sans heure de vol, le dernier jour reste léger.</li>
+  <li><b>Jours de repos :</b> un jour libre tous les 4 jours en rythme tranquille, tous les 6 jours en équilibré, aucun en intense. Une plage à 20 min au plus du logement (elle peut déjà figurer un autre jour). Jamais la veille d'une excursion en bateau.</li>
+  <li><b>Logement et trajets :</b> lieu le plus éloigné à 45 min (tranquille), 60 min (équilibré) ou 90 min (intense) du logement, hors excursions. Route cumulée par jour, hors bateau : 1 h 30, 2 h 30 ou 3 h 30, avec 30 min de moins si un enfant a moins de 6 ans. Étapes ordonnées au plus court. Jour de changement de logement : une seule activité, à 30 min au plus du nouveau logement.</li>
+  <li><b>Sans logement :</b> chaque jour vise le meilleur lieu restant pour le profil, en restant proche de la veille. Si ce secteur ne donne rien, l'application essaie le suivant.</li>
+  <li><b>Nouvelles questions du profil :</b>
+   <ul>
+    <li>âge du plus jeune enfant, en famille :
+     <ul>
+      <li>moins de 6 ans : randos faciles de 1 h au plus, pas de soirée, pause de 2 h à midi, retour avant 17 h 30 ;</li>
+      <li>6–12 ans : pas de rando difficile ;</li>
+      <li>ados : sorties en mer +5, soirées possibles ;</li>
+     </ul></li>
+    <li>heure de départ : 7 h 30, 8 h 30 ou 10 h ;</li>
+    <li>heure du vol retour.</li>
+   </ul></li>
+  <li><b>Calendrier</b> (avec la date d'arrivée) : horaires du jour, marchés et soirées +8 le jour où ils ont lieu, plages −10 le dimanche (plus de monde). Saison des pluies (juillet à novembre, d'après la date ou la saison choisie) : rivières et cascades à éviter sous la pluie placées le matin, plans B couverts affichés chaque jour.</li>
+  <li><b>Variété :</b> pas deux randos difficiles deux jours de suite, et un malus si la même activité principale revient un 3e jour. Les quotas par jour sont conservés (1 restaurant, 2 plages, 1 goûter, 1 marché, 1 soirée).</li>
+  <li><b>Moments forts :</b> randos, sites très fréquentés (300 avis web ou plus) et, en saison des pluies, rivières le matin. Goûters, spots de coucher de soleil (plages de la côte sous le vent, Pointe des Châteaux [À VÉRIFIER]), restaurants et soirées en fin de journée.</li>
+  <li><b>Excursions en bateau aux Saintes et à La Désirade :</b> retour avant 17 h, calculé depuis le logement [À VÉRIFIER : horaires des derniers bateaux].</li>
+  <li><b>Étapes ajoutées, déplacées ou remplacées à la main :</b> elles sont conservées par tous les recalculs, y compris le changement du nombre de jours.</li>
+  <li><b>Explication :</b> une ligne sous chaque étape proposée, par exemple « Plages et mer : ton envie n° 1 · coup de cœur de Marc · ≈ 35 min du logement ».</li>
+  <li><b>Limites connues :</b>
+   <ul>
+    <li>la baignade surveillée n'est pas prise en compte : il manque la donnée ;</li>
+    <li>le programme type de Marie-Galante garde ses 4 étapes fixes, et les temps de route y sont surestimés (20 km/h dans les petites îles) ;</li>
+    <li>sur un très long séjour sans logement, certains jours restent libres faute de lieux proches.</li>
+   </ul></li>
+ </ul></li>
 <li><b>Corrigé le 20/12/2026 : la carte « Ici et maintenant » de l'onglet Lieux suit l'île choisie</b> (depuis l'Accueil, la Carte ou les filtres), comme les cartes « Coup de foudre ». Les îlets du Grand Cul-de-Sac marin comptent avec la Grande-Terre et la Basse-Terre, Petite-Terre avec la Grande-Terre, la mangrove de Sainte-Rose avec la Basse-Terre. Le bloc « Coup de foudre » de l'Accueil propose toujours toutes les îles et, touché, retire le filtre d'île.</li>
 <li><b>Corrigé le 20/12/2026 : encart « Installer sur mon téléphone » mal aligné sur mobile.</b></li>
 <li><b>Corrigé le 20/12/2026 : dans la fiche, la mention de l'image (« Image générée par IA » ou crédit photo) n'est plus masquée par le compteur « n / N ».</b> Elle passe sous le compteur, à gauche des vignettes, sur plusieurs lignes si besoin.</li>

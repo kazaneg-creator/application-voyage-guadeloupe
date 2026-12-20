@@ -99,3 +99,6 @@ body.story[data-v=profil]{overflow:hidden}
 .pnote{max-width:620px;margin:12px auto 0;font-size:13px}
 .psh .stt.lt .sttile{min-height:120px}
 :root[data-theme=dark] .bpcut::before,:root[data-theme=dark] .bpcut::after{background:#0d3a40}
+
+.stkids .sttile{min-height:0!important;padding:10px 14px;background:rgba(255,255,255,.12)}
+#wkids>.stl{margin:14px 0 6px}

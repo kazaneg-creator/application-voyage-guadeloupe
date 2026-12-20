@@ -23,5 +23,5 @@ await p.goto(U+'#profil');await p.waitForTimeout(200);await p.click('[data-ed=nb
 pl=await LS('plan1');console.log('15 -> label',await p.textContent('#dsub'),pl.days.length);
 // reset day in 20-day mode? test dreset on 7-day: set 7 then modify then reset
 await p.goto(U+'#profil');await p.click('[data-ed=nbj]');await p.fill('#nbq','7');await p.dispatchEvent('#nbq','change');await p.click('#nbok');await p.waitForTimeout(400);
-await p.click('#dlist details.stm summary');await p.click('#dlist details[open] [data-a="del"]');await p.waitForTimeout(200);await p.$eval("#dtools",e=>e.hidden=false);await p.click("#dreset");await p.waitForTimeout(300);console.log('after reset label',await p.textContent('#dsub'));
+await p.click('#dnext');await p.waitForTimeout(200);await p.click('#dlist details.stm summary');await p.click('#dlist details[open] [data-a="del"]');await p.waitForTimeout(200);await p.$eval("#dtools",e=>e.hidden=false);await p.click("#dreset");await p.waitForTimeout(300);console.log('after reset label',await p.textContent('#dsub'));
 console.log('errors',errs);await b.close()})();
