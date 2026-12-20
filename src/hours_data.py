@@ -105,3 +105,41 @@ SUG += [
   pres="Son atout : le confort d'un grand catamaran, déjeuner local à bord, et la compagnie la plus commentée (1 340 avis). Les avis saluent l'équipage, les guides et le déjeuner local ; un avis de 2017 trouvait le bateau un peu daté.",
   h=_PT_H, r=[{"v": 4.8, "n": 1340, "s": "Tripadvisor", "u": "https://www.tripadvisor.com/Attraction_Review-g147304-d2535234-Reviews-Paradoxe_Croisieres_Day_Cruises-Saint_Francois_Grande_Terre_Island_Guadeloupe.html"}]),
 ]
+
+# Marie-Galante : 6 adresses complémentaires (demande du 20/12/2026). Notes relevées par recherche web le 20/12/2026 ;
+# les pages sources n'ont pas pu être ouvertes depuis la session, d'où les mentions [À VÉRIFIER].
+_MGJ = "Retenue pour mettre en valeur Marie-Galante (relevé du 20/12/2026). Elle fait partie du programme type de 2 jours proposé quand ton logement est sur l'île."
+SUG += [
+ {"id": 116, "nom": "Chez Jeannette (bokits)", "cat": "resto", "ile": "Marie-Galante", "lieu": "Saint-Louis (section Fleurimont)", "lat": 15.96803, "lon": -61.24177, "gc": "a",
+  "src": "Centre de la section Fleurimont (Overture Maps) : le restaurant lui-même n'a pas été trouvé dans les bases, position exacte [À VÉRIFIER]", "tarif": "Prix non trouvés [À VÉRIFIER]", "duree": "1h", "diff": "", "just": _MGJ,
+  "pres": "Le bokit emblématique de Marie-Galante, entre Saint-Louis et Capesterre : bokits maison mangés dans le jardin, ambiance familiale. Des annuaires citent aussi le flan coco. Orthographe variable (Jeannette ou Jeanette) et section à confirmer [À VÉRIFIER].",
+  "h": {"t": "Fermeture vers 20h selon un annuaire [À VÉRIFIER] · jours d'ouverture non trouvés : appeler ou passer la veille", "c": 1200, "d": None, "k": "u", "s": "annuaires en ligne (kwafaire.fr, lefrenchguide.com), non officiels"},
+  "r": [{"v": 4.6, "n": 73, "s": "Le French Guide (annuaire)", "u": "https://www.lefrenchguide.com/restaurants/st-louis-97134"}]},
+ {"id": 117, "nom": "O'Vivier", "cat": "resto", "ile": "Marie-Galante", "lieu": "Grand-Bourg (route de Beaufils)", "lat": 15.87382, "lon": -61.28378, "gc": "v",
+  "src": "Overture Maps, « O' Vivier », route de Beaufils", "tarif": "Environ 24 par personne selon une fiche, devise non précisée [À VÉRIFIER]", "duree": "1h30", "diff": "", "just": _MGJ,
+  "pres": "Poissons et fruits de mer servis au bord d'une piscine, à la sortie de Grand-Bourg. Carte qui change selon la pêche du jour d'après les avis ; service parfois lent, ne pas être pressé. Distingué par Gault & Millau en 2020 selon Foodle [À VÉRIFIER].",
+  "h": {"t": "Midi et soir selon une fiche · horaires et jour de fermeture non trouvés [À VÉRIFIER]", "d": None, "k": "n", "s": "lesilesdeguadeloupe.com, foodle.pro (sans horaires)"},
+  "r": [{"v": 4.5, "n": 263, "s": "Tripadvisor", "u": "https://www.tripadvisor.com/Restaurants-g1393494-Grand_Bourg_Marie_Galante_Guadeloupe.html"},
+        {"v": 4.6, "n": 472, "s": "Google (cité par Wanderlog)", "u": "https://wanderlog.com/place/details/2805342/o-vivier"}]},
+ {"id": 118, "nom": "Distillerie Bielle", "cat": "culture", "ile": "Marie-Galante", "lieu": "Grand-Bourg (section Bielle)", "lat": 15.91781, "lon": -61.26627, "gc": "v",
+  "src": "Overture Maps, « Rhumerie Bielle » (deux entrées concordantes)", "tarif": "Visite libre gratuite · visite guidée 45 min : 15 € · visite guidée et dégustation privée : 30 € (site officiel)", "duree": "1h", "diff": "", "just": _MGJ,
+  "pres": "Distillerie de rhum agricole au milieu des cannes : visite libre de la distillerie, boutique et dégustation. Les visites guidées se réservent sur le site de la maison. Avec modération, et pas de dégustation pour le conducteur.",
+  "h": {"t": "Boutique et dégustation du lundi au samedi 9h30–13h, dimanche et jours fériés 10h–12h · fermé le 1er janvier, le 1er mai, le lundi de Pâques et le 25 décembre", "o": 570, "c": 780, "d": [0, 1, 2, 3, 4, 5, 6], "w": {"0": [600, 720]}, "k": "c", "s": "site officiel rhumbielle.com (page Expérience Bielle)"},
+  "r": [{"v": 4.4, "n": 381, "s": "Google (cité par Pixidia, page mise à jour le 05/11/2026)", "u": "https://pixidia.com/exp-act/distillerie-bielle/"}]},
+ {"id": 119, "nom": "Gueule Grand Gouffre", "cat": "rando", "ile": "Marie-Galante", "lieu": "Saint-Louis (côte nord)", "lat": 16.00244, "lon": -61.26696, "gc": "v",
+  "src": "Overture Maps (OpenStreetMap), « Gueule Grand Gouffre »", "tarif": "Gratuit", "duree": "45 min", "diff": "Facile", "just": _MGJ,
+  "pres": "Gouffre d'une cinquantaine de mètres né de l'effondrement d'une grotte marine : la mer s'y engouffre sous une arche, au pied de falaises sauvages. Baignade formellement interdite (courants, vagues) et ne pas franchir les barrières. Arrêt fréquent des circuits touristiques.",
+  "h": {"t": "Accès libre (site naturel) · de préférence de jour", "k": "l", "d": None},
+  "r": []},
+ {"id": 120, "nom": "Habitation Roussel-Trianon", "cat": "histoire", "ile": "Marie-Galante", "lieu": "Grand-Bourg (Roussel)", "lat": 15.89884, "lon": -61.32204, "gc": "v",
+  "src": "Overture Maps, « Habitation Roussel - Trianon »", "tarif": "Gratuit", "duree": "1h", "diff": "Facile", "just": _MGJ,
+  "pres": "Ruines d'une habitation sucrière fondée au XVIIe siècle : moulin à vent, cheminée et écuries classés monuments historiques. Panneaux sur la traite à l'entrée. Site peu aménagé : chaussures fermées, et vigilance avec les jeunes enfants.",
+  "h": {"t": "Accès libre selon plusieurs guides [À VÉRIFIER]", "k": "l", "d": None},
+  "r": [{"v": 4.2, "n": 40, "s": "Tripadvisor", "u": "https://www.tripadvisor.com/Attraction_Review-g1393494-d12817448-Reviews-Habitation_Roussel_Trianon-Grand_Bourg_Marie_Galante_Guadeloupe.html"}]},
+ {"id": 121, "nom": "Balade en charrette à bœufs", "cat": "insolite", "ile": "Marie-Galante", "lieu": "Grand-Bourg (limite de Capesterre)", "lat": 15.91954, "lon": -61.2541, "gc": "p",
+  "src": "Overture Maps, « Jean Claude Jovial Boeufs Tirants » (entrée peu sûre)", "tarif": "Tarif non trouvé [À VÉRIFIER]", "duree": "2h", "diff": "Facile", "resa": 2, "just": _MGJ,
+  "pres": "Promenade dans une charrette en bois tirée par deux bœufs, avec Jean-Claude Jovial : une tradition vivante de l'île (courses de bœufs tirants, carnaval des charrettes à Saint-Louis). Réserver par téléphone ; coordonnées et circuits sur la fiche de l'office de tourisme des îles de Guadeloupe [À VÉRIFIER].",
+  "h": {"t": "Le week-end 9h–17h selon la fiche de l'office de tourisme [À VÉRIFIER] · sur réservation", "o": 540, "c": 1020, "d": [0, 6], "k": "u", "s": "lesilesdeguadeloupe.com (fiche « Bœufs tirants »)"},
+  "r": []},
+]
+NOTES_NONE.update({119: "Aucune note comparable trouvée : Trip.com affiche 2,1 sans échelle ni nombre d'avis.", 121: "Aucune note ni avis trouvés en ligne."})

@@ -468,3 +468,8 @@ S = S[:_m.start()] + open(SP + 'pratique.html').read().rstrip('\n').replace('<!-
 rep("/* ---------- routage ---------- */", open(SP + 'pratique.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'pratique.css').read() + "</style>")
 open(F, 'w').write(S); print('pratique ok')
+S = open(F).read()
+# ---- Marie-Galante : programme type de 2 jours ----
+rep("/* ---------- routage ---------- */", open(SP + 'mg.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", ".tag.mgt{background:#e6f4f1;color:#0b5d55}\n</style>")
+open(F, 'w').write(S); print('marie-galante ok')
