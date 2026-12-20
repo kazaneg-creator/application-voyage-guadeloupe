@@ -53,8 +53,10 @@ const lxTarif=p=>p.tarif?esc(p.tarif)+(priceOk(p)||/vérifier/i.test(p.tarif)?''
 
 /* ---------- ici et maintenant ---------- */
 function lxRef(){const n=new Date(),h=n.getHours();if(h>=6&&h<21)return [n,false];const t=new Date(n);if(h>=21)t.setDate(t.getDate()+1);t.setHours(9,30,0,0);return [t,true]}
+/* île choisie : les îlets du Grand Cul-de-Sac marin comptent avec la Grande-Terre et la Basse-Terre, Petite-Terre avec la Grande-Terre (choix de l'utilisateur, 20/12/2026) */
+function lxIslOk(p){if(!LX.isl.length||LX.isl.includes(p.ile))return true;if(p.ile!==ILETS)return false;return p.geo==='Grand Cul-de-Sac marin'?LX.isl.some(i=>i==='Grande-Terre'||i==='Basse-Terre'):LX.isl.includes(p.geo)}
 function lxNowList(){const [now]=lxRef(),H=lxHome(),mo=lxMom(now.getHours())[1],d=lxDay(),inDay=new Set(d.steps.map(s=>s.id));
-  return P.filter(p=>!p.na&&!hideReason(p)).map(p=>{const o=lxOpen(p,now),k=lxKm(p,H),mf=(LXMF[mo]||{})[p.cat]||0,r=rainOf(p);let s=match(p)/100+mf;
+  return P.filter(p=>!p.na&&!hideReason(p)&&lxIslOk(p)).map(p=>{const o=lxOpen(p,now),k=lxKm(p,H),mf=(LXMF[mo]||{})[p.cat]||0,r=rainOf(p);let s=match(p)/100+mf;
     if(o===1)s+=.2;else if(o===-1)s-=1;
     if(pluie)s+=r==='abri'?.35:r==='mi'?0:r==='eviter'?-1:-.45;
     if(k!=null)s+=Math.max(0,1-k/40)*.35;
@@ -124,7 +126,7 @@ function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>
     if(ic.includes('fav')&&!fav.has(p.id))continue;
     if(ic.includes('afaire')&&isDone(p.id))continue;
     if(ic.includes('coeur')&&p.note!==5)continue;
-    if(LX.isl.length&&!LX.isl.includes(p.ile))continue;
+    if(!lxIslOk(p))continue;
     if(LX.av&&lxAx(p).fa<.45)continue;
     if(cc&&(!p.lat||km(cc,p)>8))continue;
     const b=LXBUD[LX.bud];if(b!==Infinity){if(!priceOk(p)){unk++;continue}if(price(p)>b)continue}
@@ -298,15 +300,15 @@ function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)r
   const end=()=>{if(!on)return;on=false;const p=+($('lxnow').querySelector('[data-lxo]')||{}).dataset?.lxo;im.style.transform='';im.style.setProperty('--yes',0);im.style.setProperty('--no',0);
     if(dx>80&&p){if(!fav.has(p)){fav.add(p);store.set('fav',[...fav])}toast('♥ '+byId(p).nom+' gardé en favori');lxNowK++;lxRender()}else if(dx<-80){lxNowK++;lxNow();lxNowSwipe()}dx=0};
   im.addEventListener('pointerup',end);im.addEventListener('pointercancel',end)}
-{const _rh=renderHome;renderHome=function(){_rh();const h=$('hhero');if(!h)return;const L=lxDeckList(),T=L.slice(0,3),b=document.createElement('div');b.className='hsec hfd';
+{const _rh=renderHome;renderHome=function(){_rh();const h=$('hhero');if(!h)return;const sv=LX.isl;LX.isl=[];const L=lxDeckList();LX.isl=sv;const T=L.slice(0,3),b=document.createElement('div');b.className='hsec hfd';
   b.innerHTML=`<button class="hfdb" id="hfdb" type="button"><span class="hfdp" aria-hidden="true">${T.map((p,i)=>`<span class="lxpc" style="--i:${i}">${thumb(p)}</span>`).reverse().join('')}</span>
    <span class="hfdx"><b class="lxhand">Coup de foudre</b><span>2 minutes pour trouver tes lieux : glisse les cartes comme sur une appli de rencontre.</span><em>${L.length?'Jouer · '+L.length+' cartes':'Voir mes lieux'} →</em></span></button>`;
-  h.insertAdjacentElement('afterend',b);$('hfdb').onclick=()=>{location.hash='lieux';scrollTo(0,0);if(L.length)setTimeout(lxDeckOpen,200)}}}
+  h.insertAdjacentElement('afterend',b);$('hfdb').onclick=()=>{if(LX.isl.length){LX.isl=[];lxSave()}location.hash='lieux';scrollTo(0,0);if(L.length)setTimeout(lxDeckOpen,200)}}}
 
 /* ---------- rendu ---------- */
 function lxResetFrom(){LX=Object.assign(lxD0(),{x:LX.x,y:LX.y});const q=$('lxq');if(q)q.value=''}
 function lxRender(){
-  if(typeof lisl!=='undefined'&&lisl){lxResetFrom();LX.isl=[lisl];lisl='';lxSave()}
+  if(typeof lisl!=='undefined'&&lisl){lxResetFrom();LX.isl=[lisl];lisl='';lxNowK=0;lxSave()}
   if(typeof lcat!=='undefined'&&lcat)lcat='';
   if(typeof favOnly!=='undefined'&&favOnly){lxResetFrom();LX.ic=['fav'];favOnly=false;lxSave()}
   if($('sort').value==='note'){lxResetFrom();LX.ic=['coeur'];$('sort').value=pluie?'pluie':'pref';lxSave()}
@@ -343,4 +345,4 @@ renderBan=function(){};
   document.addEventListener('keydown',e=>{if(!$('lxdeck').open||e.target.tagName==='SELECT'||$('sheet').open)return;const a={ArrowRight:'yes',ArrowLeft:'no',ArrowUp:'up'}[e.key];if(a&&lxDk&&lxDk.i<lxDk.L.length){e.preventDefault();lxFling(a)}});
   $('lxdeck').addEventListener('close',()=>{lxDk=null;lxRender()});
   document.addEventListener('click',e=>{const t=$('lxtools');if(t&&!t.hidden&&!e.target.closest('.lxtw')){t.hidden=true;$('lxtoolsb').setAttribute('aria-expanded','false')}})}
-function lxTogIsl(i){LX.isl=LX.isl.includes(i)?LX.isl.filter(x=>x!==i):LX.isl.concat(i);lxMore=false;lxSave();lxRender();const g=document.querySelector(`.lxil[data-i="${CSS.escape(i)}"]`);if(g)g.focus()}
+function lxTogIsl(i){LX.isl=LX.isl.includes(i)?LX.isl.filter(x=>x!==i):LX.isl.concat(i);lxNowK=0;lxMore=false;lxSave();lxRender();const g=document.querySelector(`.lxil[data-i="${CSS.escape(i)}"]`);if(g)g.focus()}
