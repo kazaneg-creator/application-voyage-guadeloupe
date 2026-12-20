@@ -28,6 +28,5 @@ CT = {
  139: dict(web='https://www.shelltonewhaleproject.org/en/', k='o'),
  140: dict(tel=['+590 590 28 85 45'], n="numéro tiré d'un annuaire (Wanderlog)"),
  141: dict(tel=['+590 590 84 85 75'], web='https://lakazdudouanier.com/', k='o'),
- 143: dict(tel=['+590 590 28 43 18'], web='http://mbasf.fr/', k='o'),
  145: dict(web='https://www.lesbalancoires.com', k='o'),
 }

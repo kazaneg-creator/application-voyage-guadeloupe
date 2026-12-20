@@ -2,7 +2,7 @@
 const ILETS='Îlets et réserves marines';
 P.forEach(p=>{if(p.ile==='Grand Cul-de-Sac marin'||[5,43,114,115].includes(p.id)){p.geo=p.ile;p.ile=ILETS}});
 /* ---------- accueil (style magazine) ---------- */
-const HERO=[101,26,125,46,7,37,102];
+const HERO=[101,26,125,139,46,134,7,145,37,146,102];
 const HISLES=[['Grande-Terre',108,'Plages de sable blanc, lagons et falaises'],['Basse-Terre',46,'Forêt tropicale, cascades et volcan'],['Les Saintes',7,'Une baie, un fort et des petites routes'],['Marie-Galante',104,'Moulins, champs de canne et plages'],['La Désirade','des','Plages sauvages, cactus et réserve naturelle'],[ILETS,26,'Grand Cul-de-Sac marin et Petite-Terre']];
 const HSRC={108:1,46:1,7:1,104:1,26:1,des:1};
 const isleImg=id=>HSRC[id]?`<img src="${hImg(id)}" alt="" loading="lazy" decoding="async">`:IMG[id]?`<img src="${IMG[id][0][0]}" alt="" loading="lazy" decoding="async">`:illus(byId(id)||{id,nom:'',cat:'plage'},'tart').replace('<svg','<svg preserveAspectRatio="xMidYMid slice"');
