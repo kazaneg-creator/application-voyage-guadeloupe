@@ -276,6 +276,12 @@ places.forEach(p =&gt; L.marker([p.lat, p.lon]).addTo(map)
   <li>Fin de série : « Tes coups de foudre » en polaroïds, et « Tout placer dans mon programme » (chaque lieu va au jour dont le logement est le plus proche, sinon au jour le moins chargé).</li>
  </ul></li>
 <li><b>Corrigé le 20/12/2026 : encart « Installer sur mon téléphone » mal aligné sur mobile.</b></li>
+<li><b>Fait le 20/12/2026 : restaurants au déjeuner ou au dîner seulement.</b> Dans tous les programmes, automatiques ou modifiés à la main, un restaurant commence entre 11h et 14h (déjeuner) ou entre 19h et 22h (dîner), pour qu'un repas d'environ 1 h tienne dans les créneaux 11h–15h et 19h–23h.
+ <ul>
+  <li>Programme automatique : 1 restaurant par jour au plus, placé selon le restaurant. Déjeuner s'il est sur le trajet de la journée ou s'il ferme tôt, dîner sinon. L'application essaie chaque position et garde celle qui demande le moins de route et d'attente.</li>
+  <li>Programme modifié à la main : un restaurant déplacé hors des créneaux est replacé au bon endroit, avec un message.</li>
+  <li>Si aucune position ne convient (journée trop chargée), l'étape affiche « Repas hors des créneaux ».</li>
+ </ul></li>
 <li><b>Fait le 20/12/2026 : nouvelle icône de l'application</b>, à partir du visuel « Le carnet » transmis par l'utilisateur (palmier, soleil, plage). Icônes 48, 180, 192 et 512 px, et version « maskable » réduite à 80 % pour les icônes rondes d'Android. Visible après régénération de la version installable ; sur iPhone, il faut réinstaller l'appli sur l'écran d'accueil.</li>
 <li><b>Fait le 20/12/2026 : 6 adresses de plus à Marie-Galante et programme type de 2 jours.</b> Notes relevées par recherche web le 20/12/2026. Les pages sources n'ont pas pu être ouvertes depuis la session : chiffres à recouper [À VÉRIFIER].
  <ul>
