@@ -72,7 +72,7 @@ function detHTML(){const row=(k,t,opts,cur,h)=>`<div class="stdr"><span>${esc(t)
   return `<div class="stdet">${DET.map(k=>{const q=PQ(k);return row(k,q.t,q.o,prefs[k]??DEF[k],k==='saison'&&plan.date?'d\'après ta date d\'arrivée':'')}).join('')}${row('rep','Répartition sur le séjour',REP.map((r,i)=>[r[0],r[1],'',i===0]),prefs.rep||'eq','')}</div>`}
 function stBar(n){return `<div class="stbar" aria-hidden="true">${[...Array(STN)].map((_,i)=>`<i class="${i<n?'d':i===n?'c':''}"></i>`).join('')}</div>`}
 function story(n){
-  if(n===0&&!$('pwz').querySelector('.sto'))stFirst=!store.get('prefs2',null);
+  if(n===0&&!$('pwz').querySelector('.sto'))stFirst=!profDone();
   const d=$('pwz');
   d.innerHTML=`<div class="sto" style="--bg:url(${SBG[n]})"><div class="stbg"></div>
    <div class="sttop">${stBar(n)}<button type="button" class="stx" id="wskip" aria-label="Fermer : garder mes réponses et compléter avec les choix recommandés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -91,7 +91,9 @@ function story(n){
   if(n===7)d.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{prefs[b.dataset.dk]=b.dataset.dv;store.set('prefs2',prefs);d.querySelectorAll(`[data-dk="${b.dataset.dk}"]`).forEach(x=>x.setAttribute('aria-checked',x===b))});
   wzShow(true);d.querySelector('.scx').focus?.();
 }
-function stSave(){if(!prefs.coeurs)prefs.coeurs=coeurs();store.set('prefs2',prefs);renderQ();refresh();setNbDays(prefs.nbj||NBDEF(),true)}
+/* profil réalisé = parcours terminé ou fermé (les choix ★ complètent) ; les anciens profils terminés ont prefs.coeurs */
+function profDone(){const v=store.get('profok',null);return v!=null?!!v:!!(store.get('prefs2',null)||{}).coeurs}
+function stSave(){if(!prefs.coeurs)prefs.coeurs=coeurs();store.set('prefs2',prefs);store.set('profok',true);renderQ();refresh();setNbDays(prefs.nbj||NBDEF(),true)}
 /* ✕ : on garde les réponses données ; le reste vaut les choix recommandés ★ (ou le profil déjà enregistré) */
 function stClose(){const first=stFirst;stSave();revealView(1);
   toast(first?'Profil enregistré : le reste suit les choix recommandés ★':'Profil enregistré')}
@@ -144,7 +146,7 @@ function renderBP(){
 }
 /* l'onglet Profil n'affiche plus que le parcours « Quel est ton profil ? » (demande de l'utilisateur, 20/12/2026) */
 renderQ=function(){$('pfull').innerHTML='<span id="psum2" hidden></span>';$('psum2').textContent=profSummary()};
-function profOpen(){if(location.hash!=='#profil'||!$('pwz').hidden)return;if(store.get('prefs2',null))revealView();else story(0)}
+function profOpen(){if(location.hash!=='#profil'||!$('pwz').hidden)return;if(profDone())revealView();else story(0)}
 addEventListener('hashchange',profOpen);setTimeout(profOpen,0);
 const PEDT={vol:'Heure du vol retour',date:'Ta date d\'arrivée',nbj:'La durée du séjour',envies:'Tes envies',rep:'Répartition des activités'};
 function pedSheet(k){const sh=$('sheet'),q=PQ(k);

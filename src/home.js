@@ -11,7 +11,7 @@ const hImg=id=>'img/h/'+id+'.jpg';
 const bigImg=p=>IMG[p.id]?IMG[p.id][0][0]:'';
 function hCard(p,extra){return `<div class="hcw"><button class="hcard open" data-id="${p.id}"><span class="hci">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" loading="lazy" decoding="async">`:illus(p,'tart')}</span><b>${esc(p.nom)}</b><small>${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)}</small>${extra||''}</button>${favBtn(p)}</div>`}
 function renderHome(){
-  const saved=!!store.get('prefs2',null),ok=P.filter(p=>!hideReason(p));
+  const saved=profDone(),ok=P.filter(p=>!hideReason(p));
   const top=ok.filter(p=>!p.nouv&&p.note>=5).sort((a,b)=>match(b)-match(a)).slice(0,10);
   const web=ok.filter(p=>avg(webR(p))).sort((a,b)=>avg(webR(b))-avg(webR(a))||webR(b).length-webR(a).length).slice(0,10);
   $('v-accueil').innerHTML=`<div class="hhero" id="hhero">${HERO.map((id,k)=>{const p=byId(id);return `<figure class="hs${k===hIdx?' on':''}" data-k="${k}"><img src="${hImg(id)}" alt="${esc(p?p.nom:'')}" ${k?'loading="lazy"':'fetchpriority="high"'} decoding="async"></figure>`}).join('')}

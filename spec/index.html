@@ -286,7 +286,7 @@ places.forEach(p =&gt; L.marker([p.lat, p.lon]).addTo(map)
  </ul></li>
 <li><b>Fait le 20/12/2026 : onglet Profil simplifié</b>, sur demande de l'utilisateur. L'onglet ne garde que le parcours « Quel est ton profil ? » (l'ancien « Refaire le récit »). La carte d'embarquement, le bloc « Tes envies » et la liste « Affiner mon profil » sont supprimés, car ils faisaient doublon.
  <ul>
-  <li>Premier passage : le parcours démarre à l'écran 1.</li>
+  <li>Profil pas encore fait : l'onglet ouvre le parcours à l'écran 1 « Quel est ton profil ? », même après avoir fermé l'appli ou arrêté le parcours en route. Le profil compte comme fait quand on arrive au portrait, qu'on touche la croix ou « Pas le temps ? Je prends les choix recommandés ★ ». Corrigé le 20/12/2026 : l'appli enregistrait les réglages dès la première visite, et l'onglet ouvrait alors le portrait sans que le profil ait été fait. Le bouton de l'Accueil (« Préparer mon voyage » ou « Voir mon programme ») suit la même règle.</li>
   <li>Profil déjà fait : l'onglet s'ouvre sur le portrait final, avec 3 boutons :
    <ul>
     <li>« Voir mon programme » ;</li>
