@@ -301,6 +301,10 @@ body.story[data-v=profil]{overflow:hidden}
 .pers p{margin:0 0 10px;line-height:1.5}
 .pch{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0;margin-bottom:12px;border:0;background:none;color:inherit;text-align:left}.pch span{display:flex;flex-direction:column;gap:2px}
 .chv{width:22px;height:22px;flex:none;color:var(--mute)}
+.affd>summary{list-style:none;cursor:pointer;margin-bottom:0}.affd>summary::-webkit-details-marker{display:none}
+.affd>summary .chv{transform:rotate(90deg);transition:transform .2s}.affd[open]>summary .chv{transform:rotate(-90deg)}.affd[open]>summary{margin-bottom:12px}
+.affd>summary:focus-visible{outline:3px solid var(--sea);outline-offset:4px;border-radius:8px}
+.affr .affh{display:block;font-size:12px;color:var(--mute);font-weight:500}
 .gg{display:grid;gap:10px}.gz{display:grid;grid-template-columns:8.5em auto 1fr 3.2em;align-items:center;gap:8px;font-size:14px}.gz b{text-align:right}
 .gh{display:flex;gap:1px}.gh svg{width:16px;height:16px;stroke:var(--hib)}.gh svg.on{fill:var(--hib)}
 .gb{height:8px;border-radius:4px;background:var(--sea2);overflow:hidden}.gb i{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--hib));border-radius:4px}
@@ -1898,7 +1902,7 @@ function reveal(){stSave();const ps=persona(),t3=top3(),d=$('pwz');
    <p class="stai">Images générées par IA</p></div>`;
   const out=h=>{wzShow(false);location.hash=h;scrollTo(0,0)};
   $('wskip').onclick=()=>out('profil');$('wprog').onclick=()=>{out('programme');toast('Profil enregistré : programme calculé')};$('wlieux').onclick=()=>out('lieux');
-  $('waff').onclick=()=>{out('profil');setTimeout(()=>$('aff')?.scrollIntoView({behavior:'smooth'}),80)};
+  $('waff').onclick=()=>{affOpen=true;out('profil');setTimeout(()=>{const a=$('aff');if(a){a.open=true;a.scrollIntoView({behavior:'smooth'})}},80)};
   d.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.open));
 }
 wizard=n=>story(Math.min(n,STN-1));
@@ -1906,7 +1910,7 @@ wzShow=function(on){$('pwz').hidden=!on;$('pfull').hidden=on;document.body.class
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('story')&&document.body.dataset.v==='profil'&&!$('sheet').open)$('wskip')?.click()});
 
 /* ---------- carte d'embarquement (profil enregistré) ---------- */
-const AFF=['transport','mobilite','saison','resa','alim','photo'];
+const AFF=['transport','mobilite','saison','resa','alim','photo'];let affOpen=false;
 const PLANE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>';
 const CHEV='<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function renderBP(){
@@ -1923,15 +1927,16 @@ function renderBP(){
     <p class="mute pnote">Images générées par IA, sauf photos transmises.</p></section>
    <section class="pcard"><button type="button" class="pch" data-ed="envies"><span><h3>Tes envies</h3><small>Calculées à partir de tes coups de cœur</small></span>${CHEV}</button>
     <div class="gg">${ENV.map(e=>`<div class="gz"><span class="gl">${e[1]}</span><span class="gh">${[1,2,3].map(n=>heartSvg(c[e[0]]>=n)).join('')}</span><span class="gb"><i style="width:${w[e[0]]}%"></i></span><b>${w[e[0]]} %</b></div>`).join('')}</div></section>
-   <section class="pcard" id="aff"><div class="pch nob"><span><h3>Affiner mon profil <em>facultatif</em></h3><small>Le carnet s'adapte encore mieux. Les choix ★ sont déjà appliqués.</small></span></div>
-    <div class="affl">${AFF.map(k=>`<button type="button" class="affr" data-ed="${k}"><span>${esc(PQ(k).t)}</span><b>${esc(PLAB(k))}</b>${CHEV}</button>`).join('')}<button type="button" class="affr" data-ed="rep"><span>Répartition sur le séjour</span><b>${esc(repOf()[1])}</b>${CHEV}</button></div></section>
+   <details class="pcard affd" id="aff"${affOpen?' open':''}><summary class="pch"><span><h3>Affiner mon profil <em>facultatif</em></h3><small>Réglages par défaut (★) déjà appliqués${plan.date?', saison déduite de ta date d\'arrivée':''}. Touche pour les modifier.</small></span>${CHEV}</summary>
+    <div class="affl">${AFF.map(k=>`<button type="button" class="affr" data-ed="${k}"><span>${esc(PQ(k).t)}${k==='saison'&&plan.date?'<small class="affh">d\'après ta date d\'arrivée</small>':''}</span><b>${esc(PLAB(k))}</b>${CHEV}</button>`).join('')}<button type="button" class="affr" data-ed="rep"><span>Répartition sur le séjour</span><b>${esc(repOf()[1])}</b>${CHEV}</button></div></details>
    <div class="prow"><button type="button" class="btn sea" id="qwiz">Refaire le récit</button><button type="button" class="btn" id="qreset">Revenir aux choix recommandés ★</button></div>
    <p class="mute pnote">Profil, budget, envies et niveau physique calculent le score « Pour toi » de chaque lieu. Le niveau physique et l'accessibilité masquent les sorties qui ne te conviennent pas.</p><span id="psum2" hidden></span>`;
   $('psum2').textContent=profSummary();
+  $('aff').addEventListener('toggle',e=>{affOpen=e.target.open});
   $('pfull').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>pedSheet(b.dataset.ed));
   $('pfull').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.open));
   $('qwiz').onclick=()=>story(0);
-  $('qreset').onclick=()=>{prefs=JSON.parse(JSON.stringify(DEF));store.set('prefs2',prefs);renderQ();refresh();toast('Choix recommandés rétablis')};
+  $('qreset').onclick=()=>{prefs=JSON.parse(JSON.stringify(DEF));if(plan.date)prefs.saison=seasonOf(plan.date);store.set('prefs2',prefs);renderQ();refresh();toast('Choix recommandés rétablis')};
 }
 renderQ=renderBP;
 const PEDT={date:'Ta date d\'arrivée',nbj:'La durée du séjour',envies:'Tes envies',rep:'Répartition des activités'};
