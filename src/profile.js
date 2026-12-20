@@ -93,6 +93,13 @@ function story(n){
 }
 /* profil réalisé = parcours terminé ou fermé (les choix ★ complètent) ; les anciens profils terminés ont prefs.coeurs */
 function profDone(){const v=store.get('profok',null);return v!=null?!!v:!!(store.get('prefs2',null)||{}).coeurs}
+/* avant le profil, pas de programme : ajouter un lieu invite à faire le profil, et le lieu est gardé en favori */
+function progGate(ids){if(profDone())return true;let n=0;ids.forEach(id=>{if(!fav.has(id)){fav.add(id);n++}});store.set('fav',[...fav]);profInvite(n?ids.length:0);return false}
+function profInvite(kept){const sh=$('sheet');if(sh.open)sh.close();
+  sh.innerHTML=`<div class="body"><h2 style="margin:0 0 8px">D'abord, ton profil</h2>
+   <p style="margin:0">Ton programme se construit à partir de ton profil : 6 petites questions, une minute.${kept?` ${kept>1?'Ces lieux sont gardés':'Ce lieu est gardé'} dans tes favoris : tu pourras ${kept>1?'les':'l\'y'} ajouter ensuite.`:''}</p>
+   <div class="row" style="margin-top:14px"><button class="btn go" id="pingo">Faire mon profil</button><button class="btn" id="pinx">Plus tard</button></div></div>`;
+  $('pinx').onclick=()=>sh.close();$('pingo').onclick=()=>{sh.close();location.hash='profil'};sh.showModal()}
 function stSave(){if(!prefs.coeurs)prefs.coeurs=coeurs();store.set('prefs2',prefs);store.set('profok',true);renderQ();refresh();setNbDays(prefs.nbj||NBDEF(),true)}
 /* ✕ : on garde les réponses données ; le reste vaut les choix recommandés ★ (ou le profil déjà enregistré) */
 function stClose(){const first=stFirst;stSave();revealView(1);

@@ -266,7 +266,7 @@ function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMed
   const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';st.appendChild(h)}
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
-function lxPlace(ids){const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
+function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
     const B=plan.days.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
     if(B.length){const m=Math.min(...B.map(x=>km(x.b,p)));d=B.filter(x=>km(x.b,p)<=m+3).sort((a,b)=>a.d.steps.length-b.d.steps.length)[0].d}
     else d=plan.days.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
@@ -283,7 +283,7 @@ function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;
 function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],c=$('lxdeck').querySelector('.lxcard[data-k="0"]');
   if(a==='yes'){fav.add(p.id);store.set('fav',[...fav]);k.kept++;k.K.push(p.id)}
   else if(a==='no'){lxPass.add(p.id);store.set('lxpass',[...lxPass]);k.skip++}
-  else{const dd=$('lxdday')?$('lxdday').value:lxTarget();store.set('lxday',dd);addTo(p.id,dd);k.prog++}
+  else if(!progGate([p.id])){k.kept++;k.K.push(p.id)}else{const dd=$('lxdday')?$('lxdday').value:lxTarget();store.set('lxday',dd);addTo(p.id,dd);k.prog++}
   k.i++;if(c){c.style.setProperty('--'+a,1);c.classList.add('fl-'+a);setTimeout(lxDeckDraw,230)}else lxDeckDraw()}
 
 /* ---------- coup de foudre : pile visible, glisser « Ici et maintenant », bloc Accueil ---------- */

@@ -67,6 +67,10 @@ function whyLine(p,d,x){const k=kindOf(dIdx(d)),w=prefs.interets||DEF.interets,g
   if(H&&H.cat==='home'&&!H.virt&&p.lat){const t=tmin(H,p);o.push(t<=5?'à côté du logement':'≈ '+dur(t)+' du logement')}
   return o.join(' · ')}
 renderDay=function(){
+  {const np=!profDone();$('v-programme').classList.toggle('noprof',np);if(np){$('pinv').innerHTML=`<div class="pgiv"><div class="pgivi"><img src="img/h/26.jpg" alt=""><span class="pgcr">Image générée par IA</span></div>
+    <div class="pgivb"><p class="stk">Ton programme</p><h2>Ton programme t'attend</h2><p>Réponds à 6 petites questions, en une minute, et le carnet construit un programme jour par jour à ta mesure : tes envies, ton rythme, ton logement, la durée du séjour.</p>
+    <button type="button" class="btn go" id="pinvgo">Faire mon profil</button><button type="button" class="pglink" id="pinvfast">Pas le temps ? Programme avec les choix recommandés ★</button></div></div>`;
+    $('pinvgo').onclick=()=>location.hash='profil';$('pinvfast').onclick=()=>{stSave();renderDay();scrollTo(0,0);toast('Programme calculé avec les choix recommandés ★ · modifiable dans Profil')};return}}
   if(!plan.days.some(d=>d.id===day))day=plan.days[0].id;
   const d=curDay(),T=timeline(d),L=T.L.map(x=>x.p),N=plan.days.length,i=dIdx(d),dow=dowOf(d),tid=todayId();T.L.forEach(x=>x.hi=hourIssue(x,dow));
   const sun=sunTimes(pgDate(d)),isl=pgIsl(L),main=pgMain(L);

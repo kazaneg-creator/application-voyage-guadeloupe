@@ -498,3 +498,9 @@ rep("x.pause=prefs?.rythme==='intense'?60:90;", "x.pause=KIDS()==='moins6'?120:p
 rep("if(prefs.profil==='famille'&&p.cat==='soiree')s-=10;", "if(prefs.profil==='famille'&&p.cat==='soiree'&&prefs.enfants!=='ados')s-=10;if(prefs.profil==='famille'&&prefs.enfants==='ados'&&(p.cat==='nautique'||p.cat==='marin'))s+=5;if(p.note===5)s+=10;")
 rep("d.steps.push({id,d:null});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}", "d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}")
 open(F, 'w').write(S); print('programme ok')
+S = open(F).read()
+# ---- pas de programme avant le profil (demande de l'utilisateur, 20/12/2026) ----
+rep("function addTo(id,dayId){", "function addTo(id,dayId){if(!progGate([id]))return;")
+rep("if(!plan.rep&&!plan.days.some(d=>d.mod||d.base||d.auto))setNbDays(prefs.nbj||NBDEF(),true),undoMsg='',undoPlan=null,renderDay();",
+    "if(!profDone()){if(!plan.days.some(d=>d.mod||d.base||d.steps.some(s=>s.lock||isDone(s.id)))){plan.days.forEach(d=>{d.steps=[];d.auto=false});store.set('plan1',plan)}renderDay()}\n else if(!plan.rep&&!plan.days.some(d=>d.mod||d.base||d.auto))setNbDays(prefs.nbj||NBDEF(),true),undoMsg='',undoPlan=null,renderDay();")
+open(F, 'w').write(S); print('sans profil ok')

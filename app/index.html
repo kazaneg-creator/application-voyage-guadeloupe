@@ -608,6 +608,14 @@ dialog.fiche[open]{display:flex}
 .pgfr .leg a,.pglink,.pgd.add,.pgtb[aria-expanded=true]{color:light-dark(var(--sea),#7fd3cf)}
 
 .pgwhy{display:block;font-size:12.5px;line-height:1.35;opacity:.92;margin-top:4px}
+
+/* invitation au profil (programme vide tant que le profil n'est pas fait) */
+#pinv{display:none}#v-programme.noprof #pinv{display:block}#v-programme.noprof>.pg{display:none}
+.pgiv{max-width:720px;margin:0 auto;padding:12px 16px 24px}
+.pgivi{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/2;background:#0b4f57}.pgivi img{width:100%;height:100%;object-fit:cover;display:block}
+.pgivi .pgcr{position:absolute;right:10px;bottom:8px;font-size:11px;color:#fff;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.pgivb{padding:16px 4px 0;display:grid;gap:10px}.pgivb h2{margin:0;font-size:28px;line-height:1.15}.pgivb p{margin:0}.pgivb .stk{color:#c98a00}
+.pgivb .btn.go{min-height:52px;font-size:17px}
 /* ---------- Lieux : carnet ---------- */
 #v-lieux{--paper:light-dark(#fbf6ea,#1d2427);--paper2:light-dark(#f3e9d2,#263034);--ink2:light-dark(#3b3226,#efe6d4);--tape:light-dark(rgba(242,183,5,.55),rgba(242,183,5,.4));max-width:980px;margin:0 auto}
 .lxhand{font-family:Caveat,'Segoe Print','Comic Sans MS',cursive;font-weight:700;letter-spacing:.2px}
@@ -969,6 +977,7 @@ dialog.fiche[open]{display:flex}
 <div class="rainbar" id="rainbar" hidden><div><b>Mode pluie activé.</b> Les lieux à l'abri passent en premier. Rivières et sentiers sont signalés : <b>une crue peut arriver d'un coup s'il pleut sur les hauteurs, même sous un ciel bleu.</b></div><button class="btn" id="rainoff">Désactiver</button></div>
 <section class="view" id="v-accueil"></section>
 <section class="view" id="v-programme">
+ <div id="pinv"></div>
  <div class="pg">
   <header class="pghero">
    <div class="pgimg" id="dhimg"></div>
@@ -1569,7 +1578,7 @@ function copyText(x,what){const done=()=>toast(what+' copié : colle-le dans un 
 const HEAD='Gwada, carnet de route : mon programme en Guadeloupe\n(temps de route estimés, à vérifier avec les liens d\'itinéraire)\n\n';
 $('cpday').onclick=()=>copyText(HEAD+dayText(curDay()),'Le '+dayLabel(curDay()));
 $('cpall').onclick=()=>copyText(HEAD+plan.days.filter(d=>d.steps.length).map(dayText).join('\n'),'Ton programme');
-function addTo(id,dayId){const d=plan.days.find(x=>x.id===dayId);if(!d)return;if(d.steps.some(s=>s.id===id))return toast('Déjà au '+dayLabel(d));d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
+function addTo(id,dayId){if(!progGate([id]))return;const d=plan.days.find(x=>x.id===dayId);if(!d)return;if(d.steps.some(s=>s.id===id))return toast('Déjà au '+dayLabel(d));d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
 function picker(){const d=curDay(),last=d.steps.length?byId(d.steps[d.steps.length-1].id):home(baseOf(d)),sh=$('sheet');
   const rows=q=>P.filter(p=>!d.steps.some(s=>s.id===p.id)&&!isDone(p.id)&&!hideReason(p)&&(!q||(p.nom+' '+p.lieu).toLowerCase().includes(q))).map(p=>[p,last&&last.lat&&p.lat?km(last,p):null]).sort((a,b)=>(a[1]??999)-(b[1]??999)||match(b[0])-match(a[0])).slice(0,40);
   const draw=()=>{const q=$('pq').value.trim().toLowerCase();$('plist').innerHTML=rows(q).map(([p,k])=>`<div class="card"><div class="ico" data-th>${thumb(p)}${favBtn(p)}</div><div><h3>${esc(p.nom)}</h3><div class="meta">${k!=null?'<b>'+Math.round(k*1.35)+' km</b> · ':''}${esc(p.lieu||p.ile)} · ${esc(p.duree)} · Pour toi ${match(p)} %${pluie?' · '+RAINTXT[rainOf(p)][0]:''}</div></div><button class="btn sea" data-id="${p.id}">Ajouter</button></div>`).join('');
@@ -2001,6 +2010,13 @@ function story(n){
 }
 /* profil réalisé = parcours terminé ou fermé (les choix ★ complètent) ; les anciens profils terminés ont prefs.coeurs */
 function profDone(){const v=store.get('profok',null);return v!=null?!!v:!!(store.get('prefs2',null)||{}).coeurs}
+/* avant le profil, pas de programme : ajouter un lieu invite à faire le profil, et le lieu est gardé en favori */
+function progGate(ids){if(profDone())return true;let n=0;ids.forEach(id=>{if(!fav.has(id)){fav.add(id);n++}});store.set('fav',[...fav]);profInvite(n?ids.length:0);return false}
+function profInvite(kept){const sh=$('sheet');if(sh.open)sh.close();
+  sh.innerHTML=`<div class="body"><h2 style="margin:0 0 8px">D'abord, ton profil</h2>
+   <p style="margin:0">Ton programme se construit à partir de ton profil : 6 petites questions, une minute.${kept?` ${kept>1?'Ces lieux sont gardés':'Ce lieu est gardé'} dans tes favoris : tu pourras ${kept>1?'les':'l\'y'} ajouter ensuite.`:''}</p>
+   <div class="row" style="margin-top:14px"><button class="btn go" id="pingo">Faire mon profil</button><button class="btn" id="pinx">Plus tard</button></div></div>`;
+  $('pinx').onclick=()=>sh.close();$('pingo').onclick=()=>{sh.close();location.hash='profil'};sh.showModal()}
 function stSave(){if(!prefs.coeurs)prefs.coeurs=coeurs();store.set('prefs2',prefs);store.set('profok',true);renderQ();refresh();setNbDays(prefs.nbj||NBDEF(),true)}
 /* ✕ : on garde les réponses données ; le reste vaut les choix recommandés ★ (ou le profil déjà enregistré) */
 function stClose(){const first=stFirst;stSave();revealView(1);
@@ -2251,7 +2267,7 @@ function cNearSet(src,quiet){if(src==='home'){const h=uniqBases()[0];if(!h)retur
   if(!navigator.geolocation)return toast('Localisation indisponible sur cet appareil');toast('Recherche de ta position…');
   navigator.geolocation.getCurrentPosition(g=>{const a=g.coords.latitude,b=g.coords.longitude;if(!(a>15.8&&a<16.56&&b>-61.9&&b<-60.95))return toast('Ta position est hors de la Guadeloupe');cNear={lat:a,lon:b,src:'gps'};cAfterNear()},()=>toast('Position refusée ou introuvable'),{enableHighAccuracy:true,timeout:15000})}
 function cAfterNear(){cSel=null;cRoutes();cBottom();cPins();const d=.05;cFit([cNear,...cList().slice(0,6),{lat:cNear.lat+d,lon:cNear.lon+d},{lat:cNear.lat-d,lon:cNear.lon-d}])}
-function cBalAdd(i){const x=BALADES[i],sh=$('sheet');
+function cBalAdd(i){const x=BALADES[i],sh=$('sheet');if(!progGate(x.s))return;
   sh.innerHTML=`<div class="body"><div class="dh"><h2 id="sname">Ajouter la balade</h2><button class="btn" id="rclose">Fermer</button></div><p style="margin-top:0"><b>${esc(x.n)}</b> · ${x.s.length} étapes. Choisis le jour : les étapes s'ajoutent à la fin de ce jour, tu pourras les réordonner dans le programme.</p>
    <div class="opts">${plan.days.map(d=>`<button type="button" class="opt" data-d="${d.id}"><b>${dayLabel(d)}</b><span>${d.steps.length} étape${d.steps.length>1?'s':''} déjà prévue${d.steps.length>1?'s':''}</span></button>`).join('')}</div></div>`;
   $('rclose').onclick=()=>sh.close();
@@ -2531,6 +2547,10 @@ function whyLine(p,d,x){const k=kindOf(dIdx(d)),w=prefs.interets||DEF.interets,g
   if(H&&H.cat==='home'&&!H.virt&&p.lat){const t=tmin(H,p);o.push(t<=5?'à côté du logement':'≈ '+dur(t)+' du logement')}
   return o.join(' · ')}
 renderDay=function(){
+  {const np=!profDone();$('v-programme').classList.toggle('noprof',np);if(np){$('pinv').innerHTML=`<div class="pgiv"><div class="pgivi"><img src="img/h/26.jpg" alt=""><span class="pgcr">Image générée par IA</span></div>
+    <div class="pgivb"><p class="stk">Ton programme</p><h2>Ton programme t'attend</h2><p>Réponds à 6 petites questions, en une minute, et le carnet construit un programme jour par jour à ta mesure : tes envies, ton rythme, ton logement, la durée du séjour.</p>
+    <button type="button" class="btn go" id="pinvgo">Faire mon profil</button><button type="button" class="pglink" id="pinvfast">Pas le temps ? Programme avec les choix recommandés ★</button></div></div>`;
+    $('pinvgo').onclick=()=>location.hash='profil';$('pinvfast').onclick=()=>{stSave();renderDay();scrollTo(0,0);toast('Programme calculé avec les choix recommandés ★ · modifiable dans Profil')};return}}
   if(!plan.days.some(d=>d.id===day))day=plan.days[0].id;
   const d=curDay(),T=timeline(d),L=T.L.map(x=>x.p),N=plan.days.length,i=dIdx(d),dow=dowOf(d),tid=todayId();T.L.forEach(x=>x.hi=hourIssue(x,dow));
   const sun=sunTimes(pgDate(d)),isl=pgIsl(L),main=pgMain(L);
@@ -2913,7 +2933,7 @@ function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMed
   const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';st.appendChild(h)}
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
-function lxPlace(ids){const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
+function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
     const B=plan.days.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
     if(B.length){const m=Math.min(...B.map(x=>km(x.b,p)));d=B.filter(x=>km(x.b,p)<=m+3).sort((a,b)=>a.d.steps.length-b.d.steps.length)[0].d}
     else d=plan.days.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
@@ -2930,7 +2950,7 @@ function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;
 function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],c=$('lxdeck').querySelector('.lxcard[data-k="0"]');
   if(a==='yes'){fav.add(p.id);store.set('fav',[...fav]);k.kept++;k.K.push(p.id)}
   else if(a==='no'){lxPass.add(p.id);store.set('lxpass',[...lxPass]);k.skip++}
-  else{const dd=$('lxdday')?$('lxdday').value:lxTarget();store.set('lxday',dd);addTo(p.id,dd);k.prog++}
+  else if(!progGate([p.id])){k.kept++;k.K.push(p.id)}else{const dd=$('lxdday')?$('lxdday').value:lxTarget();store.set('lxday',dd);addTo(p.id,dd);k.prog++}
   k.i++;if(c){c.style.setProperty('--'+a,1);c.classList.add('fl-'+a);setTimeout(lxDeckDraw,230)}else lxDeckDraw()}
 
 /* ---------- coup de foudre : pile visible, glisser « Ici et maintenant », bloc Accueil ---------- */
@@ -3085,7 +3105,8 @@ addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 /* toucher l'onglet déjà ouvert ramène aussi en haut */
 document.querySelectorAll('nav.tabs a').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')===location.hash||(!location.hash&&a.dataset.v==='accueil'))scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
 addEventListener('claude:export',e=>e.detail.setRows('#llist',P.map(p=>({Nom:p.nom,Catégorie:p.catL,Île:p.ile,Commune:p.lieu,Tarif:p.tarif,Durée:p.duree,'Note Marc':p.note,'Jours (ton programme)':daysOf(p.id).join(' '),'Jours (proposition de Marc)':p.jours.join(' '),GPS:p.lat?ll(p):'','Précision GPS':p.gc?GCL[p.gc][0]:'',Itinéraire:p.lat?dirUrl(p):'',Site:p.url,'Lien conseillé':p.alt,Favori:fav.has(p.id)?'oui':'','Par temps de pluie':RAINTXT[rainOf(p)][0],Horaires:hoursOf(p).t,Téléphone:(CT[p.id]?.tel||[]).join(' / '),'Site officiel':CT[p.id]?.web||'','Moyenne web':avg(webR(p))||''}))));
-renderDay();renderList();renderFav();renderQ();renderVal();sugBar();route();$('psum').textContent=$('psum2').textContent=profSummary();$('pedit').onclick=()=>location.hash='profil';if(store.get('profd',false))$('profd').open=true;$('rain').onclick=()=>{setRain(!pluie);toast(pluie?'Mode pluie activé':'Mode pluie désactivé')};$('rainoff').onclick=()=>setRain(false);$('rainday').onclick=()=>setRain(!pluie);setRain(pluie);if(!plan.rep&&!plan.days.some(d=>d.mod||d.base||d.auto))setNbDays(prefs.nbj||NBDEF(),true),undoMsg='',undoPlan=null,renderDay();
+renderDay();renderList();renderFav();renderQ();renderVal();sugBar();route();$('psum').textContent=$('psum2').textContent=profSummary();$('pedit').onclick=()=>location.hash='profil';if(store.get('profd',false))$('profd').open=true;$('rain').onclick=()=>{setRain(!pluie);toast(pluie?'Mode pluie activé':'Mode pluie désactivé')};$('rainoff').onclick=()=>setRain(false);$('rainday').onclick=()=>setRain(!pluie);setRain(pluie);if(!profDone()){if(!plan.days.some(d=>d.mod||d.base||d.steps.some(s=>s.lock||isDone(s.id)))){plan.days.forEach(d=>{d.steps=[];d.auto=false});store.set('plan1',plan)}renderDay()}
+ else if(!plan.rep&&!plan.days.some(d=>d.mod||d.base||d.auto))setNbDays(prefs.nbj||NBDEF(),true),undoMsg='',undoPlan=null,renderDay();
  if(firstRun){wzQuiet=1;wizard(0);wzQuiet=0}
 }
 </script>
