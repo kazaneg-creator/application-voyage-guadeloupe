@@ -48,12 +48,20 @@ $('lmbtn').onclick=()=>{lmOn=!lmOn;$('lmbtn').setAttribute('aria-pressed',lmOn);
 $('lmloc').onclick=()=>{if(!navigator.geolocation)return toast('Localisation indisponible');navigator.geolocation.getCurrentPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];if(LMME)LMME.remove();LMME=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#1f73c2',fillOpacity:1}).addTo(LM).bindPopup('Vous êtes ici').openPopup();LM.setView(ll,13)},()=>toast('Position refusée ou introuvable'),{enableHighAccuracy:true,timeout:10000})};
 function downloadFile(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 let deferredInstall=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('instbtn').hidden=false});
-$('instbtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('instbtn').hidden=true};
-addEventListener('appinstalled',()=>toast('Application installée'));
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instState(){const b=$('instbtn');if(!b)return;b.hidden=false;if(isStandalone()){b.textContent='✓ Application installée sur ce téléphone';b.disabled=true;b.classList.remove('go')}}
+function instHelp(){const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+  const t=ios?'<ol><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut), en bas ou en haut de l\'écran.</li><li>Fais défiler et choisis <b>« Sur l\'écran d\'accueil »</b>.</li><li>Touche <b>« Ajouter »</b> : l\'icône Gwada apparaît sur ton écran d\'accueil.</li></ol><p class="mute">Sur iPhone, cette option se trouve dans Safari (et dans les navigateurs récents qui proposent « Partager »).</p>'
+   :and?'<ol><li>Touche le menu <b>⋮</b> en haut à droite du navigateur.</li><li>Choisis <b>« Installer l\'application »</b> ou <b>« Ajouter à l\'écran d\'accueil »</b>.</li><li>Confirme : l\'icône Gwada apparaît sur ton écran d\'accueil.</li></ol><p class="mute">Si l\'option n\'apparaît pas, l\'application est peut-être déjà installée : cherche l\'icône Gwada parmi tes applications.</p>'
+   :'<ol><li>Dans Chrome ou Edge, clique sur l\'icône d\'installation à droite de la barre d\'adresse (un écran avec une flèche).</li><li>Ou ouvre le menu ⋮ puis « Installer Gwada… » / « Applications → Installer ce site ».</li></ol><p class="mute">Sur téléphone, ouvre cette page dans le navigateur du téléphone pour l\'installer.</p>';
+  const d=$('sheet');d.innerHTML=`<div class="body"><h2>Installer l'application</h2>${t}<button class="btn go" id="cl">J'ai compris</button></div>`;$('cl').onclick=()=>d.close();d.showModal()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;instState()});
+$('instbtn').onclick=async()=>{if(isStandalone())return;if(!deferredInstall)return instHelp();deferredInstall.prompt();const c=await deferredInstall.userChoice;deferredInstall=null;if(c&&c.outcome==='dismissed')toast('Installation annulée : tu peux réessayer à tout moment')};
+addEventListener('appinstalled',()=>{toast('Application installée');deferredInstall=null;setTimeout(instState,300)});
+instState();
 addEventListener('offline',()=>toast('Hors connexion : l\'application continue de fonctionner'));
 addEventListener('online',()=>toast('Connexion retrouvée'));
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête : rouvre l\'application')})}}).catch(()=>{}));
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version installée : elle s\'affichera à la prochaine ouverture')})}}).catch(()=>{}));
 '''
 rep('/* ---------- fiche ---------- */', JS + '\n/* ---------- fiche ---------- */')
 
@@ -65,7 +73,7 @@ S = S.replace('Copier la trace GPX du jour', 'Télécharger la trace GPX du jour
 # ---- aide à l'installation dans Pratique ----
 rep('<!--pwa-install-->', '''<section class="ptinst"><span class="pti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg></span><h2>Installer sur mon téléphone</h2>
     <p>Une fois installée, l'application s'ouvre depuis l'écran d'accueil et fonctionne <b>sans connexion</b> : programme, fiches, carte simplifiée, horaires et images. La carte détaillée garde les zones déjà consultées.</p>
-    <button class="btn go" id="instbtn" hidden>Installer l'application</button>
+    <button class="btn go" id="instbtn">Installer l'application</button>
     <ul><li><b>iPhone (Safari) :</b> bouton Partager, puis « Sur l'écran d'accueil ».</li><li><b>Android (Chrome) :</b> menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ul>
     <p style="font-size:13px;margin-top:6px">Conseil : ouvre une fois la carte détaillée sur les zones du séjour avec le wifi de l'hébergement, pour les garder hors connexion.</p></section>''')
 open(F, 'w').write(S)
@@ -94,7 +102,8 @@ const MAX_TILES = 2500;   // tuiles consultées gardées hors ligne (environ 40 
 const CORE = {json.dumps(['./'] + files, ensure_ascii=False)};
 
 self.addEventListener('install', e => {{
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  // cache: 'reload' : prendre les fichiers sur le serveur, pas dans le cache HTTP du navigateur (sinon une ancienne page peut être gardée)
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {{ cache: 'reload' }})))).then(() => self.skipWaiting()));
 }});
 self.addEventListener('activate', e => {{
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== TILES).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -116,6 +125,20 @@ self.addEventListener('fetch', e => {{
     return;
   }}
   if (url.origin !== location.origin) return;
+  if (req.mode === 'navigate') {{
+    // page : d'abord le réseau (version la plus récente), sinon la copie hors ligne
+    // au-delà de 4 s (réseau faible), on affiche la copie hors ligne
+    e.respondWith((async () => {{
+      try {{
+        const res = await Promise.race([fetch(req, {{ cache: 'no-cache' }}), new Promise((_, no) => setTimeout(no, 4000))]);
+        if (res.ok) {{ const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }}
+        return res;
+      }} catch (err) {{
+        return (await caches.match('./index.html', {{ ignoreSearch: true }})) || (await caches.match('./')) || Response.error();
+      }}
+    }})());
+    return;
+  }}
   e.respondWith(caches.match(req, {{ ignoreSearch: true }}).then(hit => hit || fetch(req).then(res => {{
     if (res.ok) {{ const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }}
     return res;
