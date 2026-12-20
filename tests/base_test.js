@@ -33,9 +33,9 @@ console.log('undo button?',!!await p.$('#undo'));
 // copy text
 console.log(await p.evaluate(()=>document.querySelector('#dlist').innerText.slice(0,900)));
 // fiche done button from Lieux
-await p.goto(U+'#lieux');await p.waitForTimeout(200);await p.fill('#q','ACTe');await p.waitForTimeout(200);await p.click('#llist .open');await p.waitForTimeout(200);await p.click('#sdone');await p.waitForTimeout(200);await p.screenshot({path:'b5.png'});await p.keyboard.press('Escape');
+await p.goto(U+'#lieux');await p.waitForTimeout(200);await p.fill('#lxq','ACTe');await p.press('#lxq','Enter');await p.waitForTimeout(200);await p.click('#lxboard .polb');await p.waitForTimeout(200);await p.click('#sdone');await p.waitForTimeout(200);await p.screenshot({path:'b5.png'});await p.keyboard.press('Escape');
 console.log('done now',Object.keys(await LS('done')));
-await p.goto(U+'#lieux');await p.waitForTimeout(300);await p.fill('#q','ACTe');await p.waitForTimeout(200);await p.screenshot({path:'b6.png'});
+await p.goto(U+'#lieux');await p.waitForTimeout(300);await p.fill('#lxq','ACTe');await p.press('#lxq','Enter');await p.waitForTimeout(200);await p.screenshot({path:'b6.png'});
 // reload persistence
 await p.goto(U+'#programme');await p.waitForTimeout(300);console.log('persist base J6:',(await LS('plan1')).days.find(x=>x.id==='J6').base?.n);
 console.log('scrollWidth',await p.evaluate(()=>document.documentElement.scrollWidth),'errors',errs);await b.close()})();

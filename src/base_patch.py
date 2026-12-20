@@ -450,3 +450,11 @@ S = open(F).read()
 # ---- revue du code : tri par prix, tarifs inconnus en fin de liste ----
 rep("s==='prix'?(a,b)=>price(a)-price(b)", "s==='prix'?(a,b)=>(priceOk(b)-priceOk(a))||price(a)-price(b)")
 open(F, 'w').write(S); print('revue ok')
+S = open(F).read()
+# ---- Lieux : ici et maintenant, boussole d'envies, polaroïds, tirage, passeport ----
+_m = _re.search(r'<section class="view" id="v-lieux">.*?</section>', S, _re.S)
+assert _m and S.count('<section class="view" id="v-lieux">') == 1
+S = S[:_m.start()] + open(SP + 'lieux.html').read().rstrip('\n') + S[_m.end():]
+rep("/* ---------- routage ---------- */", open(SP + 'lieux.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'lieux.css').read() + "</style>")
+open(F, 'w').write(S); print('lieux ok')

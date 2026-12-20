@@ -1,0 +1,55 @@
+<section class="view" id="v-lieux">
+ <div class="lxcompat" hidden aria-hidden="true">
+  <div id="lban"></div>
+  <details class="profd" id="profd"><summary>Mon profil</summary><div class="prof"><span id="psum"></span><button class="btn" id="pedit" tabindex="-1">Modifier mon profil</button></div></details>
+  <input type="search" id="q" tabindex="-1" aria-label="Rechercher (ancienne liste)">
+  <button id="favf" tabindex="-1" aria-label="Favoris (ancienne liste)"></button>
+  <div class="sortw"><button id="sortb" tabindex="-1" aria-label="Trier (ancienne liste)"></button><div class="sortm" id="sortm" hidden></div></div>
+  <select id="sort" tabindex="-1" aria-label="Trier (ancienne liste)"><option value="pluie">À l'abri d'abord</option><option value="pref" selected>Recommandés pour toi</option><option value="note">Mieux notés par Marc</option><option value="web">Mieux notés sur le web</option><option value="prix">Prix croissant</option><option value="nom">A → Z</option></select>
+  <div id="icats"></div><div id="lcats"></div><p id="lcount"></p><div id="llist"></div>
+ </div>
+
+ <div class="lxh">
+  <div><p class="lxk">Le carnet des lieux</p><h1 class="lxt">Où aller&nbsp;?</h1></div>
+  <div class="lxhb">
+   <button class="lxpill" id="lxpassb" type="button"></button>
+   <button class="lxplay" id="lxplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2.5" transform="rotate(12 13 11)"/><rect x="4" y="5" width="12" height="16" rx="2.5"/></svg>Tirage</button>
+  </div>
+ </div>
+
+ <article class="lxnow" id="lxnow" aria-live="polite"></article>
+
+ <div class="lxask">
+  <label for="lxq" class="lxhand lxql">Dis-moi ton envie…</label>
+  <div class="lxqw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><input id="lxq" type="search" enterkeyhint="search" autocomplete="off" placeholder="plage calme gratuite près de Deshaies"></div>
+  <div class="lxund" id="lxund" aria-live="polite"></div>
+ </div>
+
+ <section class="lxcomp" aria-labelledby="lxcompt">
+  <h2 class="lxhand lxst" id="lxcompt">Ma boussole d'envies</h2>
+  <div class="lxcw">
+   <div class="lxdial" id="lxdial"></div>
+   <div class="lxsls" id="lxsls"></div>
+  </div>
+ </section>
+
+ <div class="lxicons" id="lxicons" role="group" aria-label="Affiner"></div>
+ <div class="lxisl" id="lxisl"></div>
+
+ <section class="lxres" aria-labelledby="lxcount">
+  <div class="lxrh"><h2 class="lxhand lxst" id="lxcount"></h2>
+   <div class="lxtw"><button class="lxtb" id="lxtoolsb" type="button" aria-expanded="false" aria-controls="lxtools" aria-label="Outils"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+    <div class="lxtools" id="lxtools" hidden>
+     <button class="btn" id="gpxfav" type="button">Copier le GPX des favoris</button>
+     <button class="btn" id="lxunpass" type="button">Remettre les cartes passées</button>
+     <button class="btn" id="lxclear" type="button">Effacer boussole et filtres</button>
+    </div></div>
+  </div>
+  <p class="lxhid" id="lxhid"></p>
+  <div class="lxboard" id="lxboard"></div>
+ </section>
+
+ <section class="lxpass" id="lxpass" aria-labelledby="lxpasst"></section>
+
+ <dialog class="lxdeck" id="lxdeck" aria-labelledby="lxdeckt"></dialog>
+</section>
