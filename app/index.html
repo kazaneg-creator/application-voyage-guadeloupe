@@ -2941,7 +2941,10 @@ function route(){
   document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(v==='carte'&&!drawn.c){renderBig();drawn.c=1}
 }
-addEventListener('hashchange',route);
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+/* toucher l'onglet déjà ouvert ramène aussi en haut */
+document.querySelectorAll('nav.tabs a').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')===location.hash||(!location.hash&&a.dataset.v==='accueil'))scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
 addEventListener('claude:export',e=>e.detail.setRows('#llist',P.map(p=>({Nom:p.nom,Catégorie:p.catL,Île:p.ile,Commune:p.lieu,Tarif:p.tarif,Durée:p.duree,'Note Marc':p.note,'Jours (ton programme)':daysOf(p.id).join(' '),'Jours (proposition de Marc)':p.jours.join(' '),GPS:p.lat?ll(p):'','Précision GPS':p.gc?GCL[p.gc][0]:'',Itinéraire:p.lat?dirUrl(p):'',Site:p.url,'Lien conseillé':p.alt,Favori:fav.has(p.id)?'oui':'','Par temps de pluie':RAINTXT[rainOf(p)][0],Horaires:hoursOf(p).t,Téléphone:(CT[p.id]?.tel||[]).join(' / '),'Site officiel':CT[p.id]?.web||'','Moyenne web':avg(webR(p))||''}))));
 renderDay();renderList();renderFav();renderQ();renderVal();sugBar();route();$('psum').textContent=$('psum2').textContent=profSummary();$('pedit').onclick=()=>location.hash='profil';if(store.get('profd',false))$('profd').open=true;$('rain').onclick=()=>{setRain(!pluie);toast(pluie?'Mode pluie activé':'Mode pluie désactivé')};$('rainoff').onclick=()=>setRain(false);$('rainday').onclick=()=>setRain(!pluie);setRain(pluie);if(!plan.rep&&!plan.days.some(d=>d.mod||d.base||d.auto))setNbDays(prefs.nbj||NBDEF(),true),undoMsg='',undoPlan=null,renderDay();
  if(firstRun){wzQuiet=1;wizard(0);wzQuiet=0}

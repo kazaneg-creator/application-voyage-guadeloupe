@@ -483,3 +483,11 @@ open(F, 'w').write(S); print('restos ok')
 S = open(F).read()
 # ---- logo « Le carnet » en tête de l'Accueil : retiré à la demande de l'utilisateur (20/12/2026) ----
 open(F, 'w').write(S); print('logo ok')
+S = open(F).read()
+# ---- chaque onglet s'ouvre en haut de page (demande de l'utilisateur, 20/12/2026) ----
+rep("addEventListener('hashchange',route);",
+    "if('scrollRestoration' in history)history.scrollRestoration='manual';\n"
+    "addEventListener('hashchange',()=>{route();scrollTo(0,0)});\n"
+    "/* toucher l'onglet déjà ouvert ramène aussi en haut */\n"
+    "document.querySelectorAll('nav.tabs a').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')===location.hash||(!location.hash&&a.dataset.v==='accueil'))scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));")
+open(F, 'w').write(S); print('haut de page ok')
