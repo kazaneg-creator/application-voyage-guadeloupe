@@ -195,3 +195,23 @@ NOTES_NONE.update({
  127: "Note moyenne du club non trouvée (Trip.com compte 322 avis Tripadvisor sans afficher la moyenne).",
  128: "Pas de note : sentier retenu sur la fiche officielle du Parc national.",
  129: "Pas de note : sentier retenu sur la fiche officielle du Parc national."})
+
+# Plages cachées et criques : remplacent l'Anse à la Barque (id 23) à la demande de l'utilisateur (20/12/2026).
+# Relevé par recherche web le 20/12/2026 ; pages sources non ouvertes depuis la session. Aucune note web fiable trouvée.
+_PCJ = "Plage cachée ou crique choisie par l'utilisateur (20/12/2026), à la place de l'Anse à la Barque."
+_PCH = {"t": "Accès libre (site naturel) · de jour, mer calme de préférence", "k": "l", "d": None}
+SUG += [
+ {"id": 130, "nom": "La Douche", "cat": "insolite", "ile": "Grande-Terre", "lieu": "Saint-François (route de la Pointe des Châteaux)", "lat": 16.25302, "lon": -61.22998, "gc": "v",
+  "src": "Overture Maps, plage « La Douche », Pointe des Châteaux", "tarif": "Gratuit", "duree": "1h", "diff": "", "just": _PCJ,
+  "pres": "Petite crique rocheuse sur la route de la Pointe des Châteaux : la houle s'engouffre dans un creux de la roche et retombe en gerbe sur les bassins naturels, d'où son nom. Plus un bassin qu'une plage de baignade, selon plusieurs avis. L'effet « douche » dépend de la houle (environ 1,5 m selon un avis [À VÉRIFIER]) ; par forte mer, rester à distance des vagues. Stationnement à moins de 100 m selon un annuaire de plages. Le lieu n'est plus vraiment secret d'après des visiteurs.",
+  "h": _PCH, "r": []},
+ {"id": 131, "nom": "Plage de Pointe Sable", "cat": "plage", "ile": "Grande-Terre", "lieu": "Port-Louis (sud du bourg, bord du Grand Cul-de-Sac marin)", "lat": 16.38943, "lon": -61.51245, "gc": "p",
+  "src": "Overture Maps, plage « Pointe Sable » (commune de Port-Louis)", "tarif": "Gratuit", "duree": "1/2 journée", "diff": "Modéré", "just": _PCJ,
+  "pres": "Plage isolée au sud de Port-Louis, au bord du Grand Cul-de-Sac marin, où la mer est calme. On l'atteint à pied par un sentier littoral depuis Port-Louis qui longe plusieurs petites plages (Visorando, « De Port-Louis à Pointe Sable de Bar ») ; vers la fin, le sentier est peu marqué et envahi par la végétation. Partir à marée basse est conseillé pour un sentier voisin. Une sortie en bateau y est aussi proposée au départ du Gosier selon l'office de tourisme [À VÉRIFIER]. Aucun service sur place : eau et chaussures fermées. Distance et durée de marche [À VÉRIFIER].",
+  "h": _PCH, "r": []},
+ {"id": 132, "nom": "Anse Castalia", "cat": "plage", "ile": "Grande-Terre", "lieu": "Anse-Bertrand (côte nord, route de la Pointe de la Grande Vigie)", "lat": 16.4909, "lon": -61.48944, "gc": "p",
+  "src": "Overture Maps (OpenStreetMap), baie « Anse Castalia » : le point marque l'anse, pas le départ du sentier [À VÉRIFIER]", "tarif": "Gratuit", "duree": "2h", "diff": "Difficile", "just": _PCJ,
+  "pres": "Crique secrète au pied des falaises du nord de la Grande-Terre, au nord-est d'Anse-Bertrand. L'accès est sportif : environ 10 min de marche puis une descente raide, en partie à l'aide d'une corde, selon des visiteurs ; baskets et temps sec indispensables. Baignade déconseillée : un blog la dit interdite par arrêté (non retrouvé [À VÉRIFIER]) et tous parlent de courants forts et de vagues imprévisibles. À admirer plutôt qu'à nager. Une boucle d'environ 12 km depuis Anse-Bertrand passe aussi par l'anse (Komoot).",
+  "h": _PCH, "r": []},
+]
+NOTES_NONE.update({130: "Aucune note fiable trouvée (avis épars sur Mapstr et Wanderlog).", 131: "Aucune note trouvée.", 132: "Aucune note fiable trouvée."})
