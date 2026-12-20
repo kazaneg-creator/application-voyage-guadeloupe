@@ -2864,6 +2864,11 @@ renderVal=function(){const all=Object.values(VALISE).flat(),n=all.filter(x=>vdon
     return `<article class="ptbag${d===v.length?' full':''}"><h3><span class="pti"><svg viewBox="0 0 24 24" aria-hidden="true">${PTVI[k]||''}</svg></span>${esc(k)}<small>${d}/${v.length}</small></h3>`+v.map((x,i)=>`<label class="chk ${vdone.has(x)?'done':''}"><input type="checkbox" id="v-${k.slice(0,3)}-${i}" data-x="${esc(x)}" ${vdone.has(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')+'</article>'}).join('');
   $('valise').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?vdone.add(c.dataset.x):vdone.delete(c.dataset.x);store.set('valise',[...vdone]);const id=c.id;renderVal();const nc=$(id);if(nc)nc.focus()})};
 renderFood();
+/* sommaire : défiler jusqu'à la rubrique sans changer l'adresse (sinon le routage des onglets renvoie à l'Accueil) */
+document.querySelectorAll('.ptnav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;
+  const top=document.querySelector('nav.tabs'),off=top&&getComputedStyle(top).position==='sticky'&&top.getBoundingClientRect().top<=0?top.offsetHeight:0;
+  scrollTo({top:t.getBoundingClientRect().top+scrollY-off-12,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  const h=t.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}));
 
 /* ---------- routage ---------- */
 const VIEWS=['accueil','profil','carte','programme','lieux','plus'];let drawn={};
