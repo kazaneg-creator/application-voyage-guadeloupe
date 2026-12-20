@@ -1,7 +1,7 @@
 /* ---------- profil : récit plein écran + carte d'embarquement ---------- */
 const PQ=k=>QS.find(q=>q.k===k);
 const PLAB=(k,v)=>{const o=(PQ(k).o.find(o=>o[0]===(v??prefs[k]))||PQ(k).o[0]);return o[1]};
-const STIMG={famille:105,couple:37,amis:64,solo:24,doux:42,sportif:51,serre:29,confort:61,calme:28,equilibre:33,intense:22,mer:108,rando:46,gout:59,cult:66};
+const STIMG={famille:2,couple:37,amis:64,solo:24,doux:42,sportif:51,serre:29,confort:61,calme:28,equilibre:33,intense:22,mer:108,rando:46,gout:59,cult:66};
 const STIMGK={physique:{moyen:49},budget:{moyen:2}};
 const imgOf=id=>IMG[id]?IMG[id][0][0]:'';
 const tileImg=(k,v)=>imgOf((STIMGK[k]&&STIMGK[k][v])||STIMG[v]);

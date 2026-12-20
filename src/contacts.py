@@ -24,4 +24,10 @@ CT = {
  106: dict(tel=['+590 590 23 78 23', '+590 590 23 55 55'], web='http://www.damoiseau.com/', k='o', n="deux numéros selon les sources"),
  107: dict(tel=['+590 690 74 62 02'], web='https://linktr.ee/rhumreimonenq', k='o'),
  109: dict(tel=['+590 690 99 43 71'], web='http://www.oseverin.com/', k='o', n="numéro et site du restaurant O' Séverin, sur le domaine"),
+ 133: dict(web='http://www.rhumlongueteau.fr', k='o'),
+ 139: dict(web='https://www.shelltonewhaleproject.org/en/', k='o'),
+ 140: dict(tel=['+590 590 28 85 45'], n="numéro tiré d'un annuaire (Wanderlog)"),
+ 141: dict(tel=['+590 590 84 85 75'], web='https://lakazdudouanier.com/', k='o'),
+ 143: dict(tel=['+590 590 28 43 18'], web='http://mbasf.fr/', k='o'),
+ 145: dict(web='https://www.lesbalancoires.com', k='o'),
 }
