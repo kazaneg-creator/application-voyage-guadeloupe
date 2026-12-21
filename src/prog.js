@@ -183,3 +183,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('details.stm'))docume
 addEventListener('keydown',e=>{if(e.key!=='Escape'||document.body.dataset.v!=='programme'||$('sheet').open)return;
   if(!$('dpanel').hidden){$('dpanel').hidden=true;$('dnum').setAttribute('aria-expanded','false');$('dnum').focus()}
   document.querySelectorAll('#dlist details.stm[open]').forEach(x=>{x.open=false;x.querySelector('summary').focus()})});
+
+/* jour affiché à l'ouverture du Programme (bouton de l'Accueil, onglet, fin du profil) :
+   le jour d'aujourd'hui pendant le séjour, sinon le jour 1 (pas de date, séjour pas commencé ou terminé).
+   Ouvrir une fiche ne quitte pas le Programme (fenêtre par-dessus) : on garde le jour regardé.
+   Retour depuis la carte du jour en plein écran : on garde aussi le jour regardé. */
+function pgDefDay(){return todayId()||plan.days[0]?.id}
+let pgKeep=0;
+addEventListener('hashchange',e=>{if(location.hash!=='#programme')return;const from=(e.oldURL||'').split('#')[1]||'';
+  if(cFoc||Date.now()-pgKeep<1500||from==='programme'){pgKeep=0;return}
+  const t=pgDefDay();if(t&&t!==day){day=t;store.set('day',day);if(profDone())renderDay()}});
+if(location.hash==='#programme'){const t=pgDefDay();if(t){day=t;store.set('day',day)}}

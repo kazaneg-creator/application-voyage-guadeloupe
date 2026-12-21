@@ -1866,7 +1866,7 @@ function renderHome(){
   const web=ok.filter(p=>avg(webR(p))).sort((a,b)=>avg(webR(b))-avg(webR(a))||webR(b).length-webR(a).length).slice(0,10);
   $('v-accueil').innerHTML=`<div class="hhero" id="hhero">${HERO.map((id,k)=>{const p=byId(id);return `<figure class="hs${k===hIdx?' on':''}" data-k="${k}"><img src="${hImg(id)}" alt="${esc(p?p.nom:'')}" ${k?'loading="lazy"':'fetchpriority="high"'} decoding="async"></figure>`}).join('')}
    <div class="hov"><p class="hkick">Carnet de route</p><h1>Guadeloupe</h1><p class="hsub">Grande-Terre, Basse-Terre, Les Saintes, Marie-Galante et La Désirade · ${P.length} adresses</p>
-    <div class="hbtns">${saved?'<a class="btn go" href="#programme">Voir mon programme</a><a class="btn ghost" href="#profil">Mon profil</a>':'<a class="btn go" href="#profil">Préparer mon voyage</a><a class="btn ghost" href="#lieux">Explorer les lieux</a>'}</div>
+    <div class="hbtns">${saved?'<a class="btn go" href="#programme">'+(todayId()?'Voir ma journée · '+dayLabel(plan.days.find(d=>d.id===todayId())):'Voir mon programme')+'</a><a class="btn ghost" href="#profil">Mon profil</a>':'<a class="btn go" href="#profil">Préparer mon voyage</a><a class="btn ghost" href="#lieux">Explorer les lieux</a>'}</div>
     <div class="hfoot"><button class="hcap" id="hcap"></button><div class="hdots" role="tablist" aria-label="Images">${HERO.map((id,k)=>`<button role="tab" aria-label="Image ${k+1}" aria-selected="${k===hIdx}" data-k="${k}"></button>`).join('')}</div></div></div></div>
   <div class="hsec"><h2>Les îles et les îlets</h2><div class="hisl">${HISLES.map(([n,id,t])=>`<button class="hil" data-i="${n}">${isleImg(id)}<span><b>${n}</b><small>${t}</small><em>${P.filter(p=>p.ile===n).length} lieux</em></span></button>`).join('')}</div>
    </div>
@@ -2336,7 +2336,7 @@ function cFocHome(){const d=cFocDay();return d?home(baseOf(d)):null}
 function cFocPts(){const d=cFocDay();return d?[cFocHome(),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat):[]}
 function cFocOpen(id){if(!cFoc)cFocSv={CL:{...CL},cDay,cBal};cFoc=id;Object.assign(CL,{prog:true,bal:false,near:false,amb:false});cBal=-1;cDay=id;cIsl=cIslL=null;cSel=null;
   document.body.classList.add('cfoc');if(location.hash!=='#carte')location.hash='carte';let n=0;const go=()=>{if($('bigmap').querySelector('svg'))cFocDraw();else if(n++<40)setTimeout(go,60)};setTimeout(go,60)}
-function cFocEnd(){if(!cFoc)return;day=cFoc;store.set('day',day);try{renderDay()}catch(e){}Object.assign(CL,cFocSv.CL);cDay=cFocSv.cDay;cBal=cFocSv.cBal;cFoc=null;cSel=null;document.body.classList.remove('cfoc');$('cfh')?.remove();$('cfre')?.remove()}
+function cFocEnd(){if(!cFoc)return;pgKeep=Date.now();day=cFoc;store.set('day',day);try{renderDay()}catch(e){}Object.assign(CL,cFocSv.CL);cDay=cFocSv.cDay;cBal=cFocSv.cBal;cFoc=null;cSel=null;document.body.classList.remove('cfoc');$('cfh')?.remove();$('cfre')?.remove()}
 function cFocGo(id){cFoc=cDay=id;cSel=null;day=id;store.set('day',day);cFocDraw()}
 function cFocDraw(){const m=$('bigmap'),d=cFocDay();if(!m||!d)return;const i=plan.days.indexOf(d),T=timeline(d),n=T.L.filter(x=>x.p.lat).length,dt=dateOf(d);
   let h=$('cfh');if(!h){h=document.createElement('div');h.className='cfh';h.id='cfh';m.appendChild(h);const b=document.createElement('button');b.type='button';b.className='cbtn cfre';b.id='cfre';b.setAttribute('aria-label','Revoir toute la journée');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';b.onclick=()=>cFit(cFocPts(),1);m.appendChild(b)}
@@ -2702,6 +2702,17 @@ document.addEventListener('click',e=>{if(!e.target.closest('details.stm'))docume
 addEventListener('keydown',e=>{if(e.key!=='Escape'||document.body.dataset.v!=='programme'||$('sheet').open)return;
   if(!$('dpanel').hidden){$('dpanel').hidden=true;$('dnum').setAttribute('aria-expanded','false');$('dnum').focus()}
   document.querySelectorAll('#dlist details.stm[open]').forEach(x=>{x.open=false;x.querySelector('summary').focus()})});
+
+/* jour affiché à l'ouverture du Programme (bouton de l'Accueil, onglet, fin du profil) :
+   le jour d'aujourd'hui pendant le séjour, sinon le jour 1 (pas de date, séjour pas commencé ou terminé).
+   Ouvrir une fiche ne quitte pas le Programme (fenêtre par-dessus) : on garde le jour regardé.
+   Retour depuis la carte du jour en plein écran : on garde aussi le jour regardé. */
+function pgDefDay(){return todayId()||plan.days[0]?.id}
+let pgKeep=0;
+addEventListener('hashchange',e=>{if(location.hash!=='#programme')return;const from=(e.oldURL||'').split('#')[1]||'';
+  if(cFoc||Date.now()-pgKeep<1500||from==='programme'){pgKeep=0;return}
+  const t=pgDefDay();if(t&&t!==day){day=t;store.set('day',day);if(profDone())renderDay()}});
+if(location.hash==='#programme'){const t=pgDefDay();if(t){day=t;store.set('day',day)}}
 
 /* ---------- Lieux : ici et maintenant, boussole d'envies, polaroïds, tirage, passeport ---------- */
 const LXN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
