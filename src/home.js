@@ -21,7 +21,7 @@ function renderHome(){
   <div class="hsec"><h2>Les îles et les îlets</h2><div class="hisl">${HISLES.map(([n,id,t])=>`<button class="hil" data-i="${n}">${isleImg(id)}<span><b>${n}</b><small>${t}</small><em>${P.filter(p=>p.ile===n).length} lieux</em></span></button>`).join('')}</div>
    </div>
   <div class="hsec"><div class="hh"><h2>Les incontournables de Marc</h2><a href="#lieux" id="htopall">Tout voir</a></div><p class="mute hnote">Les 5 étoiles de Marc, classées selon votre profil</p><div class="hrow">${top.map(p=>hCard(p,`<span class="stars" aria-label="5 étoiles sur 5">★★★★★</span>`)).join('')}</div></div>
-  <div class="hsec"><div class="hh"><h2>Les mieux notées sur le web</h2></div><p class="mute hnote">Moyenne des notes trouvées sur Internet (relevé du 19/12/2026).</p><div class="hrow">${web.map(p=>hCard(p,webTag(p))).join('')}</div></div>
+  <div class="hsec"><div class="hh"><h2>Les mieux notées sur le web</h2></div><p class="mute hnote">Moyenne des notes trouvées sur Internet (relevé du 19/12/2026).</p><div class="hrow">${web.map(p=>hCard(p,webTag(p,1))).join('')}</div></div>
   <p class="mute hnote" style="margin-top:18px">Les images sont générées par IA pour illustrer les lieux, sauf les photos transmises pour La Désirade et Petite-Terre. Chaque fiche indique de quoi il s'agit.</p>`;
   bindOpen($('v-accueil'));
   $('v-accueil').querySelectorAll('.hil').forEach(b=>b.onclick=()=>{lisl=b.dataset.i;lcat='';favOnly=false;$('q').value='';renderList();location.hash='lieux';scrollTo(0,0)});

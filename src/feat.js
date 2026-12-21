@@ -9,7 +9,7 @@ const HK={c:['Horaires concordants','abri'],u:['Source unique, non officielle','
 const JN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const avg=r=>r&&r.length?Math.round(r.reduce((a,x)=>a+x.v,0)/r.length*10)/10:0;
 const webR=p=>p.r||WEB[p.id]||[];
-const webTag=p=>{const r=webR(p),a=avg(r);return a?`<span class="wn" title="Moyenne des notes trouvées sur Internet">${String(a).replace('.',',')}<small>/5 web</small></span>`:''};
+const webTag=(p,short)=>{const r=webR(p),a=avg(r);return a?`<span class="wn" title="Moyenne des notes trouvées sur Internet">${String(a).replace('.',',')}<small>/5${short?'':' web'}</small></span>`:''};
 /* date du 1er jour : permet de connaître le jour de la semaine de chaque étape */
 const dowOf=d=>{if(!plan.date)return null;const n=parseInt(d.id.slice(1))-1,t=new Date(plan.date+'T12:00:00');t.setDate(t.getDate()+n);return t.getDay()};
 const dateOf=d=>{if(!plan.date)return '';const n=parseInt(d.id.slice(1))-1,t=new Date(plan.date+'T12:00:00');t.setDate(t.getDate()+n);return t.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
