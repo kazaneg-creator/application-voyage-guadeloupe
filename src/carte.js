@@ -85,7 +85,7 @@ function cPins(){const g=$('cpins'),svg=$('bigmap').querySelector('svg');if(!g||
     Object.values(grid).forEach(a=>{if(a.length===1)out+=pin(a[0]);else{const xs=a.map(pos),x=xs.reduce((s,q)=>s+q[0],0)/a.length,y=xs.reduce((s,q)=>s+q[1],0)/a.length;cl.push(a.map(p=>p.id));
       out+=`<g class="cc" data-cl="${cl.length-1}" transform="translate(${x} ${y}) scale(${k})" tabindex="0" role="button" aria-label="${a.length} lieux, zoomer"><circle r="17" fill="#0b4f57" stroke="#fff" stroke-width="2.5" opacity=".92"/><text text-anchor="middle" dominant-baseline="central">${a.length}</text></g>`}});
     out+=ps.filter(p=>top.has(p.id)&&p.id!==cSel).map(pin).join('');const sp=ps.find(p=>p.id===cSel);if(sp)out+=pin(sp)}
-  const homes=uniqBases().filter(Boolean);out+=homes.map(hh=>{const [x,y]=pj(hh.lon,hh.lat),s=11*k;return `<path class="homepin" d="M${x-s} ${y+s*.9}V${y-s*.1}L${x} ${y-s}L${x+s} ${y-s*.1}V${y+s*.9}Z" fill="#1d2b36" stroke="#fff" stroke-width="${s*.25}"><title>Logement</title></path>`}).join('');
+  const homes=(cFoc?[cFocHome()]:uniqBases()).filter(Boolean);out+=homes.map(hh=>{const [x,y]=pj(hh.lon,hh.lat),s=11*k;return `<path class="homepin" d="M${x-s} ${y+s*.9}V${y-s*.1}L${x} ${y-s}L${x+s} ${y-s*.1}V${y+s*.9}Z" fill="#1d2b36" stroke="#fff" stroke-width="${s*.25}"><title>Logement</title></path>`}).join('');
   if(CL.near&&cNear&&cNear.src==='gps'){const [x,y]=pj(cNear.lon,cNear.lat);out+=`<g transform="translate(${x} ${y}) scale(${k})" class="cme"><circle r="16" fill="#1a73e8" opacity=".18"/><circle r="7" fill="#1a73e8" stroke="#fff" stroke-width="2.5"/></g>`}
   g.innerHTML=out;g._cl=cl}
 /* ---------- liste du carrousel selon le calque actif ---------- */
@@ -99,6 +99,7 @@ function cList(){if(cIslL)return cIslP(cIslL);
 function cCard(p,i){const g=grpOf(p.cat),sub=CL.near&&cNear&&!(CL.bal&&cBal>=0)?('à '+(Math.round(km(cNear,p)*10)/10).toString().replace('.',',')+' km'):match(p)+' % pour toi';
   return `<button type="button" class="ccard${p.id===cSel?' on':''}" data-id="${p.id}"><span class="cim" style="background-image:url(${cImg(p)})">${(CL.bal&&cBal>=0)||(CL.prog&&cDay!=='all')?`<i class="cnum">${i+1}</i>`:''}</span><span class="ctx"><small style="color:${CG[g][1]}">${CG[g][0]}</small><b>${esc(p.nom)}</b><span>${esc(p.lieu||cIsle(p))} · ${sub}</span></span></button>`}
 function cBottom(){const b=$('cbot');if(!b)return;
+  if(cFoc)return cFocBot();
   if(cIsl)return cPost();
   let head='',body='';
   if(CL.bal&&cBal<0){head=`<div class="chd"><b>Balades thématiques</b><span>8 idées de journées avec les lieux du carnet</span></div>`;
@@ -134,7 +135,7 @@ function cPost(){const b=$('cbot'),I=CISL.find(x=>x[1]===cIsl),L=P.filter(p=>cIs
   $('cpisl').onclick=()=>{cIslL=cIsl;cIsl=null;cSel=null;cBottom();cPins();const c=$('ccar');if(c)c.scrollLeft=0}}
 function cIsle0(name){cIsl=name;cIslL=null;cSel=null;cBottom();const rings=CISL.filter(x=>x[1]===name).map(x=>GP[x[0]]).flat();cFit(rings.map(([lon,lat])=>({lon,lat})),1)}
 /* ---------- vue : déplacement animé, cadrage ---------- */
-function cSafe(){const m=$('bigmap'),svg=m.querySelector('svg'),r=svg.getBoundingClientRect(),top=($('ctop')?.getBoundingClientRect().bottom||r.top)-r.top+8,bot=r.bottom-($('cbot')?.getBoundingClientRect().top||r.bottom)+8;return {r,top:Math.max(0,top),bot:Math.max(0,bot)}}
+function cSafe(){const m=$('bigmap'),svg=m.querySelector('svg'),r=svg.getBoundingClientRect(),top=((cFoc?$('cfh'):$('ctop'))?.getBoundingClientRect().bottom||r.top)-r.top+8,bot=r.bottom-($('cbot')?.getBoundingClientRect().top||r.bottom)+8;return {r,top:Math.max(0,top),bot:Math.max(0,bot)}}
 function cAnim(to){const from=cv.slice(),t0=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?0:420;cancelAnimationFrame(cAnim.f);
   const st=t=>{const e=D?1:Math.min(1,(t-t0)/D),q=1-Math.pow(1-e,3);cv=from.map((v,i)=>v+(to[i]-v)*q);cSet();if(e<1)cAnim.f=requestAnimationFrame(st);else cPins()};cAnim.f=requestAnimationFrame(st)}
 function cAspect(){const s=cSafe();return s.r.height/s.r.width}
@@ -214,3 +215,25 @@ addEventListener('resize',()=>{if(document.body.dataset.v==='carte'&&$('bigmap')
 addEventListener('hashchange',()=>{if(location.hash==='#carte'&&drawn.c){cDims();cThemes();cAmb();cRoutes();if(!cIsl)cBottom();setTimeout(cPins,50)}});
 
 function cFocusOn(id){const p=byId(id);if(!p||!p.lat||!$('bigmap').querySelector('svg'))return;cIsl=cIslL=null;cSel=id;cBottom();const s=cSafe(),w=FULL[2]*.22,k=w/s.r.width,[x,y]=pj(p.lon,p.lat);cAnim([x-w/2,y-(s.top+(s.r.height-s.top-s.bot)/2)*k,w,s.r.height*k]);const c=$('cbot').querySelector(`.ccard[data-id="${id}"]`);if(c){cSup=1;c.scrollIntoView({inline:'center',block:'nearest'});setTimeout(()=>cSup=0,600)}}
+
+/* ---------- carte du jour en plein écran (ouverte depuis le Programme) ----------
+   Sans filtres, calques, zoom ni barre des jours : le trajet, le logement, les étapes numérotées,
+   un bouton pour recentrer, et ‹ › pour passer au jour voisin. ✕ ramène au Programme sur le même jour. */
+let cFoc=null,cFocSv=null;
+const cFocDay=()=>plan.days.find(d=>d.id===cFoc);
+function cFocHome(){const d=cFocDay();return d?home(baseOf(d)):null}
+function cFocPts(){const d=cFocDay();return d?[cFocHome(),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat):[]}
+function cFocOpen(id){if(!cFoc)cFocSv={CL:{...CL},cDay,cBal};cFoc=id;Object.assign(CL,{prog:true,bal:false,near:false,amb:false});cBal=-1;cDay=id;cIsl=cIslL=null;cSel=null;
+  document.body.classList.add('cfoc');if(location.hash!=='#carte')location.hash='carte';let n=0;const go=()=>{if($('bigmap').querySelector('svg'))cFocDraw();else if(n++<40)setTimeout(go,60)};setTimeout(go,60)}
+function cFocEnd(){if(!cFoc)return;day=cFoc;store.set('day',day);try{renderDay()}catch(e){}Object.assign(CL,cFocSv.CL);cDay=cFocSv.cDay;cBal=cFocSv.cBal;cFoc=null;cSel=null;document.body.classList.remove('cfoc');$('cfh')?.remove();$('cfre')?.remove()}
+function cFocGo(id){cFoc=cDay=id;cSel=null;day=id;store.set('day',day);cFocDraw()}
+function cFocDraw(){const m=$('bigmap'),d=cFocDay();if(!m||!d)return;const i=plan.days.indexOf(d),T=timeline(d),n=T.L.filter(x=>x.p.lat).length,dt=dateOf(d);
+  let h=$('cfh');if(!h){h=document.createElement('div');h.className='cfh';h.id='cfh';m.appendChild(h);const b=document.createElement('button');b.type='button';b.className='cbtn cfre';b.id='cfre';b.setAttribute('aria-label','Revoir toute la journée');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';b.onclick=()=>cFit(cFocPts(),1);m.appendChild(b)}
+  h.innerHTML=`<button type="button" class="cfx" id="cfx" aria-label="Revenir au programme">✕</button><button type="button" class="cfa" id="cfp" aria-label="Jour précédent"${i?'':' disabled'}>‹</button><div class="cft"><b>${dayLabel(d)}</b><span>${dt?esc(dt)+' · ':''}${n?`${n} étape${n>1?'s':''}${T.road?' · '+dur(T.road)+' de route':''}`:'aucune étape'}</span></div><button type="button" class="cfa" id="cfn" aria-label="Jour suivant"${i<plan.days.length-1?'':' disabled'}>›</button>`;
+  $('cfx').onclick=()=>{location.hash='programme'};
+  $('cfp').onclick=()=>i&&cFocGo(plan.days[i-1].id);$('cfn').onclick=()=>i<plan.days.length-1&&cFocGo(plan.days[i+1].id);
+  cRoutes();cBottom();cPins();cFit(cFocPts(),1)}
+function cFocBot(){const b=$('cbot'),T=timeline(cFocDay()),L=T.L.filter(x=>x.p.lat);
+  b.innerHTML=L.length?`<div class="ccar cfcar" id="ccar">${L.map((x,i)=>`<button type="button" class="ccard cfc${x.p.id===cSel?' on':''}" data-id="${x.p.id}"><i class="cnum" style="background:${isDone(x.p.id)?'#9aa5a8':CG[grpOf(x.p.cat)][1]}">${i+1}</i><span class="ctx"><b>${esc(x.p.nom)}</b><span>${hm(x.st)} · ${dur(x.du)}</span></span></button>`).join('')}</div>`:'<p class="cempty">Aucune étape ce jour-là.</p>';
+  b.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=()=>{if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)})}
+addEventListener('hashchange',()=>{if(cFoc&&location.hash!=='#carte')cFocEnd()});

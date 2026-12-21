@@ -89,3 +89,19 @@ body[data-v=carte]{overflow:hidden}
  .cth.more{padding:6px 0}
  .clay{top:0}
 }
+/* carte du jour en plein écran (depuis le Programme) */
+body.cfoc #v-carte.on{top:0;bottom:0;z-index:60}
+body.cfoc #ctop,body.cfoc .cctl,body.cfoc .cai,body.cfoc #clay{display:none!important}
+.cfh{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;background:rgba(255,253,246,.96);box-shadow:0 4px 16px rgba(10,40,45,.18)}
+.cfh button{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:transparent;color:#0b4f57;font:600 26px/1 Outfit,sans-serif;cursor:pointer}
+.cfh .cfx{font-size:20px;background:#eef3f1}
+.cfh button:disabled{opacity:.25;cursor:default}
+.cft{flex:1;min-width:0;text-align:center;line-height:1.25}.cft b{display:block;font:700 18px Outfit,sans-serif;color:#0b4f57}.cft span{display:block;font-size:13px;color:#4a5a5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfre{position:absolute;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:3}
+body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.cfcar .ccard.cfc{display:flex;align-items:center;gap:10px;min-width:0;width:min(72vw,260px);padding:10px 12px;min-height:64px}
+.ccard.cfc .cnum{position:static;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Outfit,sans-serif;font-style:normal;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ccard.cfc .ctx b{font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ccard.cfc .ctx span{font-size:13px}
+@media (min-width:700px){.cfh{left:50%;right:auto;width:560px;transform:translateX(-50%)}}
+:root[data-theme=dark] .cfh,:root[data-theme=dark] .ccard.cfc{background:rgba(20,44,48,.96)}:root[data-theme=dark] .cft b,:root[data-theme=dark] .cfh button{color:#e8f2ef}:root[data-theme=dark] .cft span{color:#b8c8c6}:root[data-theme=dark] .cfh .cfx{background:#24474c}
