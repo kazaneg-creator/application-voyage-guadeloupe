@@ -518,3 +518,9 @@ rep("mk=!p.nouv&&p.note", "mk=(!p.nouv||p.nu)&&p.note")
 rep("${p.nouv?'':stars(p.note)}", "${p.nouv&&!p.nu?'':stars(p.note)}")
 rep("p.nouv?'— (ajoutée au tableau)'", "p.nouv&&!p.nu?'— (ajoutée au tableau)'")
 open(F, 'w').write(S); print('notes ok')
+
+# ---- « Où dors-tu ? » en 2 étapes (21/12/2026) ----
+S = open(F).read()
+rep("/* ---------- routage ---------- */", open(SP + 'logis.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'logis.css').read() + "</style>")
+open(F, 'w').write(S); print('logis ok')

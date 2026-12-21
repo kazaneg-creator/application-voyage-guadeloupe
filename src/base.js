@@ -35,7 +35,7 @@ function ileAt(pt){if(!pt||!pt.lat)return null;let b=null,bd=1e9;P.forEach(p=>{c
 const islOk=(p,isl)=>!isl||zone(p)!=='G'||ileOf(p)==='Grand Cul-de-Sac marin'||ileOf(p)===isl;
 const mainCat=d=>{if(!d)return '';let b='',bm=0;d.steps.forEach(s=>{const p=byId(s.id);if(!p||EVE(p))return;const m=s.d??durMin(p.duree);if(m>bm){bm=m;b=p.cat}});return b};
 const hardRando=d=>!!d&&d.steps.some(s=>{const p=byId(s.id);return p&&p.cat==='rando'&&/^dif/i.test(p.diff||'')});
-function isMove(i){const d=plan.days[i];if(!d||!d.base||d.base.only||i<1)return false;const pb=baseOf(plan.days[i-1]);return !!pb&&(pb.lat!==d.base.lat||pb.lon!==d.base.lon)}
+function isMove(i){const d=plan.days[i];if(!d||!d.base||(d.base.only&&!(d.base.rng&&d.base.rng[0]===i))||i<1)return false;const pb=baseOf(plan.days[i-1]);return !!pb&&(pb.lat!==d.base.lat||pb.lon!==d.base.lon)}
 /* nature du jour : arrivée (rien), départ (fin 6 h avant le vol), excursion, repos, changement de logement, ou journée normale */
 function kindOf(i){const N=plan.days.length,d=plan.days[i];if(!d)return '';if(N>=2&&i===0)return 'arr';if(N>=2&&i===N-1)return 'last';if(d.exc)return 'exc';if(d.rest)return 'rest';if(isMove(i))return 'move';return ''}
 const homeFor=d=>d.exc==='M'&&!d.base?EXC.M:home(baseOf(d));
@@ -167,7 +167,7 @@ const HOUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke=
 const SRCL={loc:'centre du bourg ou du quartier',gps:'position GPS du téléphone',ll:'coordonnées saisies'};
 function baseLine(d){const B=baseOf(d),from=baseDay(d);
   if(!B)return `<div class="baseline">${HOUSE}<div><b>Où dormez-vous ?</b><span class="mute"> Indiquez le logement : le programme part de là, y revient et se recalcule pour limiter la route.</span></div><button class="btn go" id="bchg">Indiquer mon logement</button></div>`;
-  return `<div class="baseline">${HOUSE}<div><b>${esc(B.lab||B.n)}</b><span class="mute"> · ${B.lab&&B.lab!==B.n?esc(B.n)+' · ':''}${SRCL[B.src]||''}${from!==d?' · depuis le '+dayLabel(from).toLowerCase():''}${B.only?' · ce jour seulement':''}</span></div><button class="btn" id="bchg">Changer</button><button class="btn" id="breplan">Recalculer à partir de ce jour</button></div>`}
+  return `<div class="baseline">${HOUSE}<div><b>${esc(B.lab||B.n)}</b><span class="mute"> · ${B.lab&&B.lab!==B.n?esc(B.n)+' · ':''}${SRCL[B.src]||''}${from!==d?' · depuis le '+dayLabel(from).toLowerCase():''}${B.only?(B.rng&&B.rng[1]>B.rng[0]?' · du '+dayLabel(plan.days[B.rng[0]]).toLowerCase()+' au '+dayLabel(plan.days[B.rng[1]]).toLowerCase():' · ce jour seulement'):''}</span></div><button class="btn" id="bchg">Changer</button><button class="btn" id="breplan">Recalculer à partir de ce jour</button></div>`}
 function bindBase(d){$('bchg').onclick=()=>baseSheet();const r=$('breplan');if(r)r.onclick=()=>{if(confirm(`Recalculer le programme du ${dayLabel(d).toLowerCase()} et des jours suivants autour de vos logements ?\nLes activités faites et les étapes ajoutées ou déplacées à la main restent (tu pourras annuler).`))doReplan(d)};
   const u=$('undo');if(u)u.onclick=()=>{if(undoPlan){plan=JSON.parse(undoPlan);savePlan()}undoPlan=null;undoMsg='';renderDay();renderFav();toast('Programme précédent rétabli')};
   const x=$('undox');if(x)x.onclick=()=>{undoMsg='';renderDay()}}
