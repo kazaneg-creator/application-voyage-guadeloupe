@@ -1,3 +1,4 @@
+var pgMapDay=null;
 /* ---------- Programme : page de carnet, frise du jour, carte aquarelle, outils regroupés ---------- */
 const PGI={car:'<path d="M4 15.5V12l1.8-4.6A2 2 0 0 1 7.7 6h8.6a2 2 0 0 1 1.9 1.4L20 12v3.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 12h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
  boat:'<path d="M3 17c2 2 4 2 6 0 2 2 4 2 6 0 2 2 4 2 6 0"/><path d="M5 14 4 10h16l-1 4"/><path d="M12 10V4l5 6"/>',
@@ -89,7 +90,9 @@ renderDay=function(){
   /* réglages : logement, départ, date */
   const B=baseOf(d);$('bchg').innerHTML=`${B?lgThumb(lgIsle(B.lat,B.lon),'pgth'):pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
   $('dstart').value=d.start||'08:30';$('ddate').value=plan.date||'';$('ddate').closest('.pgs').classList.toggle('need',!plan.date);
-  $('dbase').innerHTML=staleBox()+undoBox();bindBase(d);bindStale();
+  /* journée libre (aucune étape) : message « Programme recalculé » masqué et carte du jour repliée (demande de l'utilisateur, 21/12/2026) */
+  $('dbase').innerHTML=staleBox()+(d.steps.length?undoBox():'');bindBase(d);bindStale();
+  {const m=document.querySelector('#v-programme .pgmap');if(m&&pgMapDay!==d.id+':'+!d.steps.length){pgMapDay=d.id+':'+!d.steps.length;m.open=d.steps.length>0}}
   /* bilan et alertes */
   const lastP=L[L.length-1],eve=lastP&&(['resto','soiree'].includes(lastP.cat)||/nocturne/i.test(lastP.nom)),lim=(eve?21.5:19.5)*60,acts=T.L.filter(x=>!EVE(x.p)&&x.p.cat!=='gouter'&&x.p.cat!=='marche').length;
   const warn=[];if(NOTES[d.id]&&!d.mod&&!d.auto)warn.push(NOTES[d.id]);if(T.actEnd>lim)warn.push(`Fin estimée vers ${hm(T.end)} : journée chargée, pense à retirer ou déplacer une étape.`);
