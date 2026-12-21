@@ -977,14 +977,19 @@ dialog.fiche[open]{display:flex}
 .tag.mgt{background:#e6f4f1;color:#0b5d55}
 /* « Où dors-tu ? » (21/12/2026) */
 .lgw{position:relative}
-.lghero{position:relative;padding:26px 20px 20px;color:#fff;background:var(--x,none) center/cover,linear-gradient(135deg,#075e68 0%,#0b7f7a 55%,#f2b705 140%);border-radius:22px 22px 0 0;overflow:hidden}
-.lghero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.35));pointer-events:none}
+.lghero{position:relative;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 20px 30px;color:#fff;background:linear-gradient(135deg,#075e68 0%,#0b7f7a 55%,#f2b705 140%);border-radius:22px 22px 0 0;overflow:hidden}
+.lghimg{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;z-index:0!important}
+.lghero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%);pointer-events:none}
 .lghero>*{position:relative;z-index:1}
+.lghero h2,.lghero p{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.lgth{width:48px;height:32px;border-radius:7px;object-fit:cover;flex:0 0 auto}
+.lgi>summary{gap:10px}.lgin{flex:1}
+.pgs .lgth.pgth{width:30px;height:22px;border-radius:6px;margin-left:-6px}
 .lghero h2{margin:8px 0 2px;font-size:28px;line-height:1.1;color:#fff}
 .lghero p{margin:0;font-size:15px;opacity:.92}
 .lgic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px)}
 .lgic svg{width:30px;height:30px}
-.lgcr{position:absolute!important;right:12px;bottom:8px;font-size:11px;opacity:.85}
+.lgcr{position:absolute!important;right:12px;bottom:8px;font-size:11px;opacity:.9;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .lgx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2}
 .lgx.in{position:static;background:light-dark(#eef4f3,#1b363b);color:var(--ink)}
 .lgb{display:flex;flex-direction:column;gap:12px;padding:16px 16px 22px}
@@ -1213,7 +1218,7 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
   <div id="valise" class="ptval"></div>
  </section>
 
- <details class="ptabout"><summary>À propos des données</summary><p style="margin:10px 0 8px"><a class="btn" href="https://claude.ai/artifact/DBY574kzP4x8PqdNt2c9E1" target="_blank" rel="noopener">Dossier de conception complet</a></p><p style="margin:0;font-size:14px" class="mute">Source : le tableau « Proposition de choses à faire en Guadeloupe » de Marc (version du 22/09/2024). Les tarifs et horaires viennent de ce tableau. Les seules corrections viennent d'une recherche web faite le 19/12/2026, sourcée dans chaque fiche. Coordonnées GPS : OpenStreetMap et Overture Maps (version du 16/12/2026), © contributeurs OpenStreetMap, Overture Maps Foundation. Fond de carte : Natural Earth. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés.</p></details>
+ <details class="ptabout"><summary>À propos des données</summary><p style="margin:10px 0 8px"><a class="btn" href="https://claude.ai/artifact/DBY574kzP4x8PqdNt2c9E1" target="_blank" rel="noopener">Dossier de conception complet</a></p><p style="margin:0;font-size:14px" class="mute">Source : le tableau « Proposition de choses à faire en Guadeloupe » de Marc (version du 22/09/2024). Les tarifs et horaires viennent de ce tableau. Les seules corrections viennent d'une recherche web faite le 19/12/2026, sourcée dans chaque fiche. Coordonnées GPS : OpenStreetMap et Overture Maps (version du 16/12/2026), © contributeurs OpenStreetMap, Overture Maps Foundation. Fond de carte : Natural Earth. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés. Images des maisons de l'écran « Où dors-tu ? » : créations photoréalistes générées par IA, maisons imaginaires.</p></details>
  </div>
 </section>
 </main>
@@ -2675,7 +2680,7 @@ renderDay=function(){
   $('days').innerHTML=plan.days.map(x=>{const LL=x.steps.map(s=>byId(s.id)).filter(Boolean),m=pgMain(LL),is=pgIsl(LL)[0];return `<button type="button" class="pgd${x.id===d.id?' on':''}" data-d="${x.id}" aria-pressed="${x.id===d.id}"><span class="pgdi" style="${m?`background-image:url(${cImg(m)})`:''}"></span><span><b>${dayLabel(x)}${x.id===tid?' · aujourd\'hui':''}</b><small>${plan.date?esc(dateOf(x))+' · ':''}${is?esc(is===ILETS?'Îlets':is):'jour libre'}</small><small>${LL.length} étape${LL.length>1?'s':''}${({arr:' · arrivée',last:' · départ',rest:' · repos',move:' · changement de logement'})[kindOf(dIdx(x))]||''}${x.exc?' · excursion':''}${x.mod?' · modifié':''}</small></span></button>`}).join('')+'<button type="button" class="pgd add" id="addday">+ Ajouter un jour</button>';
   $('days').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pgGo(b.dataset.d));$('addday').onclick=pgAddDay;
   /* réglages : logement, départ, date */
-  const B=baseOf(d);$('bchg').innerHTML=`${pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
+  const B=baseOf(d);$('bchg').innerHTML=`${B?lgThumb(lgIsle(B.lat,B.lon),'pgth'):pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
   $('dstart').value=d.start||'08:30';$('ddate').value=plan.date||'';$('ddate').closest('.pgs').classList.toggle('need',!plan.date);
   $('dbase').innerHTML=staleBox()+undoBox();bindBase(d);bindStale();
   /* bilan et alertes */
@@ -3217,7 +3222,15 @@ function restoFixAll(){let moved=[];plan.days.forEach(d=>{if(restoPlace(d)&&d.mo
    1) choisir l'endroit : ma position (GPS), une commune (liste dépliante par île, avec recherche), ou des coordonnées précises ;
    2) aperçu : mini-carte, lieux du carnet à moins de 30 min, nom facultatif, nuits « du jour X au jour Y », puis validation.
    Une frise montre les logements de tout le séjour. */
-const LGIMG='';/* image d'en-tête (générée par IA) : à renseigner quand l'utilisateur l'aura transmise */
+/* Maisons imaginaires générées par IA (banque 149-153 de l'utilisateur, 21/12/2026) : une par île. Seul le titre est affiché sur l'image (choix de l'utilisateur) ; le crédit IA est dans « À propos des données ». */
+var LGM={'Basse-Terre':[149,'Le hamac du jardin','Un hamac blanc est suspendu sous la galerie d’une maison en bois aux volets vert tendre, dans un jardin tropical.','59% 42%'],
+ 'Grande-Terre':[150,'La maison aux bougainvilliers','Un vélo bleu repose contre une façade jaune aux volets verts. Un bougainvillier rose encadre la porte ouverte.','50% 49%'],
+ 'Les Saintes':[151,'La ruelle de Terre-de-Haut','Une ruelle descend vers les voiliers de la baie, le long d’une maison blanche au toit rouge et aux volets bleus.','24% 50%'],
+ 'Marie-Galante':[152,'Le soir dans les cannes','Sous un manguier, une case bleu pâle s’ouvre sur un champ de canne à sucre. Du linge blanc sèche dans la lumière du soir.','24% 52%'],
+ 'La Désirade':[153,'Un fauteuil face au large','Sur la galerie d’une maison rose aux volets turquoise, un fauteuil à bascule fait face à la mer. Une barque repose sur le sable.','40% 60%']};
+function lgHeroIsle(d){const b=baseOf(d);if(b)return lgIsle(b.lat,b.lon);const n={};plan.days.forEach(x=>x.steps.forEach(s=>{const p=byId(s.id);if(p&&p.lat){const k=lgIsle(p.lat,p.lon);n[k]=(n[k]||0)+1}}));
+  return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'Grande-Terre'}
+function lgThumb(isl,cls=''){const m=LGM&&LGM[isl];return m?`<img class="lgth ${cls}" src="img/m/t/${m[0]}.webp" alt="" style="object-position:${m[3]}">`:''}
 const LGISL=['Grande-Terre','Basse-Terre','Marie-Galante','Les Saintes','La Désirade'];
 const LGADD=new Set(['Terre-de-Haut','Terre-de-Bas','La Désirade']);/* villages affichés comme communes */
 function lgIsle(lat,lon){const z=zoneLL(lat,lon);return z==='M'?'Marie-Galante':z==='S'?'Les Saintes':z==='D'?'La Désirade':(ileAt({lat,lon})||'Grande-Terre')}
@@ -3238,8 +3251,8 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
   const groups=LGISL.map(n=>[n,LOC.filter(l=>(l[3]===0||LGADD.has(l[0]))).filter(l=>lgIsle(l[1],l[2])===n).sort((a,b)=>a[0].localeCompare(b[0],'fr'))]);
   const cnt=new Map();
   sh.innerHTML=`<div class="lgw">
-   <div class="lghero"${LGIMG?` style="--x:url(${LGIMG})"`:''}><button type="button" class="lgx" id="bclose" aria-label="Fermer">×</button>
-    <span class="lgic">${HOUSE}</span><h2>Où dors-tu ?</h2><p>${esc(dayLabel(d))}${dt?' · '+esc(dt):''}</p>${LGIMG?'<span class="lgcr">Image générée par IA</span>':''}</div>
+   <div class="lghero">${(m=>`<img class="lghimg" src="img/m/${m[0]}.webp" alt="${esc(m[2])}" style="object-position:${m[3]}">`)(LGM[lgHeroIsle(d)])}<button type="button" class="lgx" id="bclose" aria-label="Fermer">×</button>
+    <h2>Où dors-tu ?</h2><p>${esc(dayLabel(d))}${dt?' · '+esc(dt):''}</p><span class="lgcr">${esc(LGM[lgHeroIsle(d)][1])}</span></div>
    <div class="body lgb">
     <p class="lgintro">Le programme part de ton logement et y revient : les lieux sont choisis autour, pour limiter la route.</p>
     ${lgFrise(i)}
@@ -3249,7 +3262,7 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
     <details class="lgopt lgd" id="lgcom"${gpsErr?' open':''}><summary><span class="lgoi">${pgi('map')}</span><span><b>Choisir une commune</b><small>32 communes, ou un quartier par la recherche</small></span><span class="lgch">▾</span></summary>
      <input type="search" id="bq" placeholder="Rechercher : Deshaies, Malendure, Terre-de-Haut…" aria-label="Rechercher une commune ou un quartier">
      <div id="lgres"></div>
-     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"${eff&&lgIsle(eff.lat,eff.lon)===n?' open':''}><summary>${esc(n)}<small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
+     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"${eff&&lgIsle(eff.lat,eff.lon)===n?' open':''}><summary>${lgThumb(n)}<span class="lgin">${esc(n)}</span><small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
     </details>
     <details class="lgopt lgd"><summary><span class="lgoi">${pgi('info')}</span><span><b>Coordonnées précises</b><small>Copiées depuis Google Maps ou ta réservation</small></span><span class="lgch">▾</span></summary>
      <p class="mute lgsm">Dans Google Maps, appui long sur le logement, puis copie les chiffres, par exemple 16.2245, -61.3862.</p>

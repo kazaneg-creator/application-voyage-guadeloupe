@@ -2,7 +2,15 @@
    1) choisir l'endroit : ma position (GPS), une commune (liste dépliante par île, avec recherche), ou des coordonnées précises ;
    2) aperçu : mini-carte, lieux du carnet à moins de 30 min, nom facultatif, nuits « du jour X au jour Y », puis validation.
    Une frise montre les logements de tout le séjour. */
-const LGIMG='';/* image d'en-tête (générée par IA) : à renseigner quand l'utilisateur l'aura transmise */
+/* Maisons imaginaires générées par IA (banque 149-153 de l'utilisateur, 21/12/2026) : une par île. Seul le titre est affiché sur l'image (choix de l'utilisateur) ; le crédit IA est dans « À propos des données ». */
+var LGM={'Basse-Terre':[149,'Le hamac du jardin','Un hamac blanc est suspendu sous la galerie d’une maison en bois aux volets vert tendre, dans un jardin tropical.','59% 42%'],
+ 'Grande-Terre':[150,'La maison aux bougainvilliers','Un vélo bleu repose contre une façade jaune aux volets verts. Un bougainvillier rose encadre la porte ouverte.','50% 49%'],
+ 'Les Saintes':[151,'La ruelle de Terre-de-Haut','Une ruelle descend vers les voiliers de la baie, le long d’une maison blanche au toit rouge et aux volets bleus.','24% 50%'],
+ 'Marie-Galante':[152,'Le soir dans les cannes','Sous un manguier, une case bleu pâle s’ouvre sur un champ de canne à sucre. Du linge blanc sèche dans la lumière du soir.','24% 52%'],
+ 'La Désirade':[153,'Un fauteuil face au large','Sur la galerie d’une maison rose aux volets turquoise, un fauteuil à bascule fait face à la mer. Une barque repose sur le sable.','40% 60%']};
+function lgHeroIsle(d){const b=baseOf(d);if(b)return lgIsle(b.lat,b.lon);const n={};plan.days.forEach(x=>x.steps.forEach(s=>{const p=byId(s.id);if(p&&p.lat){const k=lgIsle(p.lat,p.lon);n[k]=(n[k]||0)+1}}));
+  return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'Grande-Terre'}
+function lgThumb(isl,cls=''){const m=LGM&&LGM[isl];return m?`<img class="lgth ${cls}" src="img/m/t/${m[0]}.webp" alt="" style="object-position:${m[3]}">`:''}
 const LGISL=['Grande-Terre','Basse-Terre','Marie-Galante','Les Saintes','La Désirade'];
 const LGADD=new Set(['Terre-de-Haut','Terre-de-Bas','La Désirade']);/* villages affichés comme communes */
 function lgIsle(lat,lon){const z=zoneLL(lat,lon);return z==='M'?'Marie-Galante':z==='S'?'Les Saintes':z==='D'?'La Désirade':(ileAt({lat,lon})||'Grande-Terre')}
@@ -23,8 +31,8 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
   const groups=LGISL.map(n=>[n,LOC.filter(l=>(l[3]===0||LGADD.has(l[0]))).filter(l=>lgIsle(l[1],l[2])===n).sort((a,b)=>a[0].localeCompare(b[0],'fr'))]);
   const cnt=new Map();
   sh.innerHTML=`<div class="lgw">
-   <div class="lghero"${LGIMG?` style="--x:url(${LGIMG})"`:''}><button type="button" class="lgx" id="bclose" aria-label="Fermer">×</button>
-    <span class="lgic">${HOUSE}</span><h2>Où dors-tu ?</h2><p>${esc(dayLabel(d))}${dt?' · '+esc(dt):''}</p>${LGIMG?'<span class="lgcr">Image générée par IA</span>':''}</div>
+   <div class="lghero">${(m=>`<img class="lghimg" src="img/m/${m[0]}.webp" alt="${esc(m[2])}" style="object-position:${m[3]}">`)(LGM[lgHeroIsle(d)])}<button type="button" class="lgx" id="bclose" aria-label="Fermer">×</button>
+    <h2>Où dors-tu ?</h2><p>${esc(dayLabel(d))}${dt?' · '+esc(dt):''}</p><span class="lgcr">${esc(LGM[lgHeroIsle(d)][1])}</span></div>
    <div class="body lgb">
     <p class="lgintro">Le programme part de ton logement et y revient : les lieux sont choisis autour, pour limiter la route.</p>
     ${lgFrise(i)}
@@ -34,7 +42,7 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
     <details class="lgopt lgd" id="lgcom"${gpsErr?' open':''}><summary><span class="lgoi">${pgi('map')}</span><span><b>Choisir une commune</b><small>32 communes, ou un quartier par la recherche</small></span><span class="lgch">▾</span></summary>
      <input type="search" id="bq" placeholder="Rechercher : Deshaies, Malendure, Terre-de-Haut…" aria-label="Rechercher une commune ou un quartier">
      <div id="lgres"></div>
-     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"${eff&&lgIsle(eff.lat,eff.lon)===n?' open':''}><summary>${esc(n)}<small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
+     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"${eff&&lgIsle(eff.lat,eff.lon)===n?' open':''}><summary>${lgThumb(n)}<span class="lgin">${esc(n)}</span><small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
     </details>
     <details class="lgopt lgd"><summary><span class="lgoi">${pgi('info')}</span><span><b>Coordonnées précises</b><small>Copiées depuis Google Maps ou ta réservation</small></span><span class="lgch">▾</span></summary>
      <p class="mute lgsm">Dans Google Maps, appui long sur le logement, puis copie les chiffres, par exemple 16.2245, -61.3862.</p>

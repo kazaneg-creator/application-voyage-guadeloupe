@@ -1,13 +1,18 @@
 /* « Où dors-tu ? » (21/12/2026) */
 .lgw{position:relative}
-.lghero{position:relative;padding:26px 20px 20px;color:#fff;background:var(--x,none) center/cover,linear-gradient(135deg,#075e68 0%,#0b7f7a 55%,#f2b705 140%);border-radius:22px 22px 0 0;overflow:hidden}
-.lghero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.35));pointer-events:none}
+.lghero{position:relative;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 20px 30px;color:#fff;background:linear-gradient(135deg,#075e68 0%,#0b7f7a 55%,#f2b705 140%);border-radius:22px 22px 0 0;overflow:hidden}
+.lghimg{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;z-index:0!important}
+.lghero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%);pointer-events:none}
 .lghero>*{position:relative;z-index:1}
+.lghero h2,.lghero p{text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.lgth{width:48px;height:32px;border-radius:7px;object-fit:cover;flex:0 0 auto}
+.lgi>summary{gap:10px}.lgin{flex:1}
+.pgs .lgth.pgth{width:30px;height:22px;border-radius:6px;margin-left:-6px}
 .lghero h2{margin:8px 0 2px;font-size:28px;line-height:1.1;color:#fff}
 .lghero p{margin:0;font-size:15px;opacity:.92}
 .lgic{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px)}
 .lgic svg{width:30px;height:30px}
-.lgcr{position:absolute!important;right:12px;bottom:8px;font-size:11px;opacity:.85}
+.lgcr{position:absolute!important;right:12px;bottom:8px;font-size:11px;opacity:.9;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .lgx{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:2}
 .lgx.in{position:static;background:light-dark(#eef4f3,#1b363b);color:var(--ink)}
 .lgb{display:flex;flex-direction:column;gap:12px;padding:16px 16px 22px}
