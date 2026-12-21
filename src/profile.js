@@ -110,12 +110,13 @@ function revealView(fresh){const ps=persona(),t3=top3(),d=$('pwz');
   d.innerHTML=`<div class="sto rv" style="--bg:url(${t3[0]?imgOf(t3[0].p.id):SBG[8]})"><div class="stbg"></div>
    <div class="sttop">${stBar(STN)}<button type="button" class="stx" id="wskip" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="scx"><div class="rvb">${picon(ps.k)}</div><p class="stk">Ton portrait de voyageur</p><h2 class="rvn">${esc(ps.name)}</h2><p class="stl">${esc(ps.tag)}</p>
-   <p class="rvh">Tes 3 coups de cœur probables</p><div class="rvl">${t3.map((x,i)=>`<button type="button" class="rvc" data-open="${x.p.id}" style="--i:${i}"><img src="${IMG[x.p.id][0][3]||imgOf(x.p.id)}" alt=""><span><b>${esc(x.p.nom)}</b><small>${esc(x.p.geo||x.p.ile)} · ${x.m} % pour toi</small></span></button>`).join('')}</div></div>
+   <p class="rvh">Tes 3 coups de cœur probables</p><div class="rvl">${t3.map((x,i)=>`<button type="button" class="rvc" data-open="${x.p.id}" style="--i:${i}"><img src="${IMG[x.p.id][0][3]||imgOf(x.p.id)}" alt=""><span><b>${esc(x.p.nom)}</b><small>${esc(x.p.geo||x.p.ile)} · ${x.m} % pour toi</small></span></button>`).join('')}</div>
+   ${(()=>{const nf=P.filter(p=>fav.has(p.id)).length,nd=P.filter(p=>isDone(p.id)).length;return `<div class="rvx"><button type="button" class="rvxb" id="wfav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg><span><b>Mes favoris</b><small>${nf?nf+' lieu'+(nf>1?'x':''):'aucun pour l\'instant'}</small></span></button><button type="button" class="rvxb" id="wpass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" stroke-dasharray="2 2"/></svg><span><b>Mon passeport</b><small>${nd} tampon${nd>1?'s':''} · défis</small></span></button></div>`})()}</div>
    <div class="stfoot col"><button type="button" class="stbtn go" id="wprog">${fresh?'Découvrir':'Voir'} mon programme</button><button type="button" class="stbtn ghost" id="wlieux">Explorer les lieux</button><button type="button" class="stlink" id="wedit">Modifier mon profil</button></div>
    <p class="stai">Images générées par IA</p></div>`;
   const out=h=>{wzShow(false);location.hash=h;scrollTo(0,0)};
   $('wskip').onclick=()=>out('accueil');$('wprog').onclick=()=>{out('programme');if(fresh)toast('Profil enregistré : programme calculé')};$('wlieux').onclick=()=>out('lieux');
-  $('wedit').onclick=()=>story(0);wzShow(true);
+  $('wedit').onclick=()=>story(0);$('wfav').onclick=lxFavSheet;$('wpass').onclick=lxPassSheet;wzShow(true);
   d.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.open));
 }
 wizard=n=>story(Math.min(n,STN-1));
@@ -175,3 +176,19 @@ function pedSheet(k){const sh=$('sheet'),q=PQ(k);
   else{sh.querySelectorAll('.sttile').forEach(b=>b.onclick=()=>{prefs[k]=b.dataset.v;store.set('prefs2',prefs);sh.querySelectorAll('.sttile').forEach(x=>x.setAttribute('aria-checked',x===b));done();setTimeout(()=>sh.close(),260)});
     bindQ(sh,()=>{done();setTimeout(()=>sh.close(),260)})}
   if(!sh.open)sh.showModal()}
+
+/* ---------- Profil : mes favoris et mon passeport (déplacés depuis l'onglet Lieux, choix de l'utilisateur, 21/12/2026) ---------- */
+function lxFavSheet(){const sh=$('sheet'),L=P.filter(p=>fav.has(p.id)).sort((a,b)=>match(b)-match(a));
+  sh.className='';sh.innerHTML=`<div class="body pfav"><div class="dh"><h2 id="sname">Mes favoris</h2><button class="btn" id="rclose">Fermer</button></div>
+   ${L.length?`<p class="mute">${L.length} lieu${L.length>1?'x':''} gardé${L.length>1?'s':''} avec ♥, depuis les lieux, les fiches ou le Coup de foudre de l'Accueil.</p>
+    <div class="lxboard pfb">${L.map(p=>lxPol({p,k:lxKm(p,lxHome())})).join('')}</div>
+    <div class="prow"><button class="btn go" id="pfplace" type="button">Tout placer dans mon programme</button><button class="btn" id="pfgpx" type="button">Copier le GPX des favoris</button></div><div id="pfres"></div>`
+   :`<p>Aucun favori pour l'instant. Touche ♥ sur un lieu, ou joue au Coup de foudre sur l'Accueil.</p><button class="btn go" type="button" id="pfgo">Explorer les lieux</button>`}</div>`;
+  $('rclose').onclick=()=>sh.close();
+  sh.querySelectorAll('[data-lxo]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.lxo));
+  const g=$('pfgpx');if(g)g.onclick=()=>copyGPX(P.filter(p=>fav.has(p.id)),'Mes favoris Guadeloupe');
+  const pl=$('pfplace');if(pl)pl.onclick=()=>{const r=lxPlace(P.filter(p=>fav.has(p.id)).map(p=>p.id));if(r)$('pfres').innerHTML=r;const gg=$('lxdgo');if(gg)gg.onclick=()=>{sh.close();wzShow(false)}};
+  const go=$('pfgo');if(go)go.onclick=()=>{sh.close();wzShow(false);lxTab('exp',1);location.hash='lieux'};
+  if(!sh.open)sh.showModal();sh.scrollTop=0}
+function lxPassSheet(){const sh=$('sheet');sh.className='';sh.innerHTML=`<div class="body"><div class="dh" style="justify-content:flex-end"><button class="btn" id="rclose">Fermer</button></div><section class="lxpass" id="pfpass" style="margin-top:8px"></section></div>`;
+  lxPassport($('pfpass'));$('rclose').onclick=()=>sh.close();if(!sh.open)sh.showModal();sh.scrollTop=0}

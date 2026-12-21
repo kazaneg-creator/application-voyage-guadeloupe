@@ -325,6 +325,13 @@ body.story[data-v=profil]{overflow:hidden}
 .stdc button{min-height:40px;padding:6px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:14px}
 .stdc button[aria-checked=true]{background:var(--sun);border-color:var(--sun);color:#1c1500;font-weight:700}
 .stk small{font-weight:400;letter-spacing:0;text-transform:none}
+/* Profil : mes favoris et mon passeport (21/12/2026) */
+.rvx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rvxb{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;text-align:left;font:inherit;backdrop-filter:blur(8px);cursor:pointer}
+.rvxb svg{width:26px;height:26px;flex:none;fill:none;stroke:#ffd166;stroke-width:1.9}
+.rvxb span{display:flex;flex-direction:column}.rvxb small{opacity:.85;font-size:12.5px}
+.pfav .pfb{margin:12px 0}
+.pfav .prow{display:flex;flex-wrap:wrap;gap:8px}
 /* ---- Carte aquarelle plein écran ---- */
 body[data-v=carte]>header{display:none}
 body[data-v=carte]{overflow:hidden}
@@ -886,6 +893,54 @@ dialog.fiche[open]{display:flex}
 @media (min-width:720px){.lxfd{padding:24px 30px}.lxpile{width:170px;height:220px;margin-right:20px}.lxdk{grid-template-columns:repeat(3,1fr)}}
 .lxdeck .btn:not(.go){background:#fff;color:#1d2b36;border-color:#fff}
 .lxdpg{margin:-4px 0 6px;text-align:center;font-size:13px;color:rgba(255,255,255,.82)}
+/* ---- onglet Lieux allégé (21/12/2026) : onglets internes, loupe, barre de puces, tiroirs ---- */
+.lxh{margin-bottom:8px}
+.lxtop{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.lxseg{flex:1;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:light-dark(#e8efec,#16302f)}
+.lxseg button{min-height:42px;border:0;border-radius:99px;background:transparent;color:var(--mute);font:700 15px Inter,sans-serif;cursor:pointer}
+.lxseg button[aria-selected=true]{background:var(--card,#fff);color:var(--ink);box-shadow:0 2px 8px rgba(7,94,104,.15)}
+.lxseg button:focus-visible,.lxsrb:focus-visible,.lxbc:focus-visible,.lxsh:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.lxsrb{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.lxsrb[aria-expanded=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.lxsrb svg,.lxsr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.lxsr{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:0 14px;border-radius:14px;border:1.5px solid var(--sea);background:var(--card,#fff)}
+.lxsr svg{color:var(--mute);flex:none}
+.lxsr input{flex:1;min-width:0;min-height:48px;border:0;background:transparent;font:500 16px Inter,sans-serif;color:var(--ink);outline:none}
+.lxfbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 8px;padding:8px 16px;background:var(--bg)}
+.lxfbar::-webkit-scrollbar{display:none}
+.lxbc{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 14px Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.lxbc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lxbc.th svg{color:var(--c)}
+.lxbc[aria-pressed=true],.lxbc.dd.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lxbc.th[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}.lxbc.th[aria-pressed=true] svg{color:#fff}
+.lxbc.dd{font-weight:700}.lxbc.dd svg{width:16px;height:16px;transition:transform .2s}.lxbc.dd[aria-expanded=true] svg{transform:rotate(180deg)}
+.lxbc.dd[aria-expanded=true]:not(.on){border-color:var(--sea);color:var(--sea)}
+.lxdrw{margin:0 0 12px;padding:14px;border-radius:20px;background:var(--paper,#fbf6ea);border:1px solid var(--line);animation:lxdrw .22s ease-out}
+@keyframes lxdrw{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.lxdrw{animation:none}}
+.lxshh{margin:0 0 10px;font-size:13.5px;color:var(--mute)}
+.lxshl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px}
+.lxsh{position:relative;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer}
+.lxsh[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lxsh.av{grid-column:1/-1;order:-1;min-height:92px;overflow:hidden;border:0;color:#fff;text-align:left;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end}
+.lxsh.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.lxsh.av::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.1))}
+.lxsh.av>b,.lxsh.av>small,.lxsh.av>i{position:relative;z-index:1}
+.lxsh.av b{font:700 26px Caveat,cursive}.lxsh.av small{font-weight:500;font-size:12.5px;opacity:.9}
+.lxsh.av>i{position:absolute;top:8px;right:8px}
+.lxsh.av[aria-pressed=true]{box-shadow:0 0 0 3px var(--sun)}
+.lxdrw .lxdial{max-width:340px;margin:0 auto}
+.lxdrw .lxsls{display:grid;gap:14px}
+.lxalt .lxst{margin:20px 0 10px}
+.lxall{display:grid;gap:10px}
+.lxalc{display:flex;gap:12px;align-items:center;padding:8px;border-radius:16px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.lxali{flex:none;width:92px;height:68px;border-radius:12px;overflow:hidden;display:block}
+.lxali>*{width:100%;height:100%;object-fit:cover;display:block}
+.lxalt2{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lxalt2 b{font-size:15px}.lxalt2 small{color:var(--mute);font-size:12.5px}.lxalt2 .ppct{color:#D93A5B;font-weight:700}
+@media (min-width:900px){.lxall{grid-template-columns:repeat(3,1fr)}.lxalc{flex-direction:column;align-items:stretch}.lxali{width:100%;height:120px}}
+@media (min-width:900px){.lxfbar{flex-wrap:wrap;margin:0 0 8px;padding:8px 0}.lxsh.av{min-height:110px}}
+.lxsh.av>i{height:auto;bottom:auto;left:auto}
 /* ---------- Pratique : carnet de bord ---------- */
 .ptw{--paper:light-dark(#fbf6ea,#1d2427);--paper2:light-dark(#f3e9d2,#263034);max-width:980px;margin:0 auto}
 .pth{margin:2px 0 18px}
@@ -1103,6 +1158,7 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
   <details class="profd" id="profd"><summary>Mon profil</summary><div class="prof"><span id="psum"></span><button class="btn" id="pedit" tabindex="-1">Modifier mon profil</button></div></details>
   <input type="search" id="q" tabindex="-1" aria-label="Rechercher (ancienne liste)">
   <button id="favf" tabindex="-1" aria-label="Favoris (ancienne liste)"></button>
+  <button id="gpxfav" tabindex="-1" hidden aria-label="GPX des favoris (ancienne liste)"></button>
   <div class="sortw"><button id="sortb" tabindex="-1" aria-label="Trier (ancienne liste)"></button><div class="sortm" id="sortm" hidden></div></div>
   <select id="sort" tabindex="-1" aria-label="Trier (ancienne liste)"><option value="pluie">À l'abri d'abord</option><option value="pref" selected>Recommandés pour toi</option><option value="note">Mieux notés par Marc</option><option value="web">Mieux notés sur le web</option><option value="prix">Prix croissant</option><option value="nom">A → Z</option></select>
   <div id="icats"></div><div id="lcats"></div><p id="lcount"></p><div id="llist"></div>
@@ -1110,48 +1166,42 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
 
  <div class="lxh">
   <div><p class="lxk">Le carnet des lieux</p><h1 class="lxt">Où aller&nbsp;?</h1></div>
-  <div class="lxhb">
-   <button class="lxpill" id="lxpassb" type="button"></button>
-   <button class="lxplay" id="lxplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2.5" transform="rotate(12 13 11)"/><rect x="4" y="5" width="12" height="16" rx="2.5"/></svg>Coup de foudre</button>
+ </div>
+ <div class="lxtop">
+  <div class="lxseg" role="tablist" aria-label="Lieux">
+   <button type="button" role="tab" id="lxtabnow" data-lxt="now" aria-controls="lxpnow" aria-selected="false">Maintenant</button>
+   <button type="button" role="tab" id="lxtabexp" data-lxt="exp" aria-controls="lxpexp" aria-selected="true">Explorer</button>
   </div>
+  <button class="lxsrb" id="lxsrb" type="button" aria-label="Rechercher un lieu" aria-expanded="false" aria-controls="lxsr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+ </div>
+ <div class="lxsr" id="lxsr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lxq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Nom, commune ou mot" aria-label="Rechercher un lieu par son nom, sa commune ou un mot"></div>
+
+ <div class="lxpane" id="lxpnow" role="tabpanel" aria-labelledby="lxtabnow" hidden>
+  <article class="lxnow" id="lxnow" aria-live="polite"></article>
+  <section class="lxalt" id="lxalt" aria-label="D'autres idées pour maintenant"></section>
  </div>
 
- <article class="lxnow" id="lxnow" aria-live="polite"></article>
-
- <section class="lxfd" id="lxfd" aria-labelledby="lxfdt"></section>
-
- <div class="lxask">
-  <label for="lxq" class="lxhand lxql">Dis-moi ton envie…</label>
-  <div class="lxqw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><input id="lxq" type="search" enterkeyhint="search" autocomplete="off" placeholder="plage calme gratuite près de Deshaies"></div>
-  <div class="lxund" id="lxund" aria-live="polite"></div>
- </div>
-
- <section class="lxcomp" aria-labelledby="lxcompt">
-  <h2 class="lxhand lxst" id="lxcompt">Ma boussole d'envies</h2>
-  <button class="lxav" id="lxav" type="button"><img src="img/lx-aventure.jpg" alt="" loading="lazy" decoding="async"><span class="lxavt"><b>Envie d'aventure ?</b><small>Canyons, sentiers sauvages, kayak et plongée sur les 5 îles · touche pour orienter la boussole</small></span><span class="lxavc">Image générée par IA</span></button>
-  <div class="lxcw">
+ <div class="lxpane" id="lxpexp" role="tabpanel" aria-labelledby="lxtabexp">
+  <div class="lxfbar" id="lxfbar" role="group" aria-label="Filtres"></div>
+  <div class="lxdrw" id="lxenv" hidden>
+   <div class="lxshort" id="lxshort"></div>
    <div class="lxdial" id="lxdial"></div>
-   <div class="lxsls" id="lxsls"></div>
   </div>
- </section>
+  <div class="lxdrw" id="lxplus" hidden><div class="lxsls" id="lxsls"></div></div>
+  <div class="lxund" id="lxund" aria-live="polite"></div>
 
- <div class="lxicons" id="lxicons" role="group" aria-label="Affiner"></div>
- <div class="lxisl" id="lxisl"></div>
-
- <section class="lxres" aria-labelledby="lxcount">
-  <div class="lxrh"><h2 class="lxhand lxst" id="lxcount"></h2>
-   <div class="lxtw"><button class="lxtb" id="lxtoolsb" type="button" aria-expanded="false" aria-controls="lxtools" aria-label="Outils"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
-    <div class="lxtools" id="lxtools" hidden>
-     <button class="btn" id="gpxfav" type="button">Copier le GPX des favoris</button>
-     <button class="btn" id="lxunpass" type="button">Remettre les cartes passées</button>
-     <button class="btn" id="lxclear" type="button">Effacer boussole et filtres</button>
-    </div></div>
-  </div>
-  <p class="lxhid" id="lxhid"></p>
-  <div class="lxboard" id="lxboard"></div>
- </section>
-
- <section class="lxpass" id="lxpass" aria-labelledby="lxpasst"></section>
+  <section class="lxres" aria-labelledby="lxcount">
+   <div class="lxrh"><h2 class="lxhand lxst" id="lxcount"></h2>
+    <div class="lxtw"><button class="lxtb" id="lxtoolsb" type="button" aria-expanded="false" aria-controls="lxtools" aria-label="Outils"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+     <div class="lxtools" id="lxtools" hidden>
+      <button class="btn" id="lxunpass" type="button">Remettre les cartes passées</button>
+      <button class="btn" id="lxclear" type="button">Effacer la recherche et les filtres</button>
+     </div></div>
+   </div>
+   <p class="lxhid" id="lxhid"></p>
+   <div class="lxboard" id="lxboard"></div>
+  </section>
+ </div>
 
  <dialog class="lxdeck" id="lxdeck" aria-labelledby="lxdeckt"></dialog>
 </section>
@@ -2117,12 +2167,13 @@ function revealView(fresh){const ps=persona(),t3=top3(),d=$('pwz');
   d.innerHTML=`<div class="sto rv" style="--bg:url(${t3[0]?imgOf(t3[0].p.id):SBG[8]})"><div class="stbg"></div>
    <div class="sttop">${stBar(STN)}<button type="button" class="stx" id="wskip" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="scx"><div class="rvb">${picon(ps.k)}</div><p class="stk">Ton portrait de voyageur</p><h2 class="rvn">${esc(ps.name)}</h2><p class="stl">${esc(ps.tag)}</p>
-   <p class="rvh">Tes 3 coups de cœur probables</p><div class="rvl">${t3.map((x,i)=>`<button type="button" class="rvc" data-open="${x.p.id}" style="--i:${i}"><img src="${IMG[x.p.id][0][3]||imgOf(x.p.id)}" alt=""><span><b>${esc(x.p.nom)}</b><small>${esc(x.p.geo||x.p.ile)} · ${x.m} % pour toi</small></span></button>`).join('')}</div></div>
+   <p class="rvh">Tes 3 coups de cœur probables</p><div class="rvl">${t3.map((x,i)=>`<button type="button" class="rvc" data-open="${x.p.id}" style="--i:${i}"><img src="${IMG[x.p.id][0][3]||imgOf(x.p.id)}" alt=""><span><b>${esc(x.p.nom)}</b><small>${esc(x.p.geo||x.p.ile)} · ${x.m} % pour toi</small></span></button>`).join('')}</div>
+   ${(()=>{const nf=P.filter(p=>fav.has(p.id)).length,nd=P.filter(p=>isDone(p.id)).length;return `<div class="rvx"><button type="button" class="rvxb" id="wfav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg><span><b>Mes favoris</b><small>${nf?nf+' lieu'+(nf>1?'x':''):'aucun pour l\'instant'}</small></span></button><button type="button" class="rvxb" id="wpass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" stroke-dasharray="2 2"/></svg><span><b>Mon passeport</b><small>${nd} tampon${nd>1?'s':''} · défis</small></span></button></div>`})()}</div>
    <div class="stfoot col"><button type="button" class="stbtn go" id="wprog">${fresh?'Découvrir':'Voir'} mon programme</button><button type="button" class="stbtn ghost" id="wlieux">Explorer les lieux</button><button type="button" class="stlink" id="wedit">Modifier mon profil</button></div>
    <p class="stai">Images générées par IA</p></div>`;
   const out=h=>{wzShow(false);location.hash=h;scrollTo(0,0)};
   $('wskip').onclick=()=>out('accueil');$('wprog').onclick=()=>{out('programme');if(fresh)toast('Profil enregistré : programme calculé')};$('wlieux').onclick=()=>out('lieux');
-  $('wedit').onclick=()=>story(0);wzShow(true);
+  $('wedit').onclick=()=>story(0);$('wfav').onclick=lxFavSheet;$('wpass').onclick=lxPassSheet;wzShow(true);
   d.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.open));
 }
 wizard=n=>story(Math.min(n,STN-1));
@@ -2182,6 +2233,22 @@ function pedSheet(k){const sh=$('sheet'),q=PQ(k);
   else{sh.querySelectorAll('.sttile').forEach(b=>b.onclick=()=>{prefs[k]=b.dataset.v;store.set('prefs2',prefs);sh.querySelectorAll('.sttile').forEach(x=>x.setAttribute('aria-checked',x===b));done();setTimeout(()=>sh.close(),260)});
     bindQ(sh,()=>{done();setTimeout(()=>sh.close(),260)})}
   if(!sh.open)sh.showModal()}
+
+/* ---------- Profil : mes favoris et mon passeport (déplacés depuis l'onglet Lieux, choix de l'utilisateur, 21/12/2026) ---------- */
+function lxFavSheet(){const sh=$('sheet'),L=P.filter(p=>fav.has(p.id)).sort((a,b)=>match(b)-match(a));
+  sh.className='';sh.innerHTML=`<div class="body pfav"><div class="dh"><h2 id="sname">Mes favoris</h2><button class="btn" id="rclose">Fermer</button></div>
+   ${L.length?`<p class="mute">${L.length} lieu${L.length>1?'x':''} gardé${L.length>1?'s':''} avec ♥, depuis les lieux, les fiches ou le Coup de foudre de l'Accueil.</p>
+    <div class="lxboard pfb">${L.map(p=>lxPol({p,k:lxKm(p,lxHome())})).join('')}</div>
+    <div class="prow"><button class="btn go" id="pfplace" type="button">Tout placer dans mon programme</button><button class="btn" id="pfgpx" type="button">Copier le GPX des favoris</button></div><div id="pfres"></div>`
+   :`<p>Aucun favori pour l'instant. Touche ♥ sur un lieu, ou joue au Coup de foudre sur l'Accueil.</p><button class="btn go" type="button" id="pfgo">Explorer les lieux</button>`}</div>`;
+  $('rclose').onclick=()=>sh.close();
+  sh.querySelectorAll('[data-lxo]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.lxo));
+  const g=$('pfgpx');if(g)g.onclick=()=>copyGPX(P.filter(p=>fav.has(p.id)),'Mes favoris Guadeloupe');
+  const pl=$('pfplace');if(pl)pl.onclick=()=>{const r=lxPlace(P.filter(p=>fav.has(p.id)).map(p=>p.id));if(r)$('pfres').innerHTML=r;const gg=$('lxdgo');if(gg)gg.onclick=()=>{sh.close();wzShow(false)}};
+  const go=$('pfgo');if(go)go.onclick=()=>{sh.close();wzShow(false);lxTab('exp',1);location.hash='lieux'};
+  if(!sh.open)sh.showModal();sh.scrollTop=0}
+function lxPassSheet(){const sh=$('sheet');sh.className='';sh.innerHTML=`<div class="body"><div class="dh" style="justify-content:flex-end"><button class="btn" id="rclose">Fermer</button></div><section class="lxpass" id="pfpass" style="margin-top:8px"></section></div>`;
+  lxPassport($('pfpass'));$('rclose').onclick=()=>sh.close();if(!sh.open)sh.showModal();sh.scrollTop=0}
 
 /* ---------- Carte : aquarelle plein écran, thèmes, cartes postales, calques ---------- */
 const CG={mer:['Plages et mer','#138a9c'],rando:['Randos et nature','#3f8a3c'],gout:['Saveurs','#d0603a'],cult:['Culture et soirées','#7b4bb7']};
@@ -2788,13 +2855,13 @@ addEventListener('hashchange',e=>{if(location.hash!=='#programme')return;const f
   const t=pgDefDay();if(t&&t!==day){day=t;store.set('day',day);if(profDone())renderDay()}});
 if(location.hash==='#programme'){const t=pgDefDay();if(t){day=t;store.set('day',day)}}
 
-/* ---------- Lieux : ici et maintenant, boussole d'envies, polaroïds, tirage, passeport ---------- */
+/* ---------- Lieux : onglets Maintenant / Explorer, boussole d'envies, polaroïds, tirage (Accueil), passeport (Profil) ---------- */
 const LXN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ');
 const LXFAR=[5,10,20,35,60,Infinity],LXBUD=[0,10,20,40,80,Infinity],LXDUR=[60,120,240,Infinity];
 const LXFARL=['≤ 5 km','≤ 10 km','≤ 20 km','≤ 35 km','≤ 60 km','Peu importe'],LXBUDL=['Gratuit','≤ 10 €','≤ 20 €','≤ 40 €','≤ 80 €','Peu importe'],LXDURL=['≤ 1 h','≤ 2 h','≤ demi-journée','Peu importe'];
-const LXDEF0={x:null,y:null,far:5,bud:5,dur:3,ic:[],isl:[],com:'',t:[],nt:[],q:'',av:0};
+const LXDEF0={x:null,y:null,far:5,bud:5,dur:3,ic:[],isl:[],com:'',t:[],nt:[],q:'',av:0,s:''};
 const lxD0=()=>JSON.parse(JSON.stringify(LXDEF0));
-let LX=Object.assign(lxD0(),store.get('lx',{}));
+let LX=Object.assign(lxD0(),store.get('lx',{}));LX.t=[];LX.nt=[];LX.q='';/* « Dis-moi ton envie » supprimé (21/12/2026) */
 let lxPass=new Set(store.get('lxpass',[])),lxNowK=0,lxMore=false,lxDk=null;
 const lxSave=()=>store.set('lx',LX);
 const LXSV={
@@ -2873,39 +2940,7 @@ function lxNow(){const el=$('lxnow'),L=lxNowList();if(!L.length){el.innerHTML=''
     <div class="lxna"><button class="btn go" data-lxo="${p.id}">Découvrir le lieu</button><button class="btn ghost" id="lxnext" type="button">Une autre idée <small>${lxNowK%L.length+1}/${L.length}</small></button>${favBtn(p)}<button class="lxadd" data-lxadd="${p.id}" type="button" aria-label="Ajouter ${esc(p.nom)} au programme" title="Ajouter au programme">+</button></div>
    </div>`}
 
-/* ---------- phrase libre ---------- */
-const LXSTOP=new Set('je j tu il elle on nous vous un une des de du la le les l d a au aux et ou en pour avec sans sur sous dans par pas tres plus moins peu envie veux voudrais aimerais aime faire aller voir trouver quelque chose truc endroit lieu lieux coin ce cet cette ces qui que quoi est c ai me m moi bien bon bonne belle beau joli jolie super genre style vers chez se s y'.split(' '));
-const LXW=[
-  [/\b(plages?|mer|baignades?|se baigner|snorkeling|tuba|plongees?|bateaux?|ilets?|lagons?|sable)\b/,'ic','mer'],
-  [/\b(randos?|randonnees?|cascades?|forets?|nature|volcans?|soufriere|sentiers?|montagnes?)\b/,'ic','rando'],
-  [/\b(manger|restaurants?|restos?|gouters?|saveurs?|rhums?|distilleries?|cuisine|dejeuner|diner|marches?)\b/,'ic','gout'],
-  [/\b(musees?|culture|histoire|patrimoine|soirees?|danse|musique|concerts?|fetes?|sortir)\b/,'ic','cult'],
-  [/\b(gratuite?s?|pas cher|sans payer)\b/,'ic','gratuit'],
-  [/\b(abri|pluie|pleut|couverte?|interieur)\b/,'ic','abri'],
-  [/\b(ouverte?s?|maintenant|tout de suite)\b/,'ic','ouvert'],
-  [/\b(mes favoris|favoris?)\b/,'ic','fav'],
-  [/\b(pas (encore )?fait|jamais fait|nouveaux?)\b/,'ic','afaire'],
-  [/\b(incontournables?|coups? de coeur|meilleurs?)\b/,'ic','coeur'],
-  [/\b(calmes?|tranquilles?|repos|farniente|detente|chill|paresser|lezarder|zen|reposant)\b/,'y',-.7],
-  [/\b(aventures?|sportifs?|sportives?|sport|efforts?|sensations?|difficiles?|crapahuter|bouger)\b/,'y',.7],
-  [/\b(court|courte|rapide|une heure|1 ?h)\b/,'dur',1],
-  [/\b(demi[- ]?journee|matinee)\b/,'dur',2]];
-const LXISA=[['les saintes','Les Saintes'],['saintes','Les Saintes'],['marie galante','Marie-Galante'],['desirade','La Désirade'],['grande terre','Grande-Terre'],['basse terre','Basse-Terre'],['cul de sac','Grand Cul-de-Sac marin']];
 function lxCom(c){const L=P.filter(p=>p.lieu===c&&p.lat);if(!L.length)return null;return {lat:L.reduce((a,p)=>a+p.lat,0)/L.length,lon:L.reduce((a,p)=>a+p.lon,0)/L.length}}
-function lxParse(raw){const s0=' '+LXN(raw).replace(/-/g,' ')+' ';let s=s0;
-  Object.assign(LX,{ic:[],isl:[],com:'',t:[],nt:[],far:5,bud:5,dur:3,y:LX.y,x:LX.x,q:raw});
-  const cut=re=>{s=s.replace(new RegExp(re.source,'g'),' ')};
-  for(const [re,k,v] of LXW){if(re.test(s)){if(k==='ic'){if(!LX.ic.includes(v))LX.ic.push(v)}else if(k==='y'){LX.y=v;if(LX.x==null)LX.x=0}else LX[k]=v;cut(re)}}
-  for(const [a,i] of LXISA)if(s.includes(' '+a+' ')){if(!LX.isl.includes(i))LX.isl.push(i);s=s.replace(' '+a+' ',' ')}
-  const coms=[...new Set(P.map(p=>p.lieu))].filter(c=>c&&!LXISA.some(x=>x[1]===c)).sort((a,b)=>b.length-a.length);
-  for(const c of coms){const n=' '+LXN(c).replace(/-/g,' ')+' ';if(s.includes(n)){LX.com=c;s=s.replace(n,' ');break}}
-  const pr=/\b(pres|proche|proches|a cote|pas loin|autour)\b/;if(pr.test(s)){if(!LX.com&&lxHome())LX.far=1;cut(pr)}
-  const m=s.match(/(\d+)\s*(e|eur|euros?)\b/)||s.match(/\b(?:moins de|max|maximum|jusqu a)\s*(\d+)\b/);
-  if(m){const n=+m[1],i=LXBUD.findIndex(b=>b>=n);LX.bud=i<0?5:i;s=s.replace(m[0],' ')}
-  const T=s.split(/[^a-z0-9]+/).filter(w=>w.length>2&&!LXSTOP.has(w));
-  for(const w of T){const r=new RegExp('\\b'+w);(P.some(p=>r.test(LXN(p.nom+' '+p.lieu+' '+p.ile+' '+p.pres+' '+p.catL)))?LX.t:LX.nt).push(w)}
-  lxSave()}
-
 /* ---------- filtres et classement ---------- */
 function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>CG[k]),cc=LX.com?lxCom(LX.com):null;let hid=[],unk=0;
   for(const p of P){if(p.na)continue;const hr=hideReason(p);if(hr){hid.push(hr);continue}
@@ -2922,6 +2957,7 @@ function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>
     const b=LXBUD[LX.bud];if(b!==Infinity){if(!priceOk(p)){unk++;continue}if(price(p)>b)continue}
     const dm=LXDUR[LX.dur];if(dm!==Infinity&&durMin(p.duree)>dm)continue;
     const k=lxKm(p,H),fk=LXFAR[LX.far];if(fk!==Infinity&&H&&(k==null||k>fk))continue;
+    if(LX.s){const t=LXN(p.nom+' '+p.lieu+' '+p.ile+' '+(p.geo||'')+' '+p.catL+' '+p.pres).replace(/-/g,' ');if(!LXN(LX.s).replace(/-/g,' ').split(/\s+/).filter(Boolean).every(w=>t.includes(w)))continue}
     let tb=0;if(LX.t.length){const t=LXN(p.nom+' '+p.lieu+' '+p.ile+' '+p.pres+' '+p.catL),n=LXN(p.nom+' '+p.lieu),W=LX.t.map(w=>new RegExp('\\b'+w));if(!W.some(r=>r.test(t)))continue;tb=W.filter(r=>r.test(n)).length*.6}
     const a=lxAx(p),cd=LX.x==null?null:Math.hypot(a.mt-LX.x,a.fa-LX.y);
     R.push({p,k,cd,s:match(p)/100*(cd==null?1:.4)+(cd==null?0:(1-cd/2.7)*.6)-(isDone(p.id)?.05:0)+tb})}
@@ -2970,46 +3006,45 @@ function lxSliders(){const H=lxHome(),row=(k,lab,L,v,note,dis)=>`<label class="l
   $('lxsls').querySelectorAll('input').forEach(i=>{const L={far:LXFARL,bud:LXBUDL,dur:LXDURL}[i.dataset.k];
     i.oninput=()=>{const v=+i.value;i.nextElementSibling.textContent=L[v];i.setAttribute('aria-valuetext',L[v]);i.style.setProperty('--v',(v/(L.length-1)*100).toFixed(0)+'%');LX[i.dataset.k]=v;lxResults(true)};
     i.onchange=()=>{lxSave();lxRender()}})}
-function lxIcons(){$('lxicons').innerHTML=LXIC.map(([k,l],i)=>`${i===4?'<span class="lxsep" aria-hidden="true"></span>':''}<button type="button" class="lxic${CG[k]?' th':''}" data-ic="${k}" aria-pressed="${LX.ic.includes(k)}" style="${CG[k]?'--c:'+CG[k][1]:''}">${lxSvg(k)}<span>${l}</span></button>`).join('')}
-let lxGB=null;
-const LXIA={'Basse-Terre':[-61.72,16.13],'Grande-Terre':[-61.4,16.33],'Les Saintes':[-61.49,15.87],'Marie-Galante':[-61.27,15.93],'La Désirade':[-61.06,16.275],'Grand Cul-de-Sac marin':[-61.6,16.42],'Îlets et réserves marines':[-61.6,16.42]},LXIN={'Grand Cul-de-Sac marin':'Cul-de-Sac marin','Îlets et réserves marines':'Îlets et réserves'};
-function lxIsl(R){const ok=new Set(R.map(x=>x.p.id));
-  if(!lxGB){let a=[1e9,1e9,-1e9,-1e9];GP.forEach(r=>r.forEach(([x,y])=>{const [u,v]=pj(x,y);a=[Math.min(a[0],u),Math.min(a[1],v),Math.max(a[2],u),Math.max(a[3],v)]}));lxGB=a}
-  const [x0,y0,x1,y1]=lxGB,w=x1-x0,h=y1-y0,pd=w*.04,s=w/340;
-  const I=[...new Set(P.filter(p=>!p.na).map(p=>p.ile))].map(i=>{const L=P.filter(p=>p.ile===i&&p.lat);if(!L.length)return null;const A=LXIA[i]||[L.reduce((a,p)=>a+p.lon,0)/L.length,L.reduce((a,p)=>a+p.lat,0)/L.length],[u,v]=pj(A[0],A[1]);return {i,u,v,n:L.length}}).filter(Boolean);
-  const nm=i=>LXIN[i]||i,OFF={};
-  $('lxisl').innerHTML=`<p class="lxhand lxst">Les îles <small>touche pour choisir</small></p><svg viewBox="${(x0-pd).toFixed(1)} ${(y0-pd).toFixed(1)} ${(w+2*pd).toFixed(1)} ${(h+2*pd).toFixed(1)}" role="group" aria-label="Choisir les îles">
-   <path d="${coast}" fill="#efe0bd" stroke="#c9b48a" stroke-width="${(1*s).toFixed(2)}"/>
-   ${P.filter(p=>p.lat&&!p.na).map(p=>{const [u,v]=pj(p.lon,p.lat);return `<circle cx="${u.toFixed(1)}" cy="${v.toFixed(1)}" r="${((ok.has(p.id)?2.6:1.6)*s).toFixed(2)}" fill="${ok.has(p.id)?CG[grpOf(p.cat)][1]:'#b9ad93'}"/>`}).join('')}
-   ${I.map(o=>{const on=LX.isl.includes(o.i),t=nm(o.i),tw=(t.length*6.2+16)*s,th=18*s,[dx,dy]=(OFF[o.i]||[0,0]).map(v=>v*s);
-     return `<g class="lxil" data-i="${esc(o.i)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(o.i)}" transform="translate(${(o.u+dx).toFixed(1)} ${(o.v+dy).toFixed(1)})"><rect x="${(-tw/2).toFixed(1)}" y="${(-th/2).toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="${(th/2).toFixed(1)}"/><text y="${(4*s).toFixed(1)}" text-anchor="middle" font-size="${(11*s).toFixed(1)}">${esc(t)}</text></g>`}).join('')}
-  </svg>`}
-
+/* barre de puces (21/12/2026) : Envie ▾ (boussole), 4 types, filtres simples, Plus ▾ (curseurs). « Mes favoris » est dans l'onglet Profil. */
+const LXBAR=['mer','rando','gout','cult','gratuit','abri','ouvert','afaire','coeur'];
+let lxDrw='';
+function lxBar(){const ne=LX.x!=null||LX.av,np=(LX.far<5&&lxHome()?1:0)+(LX.bud<5?1:0)+(LX.dur<3?1:0);
+  const dd=(k,l,on,o)=>`<button type="button" class="lxbc dd${on?' on':''}" data-drw="${k}" aria-expanded="${o}" aria-controls="lx${k}">${l}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  $('lxfbar').innerHTML=dd('env',ne?esc(LX.av?'Aventure':lxDialTxt()):'Envie',ne,lxDrw==='env')
+   +LXBAR.map(k=>`<button type="button" class="lxbc${CG[k]?' th':''}" data-ic="${k}" aria-pressed="${LX.ic.includes(k)}" style="${CG[k]?'--c:'+CG[k][1]:''}">${lxSvg(k)}<span>${lxIcL(k)}</span></button>`).join('')
+   +dd('plus','Plus'+(np?' · '+np:''),np>0,lxDrw==='plus');
+  $('lxenv').hidden=lxDrw!=='env';$('lxplus').hidden=lxDrw!=='plus'}
+const LXSH=[['mer','Mer',-.7,0],['terre','Terre',.7,0],['av','Aventure',0,.8],['far','Farniente',0,-.7]];
+function lxShort(){const cur=LX.av?'av':LX.x==null?'':(LXSH.find(x=>x[0]!=='av'&&Math.abs(x[2]-LX.x)<.05&&Math.abs(x[3]-LX.y)<.05)||[''])[0];
+  $('lxshort').innerHTML=`<p class="lxshh">Choisis une envie, ou touche le cadran pour la doser.</p><div class="lxshl">${LXSH.map(([k,l])=>k==='av'
+   ?`<button type="button" class="lxsh av${cur===k?' on':''}" data-sh="${k}" aria-pressed="${cur===k}"><img src="img/lx-aventure.jpg" alt="" loading="lazy" decoding="async"><b>${l}</b><small>canyons, sentiers, kayak, plongée</small><i class="lxai" title="Image générée par IA">IA</i></button>`
+   :`<button type="button" class="lxsh${cur===k?' on':''}" data-sh="${k}" aria-pressed="${cur===k}"><b>${l}</b></button>`).join('')}</div>`}
 /* ---------- polaroïds ---------- */
 function lxPol(x){const p=x.p,rot=(rnd(p.id*13+1)()*6-3).toFixed(1),dn=isDone(p.id);
   return `<figure class="pol${dn?' pdone':''}" style="--r:${rot}deg"><button class="polb" type="button" data-lxo="${p.id}" aria-label="Découvrir : ${esc(p.nom)}"><span class="poli">${thumb(p)}${lxAi(p)}</span>
    <figcaption><b class="lxhand">${esc(p.nom)}</b><small>${esc(p.lieu)} · ${esc(p.duree||'durée ?')}${x.k!=null?' · '+Math.round(x.k)+' km':''}</small><small class="ppct">Pour toi ${match(p)} %</small></figcaption></button>
    ${favBtn(p)}${p.note===5?'<span class="pstamp">Coup de cœur</span>':''}${dn?'<span class="pstamp pdn">Fait</span>':''}</figure>`}
-function lxChips(){const C=[];LX.ic.forEach(k=>C.push(['ic:'+k,lxIcL(k)]));LX.isl.forEach(i=>C.push(['isl:'+i,i]));
-  if(LX.com)C.push(['com','Autour de '+LX.com+' (8 km)']);if(LX.x!=null)C.push(['dial',lxDialTxt()]);if(LX.av)C.push(['av','Aventure seulement']);
+function lxChips(){const C=[];if(LX.s)C.push(['s','« '+LX.s+' »']);LX.ic.forEach(k=>C.push(['ic:'+k,lxIcL(k)]));LX.isl.forEach(i=>C.push(['isl:'+i,i]));
+  if(LX.com)C.push(['com','Autour de '+LX.com+' (8 km)']);if(LX.av)C.push(['av','Aventure']);else if(LX.x!=null)C.push(['dial',lxDialTxt()]);
   if(LX.far<5&&lxHome())C.push(['far',LXFARL[LX.far]+' du logement']);if(LX.bud<5)C.push(['bud',LXBUDL[LX.bud]]);if(LX.dur<3)C.push(['dur',LXDURL[LX.dur]]);
   LX.t.forEach(w=>C.push(['t:'+w,'« '+w+' »']));
-  $('lxund').innerHTML=(C.length?`<span class="lxul">J'ai compris :</span>${C.map(([k,l])=>`<button type="button" class="lxch" data-rm="${esc(k)}" aria-label="Retirer : ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}`:'')
+  $('lxund').innerHTML=(C.length?`<span class="lxul">Filtres :</span>${C.map(([k,l])=>`<button type="button" class="lxch" data-rm="${esc(k)}" aria-label="Retirer : ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}`:'')
    +(LX.nt.length?`<span class="lxnt2">Pas compris : ${LX.nt.map(esc).join(', ')}</span>`:'')}
 function lxResults(live){const {R,hid,unk}=lxList(),n=R.length;
   $('lxcount').innerHTML=n?`${n} lieu${n>1?'x':''} pour toi`:'Aucun lieu ne correspond';
   const hs=[...new Set(hid)];
   $('lxhid').textContent=(hid.length?hid.length+' masqué(s) selon ton profil ('+hs.join(', ')+'). ':'')+(unk?unk+' au tarif inconnu exclus par le budget.':'');
   const M=lxMore?R:R.slice(0,24);
-  $('lxboard').innerHTML=n?M.map(lxPol).join('')+(R.length>M.length?`<button class="btn ghost lxmore" id="lxmore" type="button">Voir les ${R.length-M.length} autres</button>`:''):`<div class="lxempty"><p class="lxhand">Rien ici…</p><p>Retire un filtre, recentre la boussole ou essaie d'autres mots.</p><button class="btn" id="lxclear2" type="button">Tout effacer</button></div>`;
+  $('lxboard').innerHTML=n?M.map(lxPol).join('')+(R.length>M.length?`<button class="btn ghost lxmore" id="lxmore" type="button">Voir les ${R.length-M.length} autres</button>`:''):`<div class="lxempty"><p class="lxhand">Rien ici…</p><p>Retire un filtre, recentre la boussole ou change ta recherche.</p><button class="btn" id="lxclear2" type="button">Tout effacer</button></div>`;
   if(live){const ok=new Set(R.map(x=>x.p.id));document.querySelectorAll('#lxdial .lxdot').forEach(c=>{const id=+c.dataset.id,a=lxAx(byId(id)),nr=LX.x!=null&&ok.has(id)&&Math.hypot(a.mt-LX.x,a.fa-LX.y)<.42;c.classList.toggle('on',ok.has(id));c.classList.toggle('nr',nr);c.setAttribute('r',nr?5.4:3.6)});lxChips()}
   return R}
 
 /* ---------- passeport et défis ---------- */
 const LXDEFI=[['Trois plages','3 plages marquées « Fait »',3,p=>p.cat==='plage'],['Sous la surface','1 sortie en mer ou sous l\'eau',1,p=>p.cat==='marin'||p.cat==='nautique'],['Les pieds dans la trace','2 randonnées',2,p=>p.cat==='rando'],['Mémoire vivante','2 lieux de culture ou d\'histoire',2,p=>p.cat==='culture'||p.cat==='histoire'],['Papilles créoles','3 lieux de saveurs : marché, table ou dégustation',3,p=>['gouter','resto','marche'].includes(p.cat)],['Saute-îles','Des lieux faits sur 3 îles différentes',3,'isl'],['Sur les pas de Marc','5 coups de cœur de Marc',5,p=>p.note===5],['Lever de soleil','Un lever de soleil vu de tes yeux : à cocher toi-même',1,'sun']];
-function lxPassport(){const D=P.filter(p=>isDone(p.id)),n=D.length,sun=store.get('lxsun',false);
-  $('lxpassb').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" stroke-dasharray="2 2"/></svg>${n} tampon${n>1?'s':''}`;
-  $('lxpassb').setAttribute('aria-label',`Mon passeport : ${n} tampon${n>1?'s':''}`);
+const LXIN={'Grand Cul-de-Sac marin':'Cul-de-Sac marin','Îlets et réserves marines':'Îlets et réserves'};
+/* passeport : affiché dans l'onglet Profil (choix de l'utilisateur, 21/12/2026) */
+function lxPassport(el){if(!el)return;const D=P.filter(p=>isDone(p.id)),n=D.length,sun=store.get('lxsun',false);
   const isl=[...new Set(P.filter(p=>!p.na).map(p=>p.ile))].map(i=>({i,L:P.filter(p=>p.ile===i&&!p.na)})).sort((a,b)=>b.L.length-a.L.length);
   const st=isl.map((o,k)=>{const d=o.L.filter(p=>isDone(p.id)),c=MAD[k%MAD.length],rot=(rnd(k*17+3)()*16-8).toFixed(0),t0=d.length?Math.min(...d.map(p=>done[p.id].t||Date.now())):0,nm=(LXIN[o.i]||o.i).toUpperCase();
     return `<figure class="lxstamp${d.length?' got':''}" style="--c:${c};--r:${rot}deg"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(o.i)} : ${d.length} lieu${d.length>1?'x':''} sur ${o.L.length}"><defs><path id="lxsp${k}" d="M20 60a40 40 0 1 1 80 0"/></defs>
@@ -3019,11 +3054,11 @@ function lxPassport(){const D=P.filter(p=>isDone(p.id)),n=D.length,sun=store.get
   const df=LXDEFI.map(([t,s,g,f])=>{const v=f==='isl'?nIsl:f==='sun'?(sun?1:0):D.filter(f).length,ok=v>=g;
     return `<li class="${ok?'ok':''}"><span class="lxdm" aria-hidden="true">${ok?'✓':''}</span><div><b>${t}</b><small>${s}</small><span class="lxbar"><i style="width:${Math.min(100,v/g*100).toFixed(0)}%"></i></span></div><span class="lxdv">${Math.min(v,g)}/${g}</span>${f==='sun'?`<label class="lxsun"><input type="checkbox" id="lxsunc" ${sun?'checked':''}> vu</label>`:''}</li>`}).join('');
   const rt=sunTimes(pgDate(lxDay()));
-  $('lxpass').innerHTML=`<h2 class="lxhand lxst" id="lxpasst">Mon passeport de l'archipel</h2><p class="lxpn">Un tampon par lieu marqué « Fait », dans ton programme ou sur sa fiche.${n?'':' Ton passeport attend son premier tampon.'}</p>
+  el.innerHTML=`<h2 class="lxhand lxst" id="lxpasst">Mon passeport de l'archipel</h2><p class="lxpn">Un tampon par lieu marqué « Fait », dans ton programme ou sur sa fiche.${n?'':' Ton passeport attend son premier tampon.'}</p>
    <div class="lxstamps">${st}</div>
    <h3 class="lxhand lxst">Défis du séjour</h3><ul class="lxdefis">${df}</ul>
    <p class="lxpn">Lever du soleil le ${esc(pgDate(lxDay()).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))} : vers ${hm(rt.rise)} (calcul astronomique, à quelques minutes près).</p>`;
-  const sc=$('lxsunc');if(sc)sc.onchange=()=>{store.set('lxsun',sc.checked);lxPassport()}}
+  const sc=el.querySelector('#lxsunc');if(sc)sc.onchange=()=>{store.set('lxsun',sc.checked);lxPassport(el)}}
 
 /* ---------- tirage de cartes ---------- */
 /* pile : lieux de la liste (même ordre : meilleur score en haut), sans les favoris, faits, passés ni ceux déjà au programme */
@@ -3044,7 +3079,7 @@ function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget
       <div class="lxdk">${K.map(p=>lxPol({p,k:null})).join('')}</div>
       <div id="lxdplres">${k.placed||`<button class="btn go" id="lxdplace" type="button">Tout placer dans mon programme</button><p class="lxdpn">Chaque lieu va au jour dont le logement est le plus proche (ou au jour le moins chargé si aucun logement n'est indiqué). Tu pourras tout déplacer ensuite.</p>`}</div>`
      :`<p class="lxhand lxbig">${k.L.length?'Pile terminée !':'Aucune carte à tirer'}</p><p>${k.L.length?`Aucun coup de foudre cette fois${k.prog?` · ${k.prog} ajouté${k.prog>1?'s':''} au programme`:''} · ${k.skip} passé${k.skip>1?'s':''}`:'Tous les lieux de ta sélection sont déjà en favori, au programme, faits ou passés. Élargis tes filtres ou remets les cartes passées.'}</p>`}
-    <div class="lxdeb">${lxPass.size?`<button class="btn" id="lxdre" type="button">Remettre les ${lxPass.size} cartes passées</button>`:''}<button class="btn ${K.length?'':'go'}" id="lxdok" type="button">Retour aux lieux</button></div></div>`;
+    <div class="lxdeb">${lxPass.size?`<button class="btn" id="lxdre" type="button">Remettre les ${lxPass.size} cartes passées</button>`:''}<button class="btn ${K.length?'':'go'}" id="lxdok" type="button">Fermer</button></div></div>`;
     $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};
     const pl=$('lxdplace');if(pl)pl.onclick=()=>{k.placed=lxPlace(k.K);lxDeckDraw()};return}
   d.innerHTML=head+`<div class="lxstack" id="lxstack">${k.L.slice(k.i,k.i+3).map((p,j)=>lxCard(p,j)).reverse().join('')}</div>
@@ -3082,64 +3117,66 @@ function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],
 
 /* ---------- coup de foudre : pile visible, glisser « Ici et maintenant », bloc Accueil ---------- */
 const LXLEG=`<ul class="lxleg"><li><span class="r">→</span>J'y vais <small>en favori</small></li><li><span class="l">←</span>Pas pour moi</li><li><span class="u">↑</span>Au programme</li></ul>`;
-function lxFoudre(){const el=$('lxfd');if(!el)return;const L=lxDeckList(),T=L.slice(0,3);
-  el.innerHTML=`<div class="lxfdt"><h2 class="lxhand" id="lxfdt">Coup de foudre</h2><p>Glisse les cartes comme sur une appli de rencontre, et trouve tes lieux en deux minutes.</p>${LXLEG}
-   ${L.length?`<button class="btn go lxfgo" id="lxfgo" type="button">Commencer · ${L.length} carte${L.length>1?'s':''}</button>`:`<p class="lxfno">Toutes les cartes de ta sélection sont jouées.</p>${lxPass.size?'<button class="btn" id="lxunpass2" type="button">Remettre les cartes passées</button>':''}`}</div>
-   ${T.length?`<button class="lxpile" id="lxpile" type="button" aria-label="Ouvrir Coup de foudre">${T.map((p,i)=>`<span class="lxpc" style="--i:${i}">${thumb(p)}${i===0?`<b>${esc(p.nom)}</b>`:''}</span>`).reverse().join('')}<span class="lxpih" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg></span></button>`:''}`;
-  const pile=$('lxpile');if(pile){let x0=null;pile.addEventListener('pointerdown',e=>{x0=e.clientX});pile.addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>20){e.preventDefault();lxDeckOpen()}x0=null})}}
 function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)return;let x0=0,y0=0,dx=0,on=false,id=0;
   im.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;on=true;x0=e.clientX;y0=e.clientY;dx=0;id=e.pointerId});
   im.addEventListener('pointermove',e=>{if(!on||e.pointerId!==id)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dx)<12){return}
     if(Math.abs(dx)>8&&!im.hasPointerCapture(id))im.setPointerCapture(id);im.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`;im.style.setProperty('--yes',Math.max(0,Math.min(1,dx/90)));im.style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)))});
   const end=()=>{if(!on)return;on=false;const p=+($('lxnow').querySelector('[data-lxo]')||{}).dataset?.lxo;im.style.transform='';im.style.setProperty('--yes',0);im.style.setProperty('--no',0);
-    if(dx>80&&p){if(!fav.has(p)){fav.add(p);store.set('fav',[...fav])}toast('♥ '+byId(p).nom+' gardé en favori');lxNowK++;lxRender()}else if(dx<-80){lxNowK++;lxNow();lxNowSwipe()}dx=0};
+    if(dx>80&&p){if(!fav.has(p)){fav.add(p);store.set('fav',[...fav])}toast('♥ '+byId(p).nom+' gardé en favori');lxNowK++;lxRender()}else if(dx<-80){lxNowK++;lxNow();lxNowSwipe();lxAlt()}dx=0};
   im.addEventListener('pointerup',end);im.addEventListener('pointercancel',end)}
 {const _rh=renderHome;renderHome=function(){_rh();const h=$('hhero');if(!h)return;const sv=LX.isl;LX.isl=[];const L=lxDeckList();LX.isl=sv;const T=L.slice(0,3),b=document.createElement('div');b.className='hsec hfd';
   b.innerHTML=`<button class="hfdb" id="hfdb" type="button"><span class="hfdp" aria-hidden="true">${T.map((p,i)=>`<span class="lxpc" style="--i:${i}">${thumb(p)}</span>`).reverse().join('')}</span>
    <span class="hfdx"><b class="lxhand">Coup de foudre</b><span>2 minutes pour trouver tes lieux : glisse les cartes comme sur une appli de rencontre.</span><em>${L.length?'Jouer · '+L.length+' cartes':'Voir mes lieux'} →</em></span></button>`;
-  h.insertAdjacentElement('afterend',b);$('hfdb').onclick=()=>{if(LX.isl.length){LX.isl=[];lxSave()}location.hash='lieux';scrollTo(0,0);if(L.length)setTimeout(lxDeckOpen,200)}}}
+  h.insertAdjacentElement('afterend',b);$('hfdb').onclick=()=>{if(LX.isl.length){LX.isl=[];lxSave()}if(L.length)lxDeckOpen();else{lxTab('exp',1);location.hash='lieux';scrollTo(0,0)}}}}
 
 /* ---------- rendu ---------- */
 function lxResetFrom(){LX=Object.assign(lxD0(),{x:LX.x,y:LX.y});const q=$('lxq');if(q)q.value=''}
+/* onglets internes : pendant le séjour « Maintenant », sinon « Explorer » ; le dernier choix est gardé pendant la session */
+function lxTabDef(){const v=sessionStorage.getItem('gwada.lxtab');return v==='now'||v==='exp'?v:(todayId()?'now':'exp')}
+function lxTab(t,keep){if(keep)sessionStorage.setItem('gwada.lxtab',t);const n=t==='now';
+  $('lxpnow').hidden=!n;$('lxpexp').hidden=n;$('lxtabnow').setAttribute('aria-selected',n);$('lxtabexp').setAttribute('aria-selected',!n);
+  $('lxtabnow').tabIndex=n?0:-1;$('lxtabexp').tabIndex=n?-1:0}
+function lxAlt(){const el=$('lxalt'),L=lxNowList();if(L.length<2){el.innerHTML='';return}const k=lxNowK%L.length,A=[1,2,3].map(i=>L[(k+i)%L.length]).filter((x,i,a)=>x&&x!==L[k]&&a.indexOf(x)===i);
+  el.innerHTML=`<h2 class="lxhand lxst">D'autres idées pour maintenant</h2><div class="lxall">${A.map(x=>{const p=x.p;return `<button type="button" class="lxalc" data-lxo="${p.id}"><span class="lxali">${thumb(p)}</span><span class="lxalt2"><b>${esc(p.nom)}</b><small>${esc(p.lieu)}${x.k!=null?' · '+Math.round(x.k)+' km':''} · ${esc(p.duree||'durée ?')}</small><small class="ppct">Pour toi ${match(p)} %</small></span></button>`}).join('')}</div>`}
 function lxRender(){
-  if(typeof lisl!=='undefined'&&lisl){lxResetFrom();LX.isl=[lisl];lisl='';lxNowK=0;lxSave()}
+  if(typeof lisl!=='undefined'&&lisl){lxResetFrom();LX.isl=[lisl];lisl='';lxNowK=0;lxSave();lxTab('exp',1)}
   if(typeof lcat!=='undefined'&&lcat)lcat='';
-  if(typeof favOnly!=='undefined'&&favOnly){lxResetFrom();LX.ic=['fav'];favOnly=false;lxSave()}
-  if($('sort').value==='note'){lxResetFrom();LX.ic=['coeur'];$('sort').value=pluie?'pluie':'pref';lxSave()}
-  lxNow();lxNowSwipe();lxFoudre();const R=lxResults();lxDial(R);lxSliders();lxIcons();lxIsl(R);lxChips();lxPassport();
-  const g=$('gpxfav');if(g)g.hidden=!fav.size;const u=$('lxunpass');if(u){u.hidden=!lxPass.size;u.textContent=`Remettre les ${lxPass.size} cartes passées`}
-  const q=$('lxq');if(q&&document.activeElement!==q)q.value=LX.q||''}
+  if(typeof favOnly!=='undefined'&&favOnly){favOnly=false;if(typeof lxFavSheet==='function')setTimeout(lxFavSheet,0)}
+  if($('sort').value==='note'){lxResetFrom();LX.ic=['coeur'];$('sort').value=pluie?'pluie':'pref';lxSave();lxTab('exp',1)}
+  lxNow();lxNowSwipe();lxAlt();const R=lxResults();lxDial(R);lxSliders();lxBar();lxShort();lxChips();
+  const u=$('lxunpass');if(u){u.hidden=!lxPass.size;u.textContent=`Remettre les ${lxPass.size} cartes passées`}
+  const q=$('lxq');if(q&&document.activeElement!==q)q.value=LX.s||'';if(LX.s){$('lxsr').hidden=false;$('lxsrb').setAttribute('aria-expanded','true')}}
 renderList=function(){lxRender()};
 renderBan=function(){};
 {const V=$('v-lieux');let qT=0;
   V.addEventListener('click',e=>{const o=e.target.closest('[data-lxo]');if(o){openSheet(+o.dataset.lxo);return}
     const a=e.target.closest('[data-lxadd]');if(a){const id=+a.dataset.lxadd,tg=lxTarget();addTo(id,tg);return}
-    if(e.target.closest('#lxnext')){lxNowK++;lxNow();lxNowSwipe();return}
-    if(e.target.closest('#lxfgo')||e.target.closest('#lxpile')){lxDeckOpen();return}
-    if(e.target.closest('#lxunpass2')){lxPass.clear();store.set('lxpass',[]);lxRender();return}
+    if(e.target.closest('#lxnext')){lxNowK++;lxNow();lxNowSwipe();lxAlt();return}
+    const tb=e.target.closest('[data-lxt]');if(tb){lxTab(tb.dataset.lxt,1);return}
+    if(e.target.closest('#lxsrb')){const sr=$('lxsr'),o=sr.hidden;sr.hidden=!o;$('lxsrb').setAttribute('aria-expanded',o);if(o){lxTab('exp',1);$('lxq').focus()}else if(LX.s){LX.s='';$('lxq').value='';lxSave();lxRender()}return}
+    const dw=e.target.closest('[data-drw]');if(dw){lxDrw=lxDrw===dw.dataset.drw?'':dw.dataset.drw;lxBar();return}
+    const sh=e.target.closest('[data-sh]');if(sh){const o=LXSH.find(x=>x[0]===sh.dataset.sh),was=sh.getAttribute('aria-pressed')==='true';LX.av=0;if(was){LX.x=LX.y=null;lxSave();lxRender()}else{if(o[0]==='av')LX.av=1;lxSetPuck(o[2],o[3],false)}return}
     if(e.target.closest('#lxdgo')){$('lxdeck').close();return}
     const ic=e.target.closest('[data-ic]');if(ic){const k=ic.dataset.ic;LX.ic=LX.ic.includes(k)?LX.ic.filter(x=>x!==k):LX.ic.concat(k);lxMore=false;lxSave();lxRender();V.querySelector(`[data-ic="${k}"]`).focus();return}
     const il=e.target.closest('.lxil');if(il){lxTogIsl(il.dataset.i);return}
     const rm=e.target.closest('[data-rm]');if(rm){const k=rm.dataset.rm;
-      LX.q='';if(k.startsWith('ic:'))LX.ic=LX.ic.filter(x=>x!==k.slice(3));else if(k.startsWith('isl:'))LX.isl=LX.isl.filter(x=>x!==k.slice(4));else if(k.startsWith('t:'))LX.t=LX.t.filter(x=>x!==k.slice(2));
-      else if(k==='com')LX.com='';else if(k==='av')LX.av=0;else if(k==='dial')LX.x=LX.y=null;else if(k==='far')LX.far=5;else if(k==='bud')LX.bud=5;else if(k==='dur')LX.dur=3;
+      LX.q='';if(k==='s'){LX.s='';$('lxq').value=''}else if(k.startsWith('ic:'))LX.ic=LX.ic.filter(x=>x!==k.slice(3));else if(k.startsWith('isl:'))LX.isl=LX.isl.filter(x=>x!==k.slice(4));else if(k.startsWith('t:'))LX.t=LX.t.filter(x=>x!==k.slice(2));
+      else if(k==='com')LX.com='';else if(k==='av'){LX.av=0;LX.x=LX.y=null}else if(k==='dial')LX.x=LX.y=null;else if(k==='far')LX.far=5;else if(k==='bud')LX.bud=5;else if(k==='dur')LX.dur=3;
       lxSave();lxRender();return}
-    if(e.target.closest('#lxav')){LX.av=1;lxSetPuck(LX.x==null?0:LX.x,.8,false);const r=$('lxcount');r&&r.scrollIntoView({behavior:'smooth',block:'start'});return}
     if(e.target.closest('#lxmore')){lxMore=true;lxResults();return}
     if(e.target.closest('#lxclear2')||e.target.closest('#lxclear')){LX=lxD0();$('lxq').value='';$('lxtools').hidden=true;$('lxtoolsb').setAttribute('aria-expanded','false');lxSave();lxRender();return}
     if(e.target.closest('#lxunpass')){lxPass.clear();store.set('lxpass',[]);toast('Les cartes passées reviennent dans le tirage');lxRender();return}
     if(e.target.closest('#lxtoolsb')){const t=$('lxtools'),o2=t.hidden;t.hidden=!o2;$('lxtoolsb').setAttribute('aria-expanded',o2);return}
-    if(e.target.closest('#lxplay')){lxDeckOpen();return}
-    if(e.target.closest('#lxpassb')){$('lxpass').scrollIntoView({behavior:'smooth',block:'start'});return}
-    if(e.target.closest('[data-fav]'))setTimeout(()=>{if(LX.ic.includes('fav'))lxResults();lxPassport();const g=$('gpxfav');if(g)g.hidden=!fav.size},0)});
-  V.addEventListener('keydown',e=>{const il=e.target.closest('.lxil');if(il&&(e.key==='Enter'||e.key===' ')){e.preventDefault();lxTogIsl(il.dataset.i)}});
-  const q=$('lxq'),go=()=>{const v=q.value.trim();if(v)lxParse(v);else{LX.t=[];LX.nt=[];LX.q='';lxSave()}lxMore=false;lxRender()};
+    if(e.target.closest('[data-fav]'))setTimeout(()=>{if(LX.ic.includes('fav'))lxResults()},0)});
+  V.addEventListener('keydown',e=>{const t=e.target.closest('[data-lxt]');if(t&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const n=t.dataset.lxt==='now'?'exp':'now';lxTab(n,1);$(n==='now'?'lxtabnow':'lxtabexp').focus()}});
+  const q=$('lxq'),go=()=>{LX.s=q.value.trim();lxMore=false;lxSave();lxRender()};
   q.addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(go,650)});q.addEventListener('change',()=>{clearTimeout(qT);go()});
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qT);go();q.blur()}});
   document.addEventListener('keydown',e=>{if(!$('lxdeck').open||e.target.tagName==='SELECT'||$('sheet').open)return;const a={ArrowRight:'yes',ArrowLeft:'no',ArrowUp:'up'}[e.key];if(a&&lxDk&&lxDk.i<lxDk.L.length){e.preventDefault();lxFling(a)}});
-  $('lxdeck').addEventListener('close',()=>{lxDk=null;lxRender()});
+  document.body.appendChild($('lxdeck'));/* le tirage s'ouvre aussi depuis l'Accueil */
+  $('lxdeck').addEventListener('close',()=>{lxDk=null;lxRender();if(location.hash===''||location.hash==='#accueil')renderHome()});
+  lxTab(lxTabDef());addEventListener('hashchange',()=>{if(location.hash==='#lieux')lxTab(lxTabDef())});
   document.addEventListener('click',e=>{const t=$('lxtools');if(t&&!t.hidden&&!e.target.closest('.lxtw')){t.hidden=true;$('lxtoolsb').setAttribute('aria-expanded','false')}})}
-function lxTogIsl(i){LX.isl=LX.isl.includes(i)?LX.isl.filter(x=>x!==i):LX.isl.concat(i);lxNowK=0;lxMore=false;lxSave();lxRender();const g=document.querySelector(`.lxil[data-i="${CSS.escape(i)}"]`);if(g)g.focus()}
 
 /* ---------- Pratique : saveurs à cocher, valise avec jauge ---------- */
 let gdone=new Set(store.get('gout',[]));
