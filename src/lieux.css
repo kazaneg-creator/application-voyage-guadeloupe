@@ -251,3 +251,4 @@
 .hfdx{display:grid;gap:4px}.hfdx b{font-size:32px;line-height:1}.hfdx span{font-size:14px;color:#fde8ee}.hfdx em{font:700 14px Inter,sans-serif;font-style:normal;margin-top:4px}
 @media (min-width:720px){.lxfd{padding:24px 30px}.lxpile{width:170px;height:220px;margin-right:20px}.lxdk{grid-template-columns:repeat(3,1fr)}}
 .lxdeck .btn:not(.go){background:#fff;color:#1d2b36;border-color:#fff}
+.lxdpg{margin:-4px 0 6px;text-align:center;font-size:13px;color:rgba(255,255,255,.82)}

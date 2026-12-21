@@ -236,20 +236,24 @@ function lxPassport(){const D=P.filter(p=>isDone(p.id)),n=D.length,sun=store.get
   const sc=$('lxsunc');if(sc)sc.onchange=()=>{store.set('lxsun',sc.checked);lxPassport()}}
 
 /* ---------- tirage de cartes ---------- */
-const lxDeckList=()=>lxList().R.map(x=>x.p).filter(p=>!lxPass.has(p.id)&&!fav.has(p.id)&&!isDone(p.id));
+/* pile : lieux de la liste (même ordre : meilleur score en haut), sans les favoris, faits, passés ni ceux déjà au programme */
+const lxInProg=()=>new Set(plan.days.flatMap(d=>d.steps.map(x=>x.id)));
+const lxDeckBase=()=>lxList().R.map(x=>x.p).filter(p=>!lxPass.has(p.id)&&!fav.has(p.id)&&!isDone(p.id));
+const lxDeckList=()=>{const g=lxInProg();return lxDeckBase().filter(p=>!g.has(p.id))};
+const lxDeckOut=()=>{const g=lxInProg();return lxDeckBase().filter(p=>g.has(p.id)).length};
 function lxDeckOpen(){const L=lxDeckList();
-  lxDk={L,i:0,kept:0,prog:0,skip:0,K:[],placed:null};lxDeckDraw();const d=$('lxdeck');if(!d.open)d.showModal()}
+  lxDk={L,i:0,kept:0,prog:0,skip:0,K:[],placed:null,out:lxDeckOut()};lxDeckDraw();const d=$('lxdeck');if(!d.open)d.showModal()}
 function lxCard(p,k){return `<article class="lxcard" data-k="${k}" style="--z:${3-k}"><div class="lxci">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}</div>
   <span class="lxsx yes">J'y vais</span><span class="lxsx no">Pas pour moi</span><span class="lxsx up">Au programme</span>
   <div class="lxcc"><h3>${esc(p.nom)}</h3><p class="lxcm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)}</p><p class="lxcm">${esc(p.duree||'Durée [À VÉRIFIER]')} · ${lxTarif(p)} · <b>Pour toi ${match(p)} %</b></p>${lxWord(p,'lxhand')}
   <button class="lxcf" type="button" data-lxo="${p.id}">Fiche complète</button></div></article>`}
 function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget();
-  const head=`<div class="lxdh"><h2 id="lxdeckt" class="lxhand">Coup de foudre</h2><span class="lxdn">${left>0?left+' carte'+(left>1?'s':''):'Pile terminée'}</span><button class="lxdx" id="lxdx" type="button" aria-label="Fermer le tirage">×</button></div>`;
+  const head=`<div class="lxdh"><h2 id="lxdeckt" class="lxhand">Coup de foudre</h2><span class="lxdn">${left>0?left+' carte'+(left>1?'s':''):'Pile terminée'}</span><button class="lxdx" id="lxdx" type="button" aria-label="Fermer le tirage">×</button></div>${k.out?`<p class="lxdpg">${k.out} lieu${k.out>1?'x':''} déjà au programme ${k.out>1?'ne sont':'n\'est'} pas dans la pile</p>`:''}`;
   if(!k.L.length||left<=0){const K=k.K.map(byId).filter(Boolean);
     d.innerHTML=head+`<div class="lxdend">${K.length?`<p class="lxhand lxbig">Tes coups de foudre</p><p>${K.length} lieu${K.length>1?'x':''} gardé${K.length>1?'s':''} en favori${k.prog?` · ${k.prog} déjà ajouté${k.prog>1?'s':''} au programme`:''}${k.skip?` · ${k.skip} passé${k.skip>1?'s':''}`:''}</p>
       <div class="lxdk">${K.map(p=>lxPol({p,k:null})).join('')}</div>
       <div id="lxdplres">${k.placed||`<button class="btn go" id="lxdplace" type="button">Tout placer dans mon programme</button><p class="lxdpn">Chaque lieu va au jour dont le logement est le plus proche (ou au jour le moins chargé si aucun logement n'est indiqué). Tu pourras tout déplacer ensuite.</p>`}</div>`
-     :`<p class="lxhand lxbig">${k.L.length?'Pile terminée !':'Aucune carte à tirer'}</p><p>${k.L.length?`Aucun coup de foudre cette fois${k.prog?` · ${k.prog} ajouté${k.prog>1?'s':''} au programme`:''} · ${k.skip} passé${k.skip>1?'s':''}`:'Tous les lieux de ta sélection sont déjà en favori, faits ou passés. Élargis tes filtres ou remets les cartes passées.'}</p>`}
+     :`<p class="lxhand lxbig">${k.L.length?'Pile terminée !':'Aucune carte à tirer'}</p><p>${k.L.length?`Aucun coup de foudre cette fois${k.prog?` · ${k.prog} ajouté${k.prog>1?'s':''} au programme`:''} · ${k.skip} passé${k.skip>1?'s':''}`:'Tous les lieux de ta sélection sont déjà en favori, au programme, faits ou passés. Élargis tes filtres ou remets les cartes passées.'}</p>`}
     <div class="lxdeb">${lxPass.size?`<button class="btn" id="lxdre" type="button">Remettre les ${lxPass.size} cartes passées</button>`:''}<button class="btn ${K.length?'':'go'}" id="lxdok" type="button">Retour aux lieux</button></div></div>`;
     $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};
     const pl=$('lxdplace');if(pl)pl.onclick=()=>{k.placed=lxPlace(k.K);lxDeckDraw()};return}
