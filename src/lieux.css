@@ -300,3 +300,13 @@
 @media (min-width:900px){.lxall{grid-template-columns:repeat(3,1fr)}.lxalc{flex-direction:column;align-items:stretch}.lxali{width:100%;height:120px}}
 @media (min-width:900px){.lxfbar{flex-wrap:wrap;margin:0 0 8px;padding:8px 0}.lxsh.av{min-height:110px}}
 .lxsh.av>i{height:auto;bottom:auto;left:auto}
+/* « Maintenant » : autour du logement ou de ma position (22/12/2026) */
+.lxar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.lxarl{font-size:13.5px;font-weight:600;color:var(--mute)}
+.lxarg{display:flex;gap:6px;flex-wrap:wrap}
+.lxarg button{display:inline-flex;align-items:center;gap:6px;min-height:40px;max-width:220px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lxarg button .fi{width:17px;height:17px;flex:none;color:var(--sea)}
+.lxarg button[aria-checked=true]{background:var(--sea);border-color:var(--sea);color:#fff}.lxarg button[aria-checked=true] .fi{color:#fff}
+.lxarg button:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.lxarm{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
+.lxalt .lxpn{margin:-4px 0 10px;font-size:13px;color:var(--mute)}

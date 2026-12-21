@@ -941,6 +941,16 @@ dialog.fiche[open]{display:flex}
 @media (min-width:900px){.lxall{grid-template-columns:repeat(3,1fr)}.lxalc{flex-direction:column;align-items:stretch}.lxali{width:100%;height:120px}}
 @media (min-width:900px){.lxfbar{flex-wrap:wrap;margin:0 0 8px;padding:8px 0}.lxsh.av{min-height:110px}}
 .lxsh.av>i{height:auto;bottom:auto;left:auto}
+/* « Maintenant » : autour du logement ou de ma position (22/12/2026) */
+.lxar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.lxarl{font-size:13.5px;font-weight:600;color:var(--mute)}
+.lxarg{display:flex;gap:6px;flex-wrap:wrap}
+.lxarg button{display:inline-flex;align-items:center;gap:6px;min-height:40px;max-width:220px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lxarg button .fi{width:17px;height:17px;flex:none;color:var(--sea)}
+.lxarg button[aria-checked=true]{background:var(--sea);border-color:var(--sea);color:#fff}.lxarg button[aria-checked=true] .fi{color:#fff}
+.lxarg button:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.lxarm{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}
+.lxalt .lxpn{margin:-4px 0 10px;font-size:13px;color:var(--mute)}
 /* ---------- Pratique : carnet de bord ---------- */
 .ptw{--paper:light-dark(#fbf6ea,#1d2427);--paper2:light-dark(#f3e9d2,#263034);max-width:980px;margin:0 auto}
 .pth{margin:2px 0 18px}
@@ -1177,6 +1187,7 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
  <div class="lxsr" id="lxsr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="lxq" type="search" enterkeyhint="search" autocomplete="off" placeholder="Nom, commune ou mot" aria-label="Rechercher un lieu par son nom, sa commune ou un mot"></div>
 
  <div class="lxpane" id="lxpnow" role="tabpanel" aria-labelledby="lxtabnow" hidden>
+  <div class="lxar" id="lxar"></div>
   <article class="lxnow" id="lxnow" aria-live="polite"></article>
   <section class="lxalt" id="lxalt" aria-label="D'autres idées pour maintenant"></section>
  </div>
@@ -1187,7 +1198,6 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
    <div class="lxshort" id="lxshort"></div>
    <div class="lxdial" id="lxdial"></div>
   </div>
-  <div class="lxdrw" id="lxplus" hidden><div class="lxsls" id="lxsls"></div></div>
   <div class="lxund" id="lxund" aria-live="polite"></div>
 
   <section class="lxres" aria-labelledby="lxcount">
@@ -2865,6 +2875,7 @@ const LXFARL=['≤ 5 km','≤ 10 km','≤ 20 km','≤ 35 km','≤ 60 km','Peu im
 const LXDEF0={x:null,y:null,far:5,bud:5,dur:3,ic:[],isl:[],com:'',t:[],nt:[],q:'',av:0,s:''};
 const lxD0=()=>JSON.parse(JSON.stringify(LXDEF0));
 let LX=Object.assign(lxD0(),store.get('lx',{}));LX.t=[];LX.nt=[];LX.q='';/* « Dis-moi ton envie » supprimé (21/12/2026) */
+LX.ic=LX.ic.filter(k=>!['gratuit','abri','ouvert'].includes(k));LX.far=5;LX.bud=5;LX.dur=3;/* boutons Gratuit, À l'abri, Ouvert maintenant et curseurs retirés (22/12/2026) */
 let lxPass=new Set(store.get('lxpass',[])),lxNowK=0,lxMore=false,lxDk=null;
 const lxSave=()=>store.set('lx',LX);
 const LXSV={
@@ -2897,6 +2908,13 @@ function lxAx(p){if(p._ax)return p._ax;const t=LXN(p.nom+' '+p.pres);let mt=LXMT
 const lxDay=()=>plan.days.find(d=>d.id===todayId())||curDay();
 const lxHome=()=>home(baseOf(lxDay()));
 const lxKm=(p,H)=>H&&p.lat?km(H,p):null;
+/* « Maintenant » : autour du logement du jour, ou de ta position si tu l'as demandée (choix de l'utilisateur, 22/12/2026) */
+let lxAround=sessionStorage.getItem('gwada.lxaround')==='me'?'me':'home',lxGeo=null,lxGeoMsg='';
+try{lxGeo=JSON.parse(sessionStorage.getItem('gwada.lxgeo')||'null')}catch(e){}
+if(lxAround==='me'&&!lxGeo)lxAround='home';
+const lxRefPt=()=>lxAround==='me'&&lxGeo?{id:0,nom:'ta position',lat:lxGeo.lat,lon:lxGeo.lon,z:zoneLL(lxGeo.lat,lxGeo.lon),gc:'v',cat:'home'}:lxHome();
+/* même île que le point de départ, ou à 30 min de route au plus ; élargi à 45 min s'il n'y a rien */
+function lxNear(p,H,lim){if(!H)return true;if(!p.lat)return false;return lgIsle(p.lat,p.lon)===lgIsle(H.lat,H.lon)||leg(H,p).min<=lim}
 const lxTarget=()=>{const v=store.get('lxday',null);return plan.days.some(d=>d.id===v)?v:lxDay().id};
 /* 1 ouvert, -1 fermé, 0 inconnu — selon les horaires trouvés (souvent non vérifiés) */
 function lxOpen(p,now){const h=hoursOf(p),m=now.getHours()*60+now.getMinutes();if(!h)return 0;
@@ -2915,28 +2933,30 @@ const lxTarif=p=>p.tarif?esc(p.tarif)+(priceOk(p)||/vérifier/i.test(p.tarif)?''
 function lxRef(){const n=new Date(),h=n.getHours();if(h>=6&&h<21)return [n,false];const t=new Date(n);if(h>=21)t.setDate(t.getDate()+1);t.setHours(9,30,0,0);return [t,true]}
 /* île choisie : les îlets du Grand Cul-de-Sac marin comptent avec la Grande-Terre et la Basse-Terre, Petite-Terre avec la Grande-Terre (choix de l'utilisateur, 20/12/2026) */
 function lxIslOk(p){if(!LX.isl.length||LX.isl.includes(p.ile))return true;if(p.ile!==ILETS)return false;return p.geo==='Grand Cul-de-Sac marin'?LX.isl.some(i=>i==='Grande-Terre'||i==='Basse-Terre'):LX.isl.includes(p.geo)}
-function lxNowList(){const [now]=lxRef(),H=lxHome(),mo=lxMom(now.getHours())[1],d=lxDay(),inDay=new Set(d.steps.map(s=>s.id));
-  return P.filter(p=>!p.na&&!hideReason(p)&&lxIslOk(p)).map(p=>{const o=lxOpen(p,now),k=lxKm(p,H),mf=(LXMF[mo]||{})[p.cat]||0,r=rainOf(p);let s=match(p)/100+mf;
+let lxWide=false;
+function lxNowList(){const [now]=lxRef(),H=lxRefPt(),mo=lxMom(now.getHours())[1],d=lxDay(),inDay=new Set(d.steps.map(s=>s.id));
+  const B=P.filter(p=>!p.na&&!hideReason(p)&&lxIslOk(p));let C=B.filter(p=>lxNear(p,H,30));lxWide=false;if(!C.length){C=B.filter(p=>lxNear(p,H,45));lxWide=true}
+  return C.map(p=>{const o=lxOpen(p,now),k=lxKm(p,H),mn=H&&p.lat?leg(H,p).min:null,mf=(LXMF[mo]||{})[p.cat]||0,r=rainOf(p);let s=match(p)/100+mf;
     if(o===1)s+=.2;else if(o===-1)s-=1;
     if(pluie)s+=r==='abri'?.35:r==='mi'?0:r==='eviter'?-1:-.45;
-    if(k!=null)s+=Math.max(0,1-k/40)*.35;
+    if(mn!=null)s+=Math.max(0,1-mn/60)*.5;
     if(isDone(p.id))s-=.7;if(fav.has(p.id))s+=.1;if(inDay.has(p.id))s-=.15;
-    return {p,s,o,k,mf,inDay:inDay.has(p.id)}}).sort((a,b)=>b.s-a.s).slice(0,8)}
-function lxNow(){const el=$('lxnow'),L=lxNowList();if(!L.length){el.innerHTML='';return}
-  const x=L[lxNowK%L.length],p=x.p,[now,late]=lxRef(),rn=new Date(),mo=lxMom(now.getHours()),H=lxHome(),d=lxDay(),tid=todayId(),h=hoursOf(p);
+    return {p,s,o,k,mn,mf,inDay:inDay.has(p.id)}}).sort((a,b)=>b.s-a.s).slice(0,8)}
+function lxNow(){const el=$('lxnow'),L=lxNowList();lxAroundBar();if(!L.length){el.innerHTML='<p class="lxpn">Aucune idée près de ce point de départ pour le moment.</p>';return}
+  const x=L[lxNowK%L.length],p=x.p,[now,late]=lxRef(),rn=new Date(),mo=lxMom(now.getHours()),H=lxRefPt(),d=lxDay(),tid=todayId(),h=hoursOf(p);
   const W=[`<li><b>Pour toi ${match(p)} %</b> selon ton profil</li>`];
   if(x.mf>0)W.push(`<li>Bon moment : ${late?'demain matin':mo[0].toLowerCase()}</li>`);
   if(x.o===1)W.push(h.k==='l'?'<li>Site en accès libre, en journée</li>':`<li>Ouvert maintenant selon les horaires trouvés${h.k==='c'?' (plusieurs sources concordent)':' [À VÉRIFIER]'}</li>`);
   else if(x.o===0)W.push('<li>Horaires [À VÉRIFIER] avant de partir</li>');
   else W.push(`<li>Probablement fermé ${late?'demain à 9h30':'à cette heure'} selon les horaires trouvés : à garder pour plus tard</li>`);
-  if(x.k!=null)W.push(`<li>Environ ${Math.round(x.k)} km à vol d'oiseau de ${esc(H.nom)}</li>`);
+  if(x.mn!=null)W.push(`<li>Environ ${x.mn} min de route depuis ${esc(H.nom)} (estimation)${lxWide?' : rien à moins de 30 min, recherche élargie à 45 min':''}</li>`);
   if(pluie)W.push(`<li>${rainOf(p)==='abri'?'À l\'abri de la pluie':'Pluie signalée : vérifie la météo sur place'}</li>`);
   if(fav.has(p.id))W.push('<li>Dans tes favoris</li>');
   if(x.inDay)W.push(`<li>Déjà prévu au ${esc(dayLabel(d))}</li>`);
   if(isDone(p.id))W.push('<li>Déjà fait</li>');
-  const ctx=`${late?'Demain matin':esc(mo[0])} · ${late?'il est '+hm(rn.getHours()*60+rn.getMinutes()):hm(now.getHours()*60+now.getMinutes())} · ${pluie?'il pleut':'pas de pluie signalée'}${H?' · depuis '+esc(H.nom):''}${late?'<small>Il est tard : voici une idée pour demain matin.</small>':''}`;
+  const ctx=`${late?'Demain matin':esc(mo[0])} · ${late?'il est '+hm(rn.getHours()*60+rn.getMinutes()):hm(now.getHours()*60+now.getMinutes())} · ${pluie?'il pleut':'pas de pluie signalée'}${H?' · autour de '+esc(H.nom):''}${late?'<small>Il est tard : voici une idée pour demain matin.</small>':''}`;
   el.innerHTML=`<div class="lxnimg">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}<span class="lxtape lxhand">Ici et maintenant</span><span class="lxsx yes">J'aime</span><span class="lxsx no">Une autre</span><span class="lxswh" aria-hidden="true">← glisse →</span></div>
-   <div class="lxnc"><p class="lxctx">${ctx}${tid?'':`<small>Voyage pas encore commencé : je pars du logement du ${esc(dayLabel(d))}.</small>`}</p>
+   <div class="lxnc"><p class="lxctx">${ctx}${tid||lxAround==='me'?'':`<small>Voyage pas encore commencé : je pars du logement du ${esc(dayLabel(d))}.</small>`}</p>
     <h2 class="lxnt">${esc(p.nom)}</h2><p class="lxnm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)} · ${esc(p.duree||'Durée [À VÉRIFIER]')} · ${lxTarif(p)}</p>
     ${lxWord(p,'lxhand')}
     <details class="lxwhy"><summary>Pourquoi lui ?</summary><ul>${W.join('')}</ul><p>Suggestion calculée par l'application (recommandé), pas un avis vérifié.</p></details>
@@ -3010,14 +3030,13 @@ function lxSliders(){const H=lxHome(),row=(k,lab,L,v,note,dis)=>`<label class="l
     i.oninput=()=>{const v=+i.value;i.nextElementSibling.textContent=L[v];i.setAttribute('aria-valuetext',L[v]);i.style.setProperty('--v',(v/(L.length-1)*100).toFixed(0)+'%');LX[i.dataset.k]=v;lxResults(true)};
     i.onchange=()=>{lxSave();lxRender()}})}
 /* barre de puces (21/12/2026) : Envie ▾ (boussole), 4 types, filtres simples, Plus ▾ (curseurs). « Mes favoris » est dans l'onglet Profil. */
-const LXBAR=['mer','rando','gout','cult','gratuit','abri','ouvert','afaire','coeur'];
+const LXBAR=['mer','rando','gout','cult','afaire'];/* Gratuit, À l'abri, Ouvert maintenant, Coups de cœur de Marc et Plus retirés (22/12/2026) */
 let lxDrw='';
-function lxBar(){const ne=LX.x!=null||LX.av,np=(LX.far<5&&lxHome()?1:0)+(LX.bud<5?1:0)+(LX.dur<3?1:0);
+function lxBar(){const ne=LX.x!=null||LX.av;
   const dd=(k,l,on,o)=>`<button type="button" class="lxbc dd${on?' on':''}" data-drw="${k}" aria-expanded="${o}" aria-controls="lx${k}">${l}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   $('lxfbar').innerHTML=dd('env',ne?esc(LX.av?'Aventure':lxDialTxt()):'Envie',ne,lxDrw==='env')
    +LXBAR.map(k=>`<button type="button" class="lxbc${CG[k]?' th':''}" data-ic="${k}" aria-pressed="${LX.ic.includes(k)}" style="${CG[k]?'--c:'+CG[k][1]:''}">${lxSvg(k)}<span>${lxIcL(k)}</span></button>`).join('')
-   +dd('plus','Plus'+(np?' · '+np:''),np>0,lxDrw==='plus');
-  $('lxenv').hidden=lxDrw!=='env';$('lxplus').hidden=lxDrw!=='plus'}
+  ;$('lxenv').hidden=lxDrw!=='env'}
 const LXSH=[['mer','Mer',-.7,0],['terre','Terre',.7,0],['av','Aventure',0,.8],['far','Farniente',0,-.7]];
 function lxShort(){const cur=LX.av?'av':LX.x==null?'':(LXSH.find(x=>x[0]!=='av'&&Math.abs(x[2]-LX.x)<.05&&Math.abs(x[3]-LX.y)<.05)||[''])[0];
   $('lxshort').innerHTML=`<p class="lxshh">Choisis une envie, ou touche le cadran pour la doser.</p><div class="lxshl">${LXSH.map(([k,l])=>k==='av'
@@ -3139,14 +3158,23 @@ function lxTabDef(){const v=sessionStorage.getItem('gwada.lxtab');return v==='no
 function lxTab(t,keep){if(keep)sessionStorage.setItem('gwada.lxtab',t);const n=t==='now';
   $('lxpnow').hidden=!n;$('lxpexp').hidden=n;$('lxtabnow').setAttribute('aria-selected',n);$('lxtabexp').setAttribute('aria-selected',!n);
   $('lxtabnow').tabIndex=n?0:-1;$('lxtabexp').tabIndex=n?-1:0}
+function lxAroundBar(){const el=$('lxar');if(!el)return;const B=lxHome();
+  el.innerHTML=`<span class="lxarl">Autour de</span><div class="lxarg" role="radiogroup" aria-label="Point de départ des idées"><button type="button" role="radio" data-ar="home" aria-checked="${lxAround==='home'}">${pgi('home')}${B?esc(B.nom):'mon logement'}</button><button type="button" role="radio" data-ar="me" aria-checked="${lxAround==='me'}"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>ma position</button></div>${lxGeoMsg?`<p class="lxarm" role="status">${lxGeoMsg}</p>`:''}${!B&&lxAround==='home'?'<p class="lxarm">Indique ton logement dans le Programme (« Où dors-tu ? ») pour des idées près de chez toi.</p>':''}`}
+function lxSetAround(v){lxAround=v;sessionStorage.setItem('gwada.lxaround',v);lxNowK=0;lxNow();lxNowSwipe();lxAlt()}
+function lxAskGeo(){const inGP=(a,b)=>a>15.8&&a<16.56&&b>-61.9&&b<-60.95,fail=m=>{lxGeoMsg=m+' Je reste autour de ton logement.';lxSetAround('home')};
+  if(!navigator.geolocation||!window.isSecureContext)return fail('La localisation n\'est pas disponible sur cette page.');
+  lxGeoMsg='Recherche de ta position…';lxAroundBar();
+  navigator.geolocation.getCurrentPosition(g=>{const a=g.coords.latitude,b=g.coords.longitude;if(!inGP(a,b))return fail('Ta position est hors de la Guadeloupe.');
+    lxGeo={lat:+a.toFixed(5),lon:+b.toFixed(5)};sessionStorage.setItem('gwada.lxgeo',JSON.stringify(lxGeo));lxGeoMsg='';lxSetAround('me')},
+   e=>fail(e.code===1?'La localisation a été refusée (dans l\'aperçu claude.ai, elle est toujours bloquée ; dans l\'application installée ou le site, autorise-la dans les réglages du navigateur).':e.code===3?'La position met trop de temps à arriver.':'Position introuvable pour le moment.'),{enableHighAccuracy:true,timeout:15000,maximumAge:120000})}
 function lxAlt(){const el=$('lxalt'),L=lxNowList();if(L.length<2){el.innerHTML='';return}const k=lxNowK%L.length,A=[1,2,3].map(i=>L[(k+i)%L.length]).filter((x,i,a)=>x&&x!==L[k]&&a.indexOf(x)===i);
-  el.innerHTML=`<h2 class="lxhand lxst">D'autres idées pour maintenant</h2><div class="lxall">${A.map(x=>{const p=x.p;return `<button type="button" class="lxalc" data-lxo="${p.id}"><span class="lxali">${thumb(p)}</span><span class="lxalt2"><b>${esc(p.nom)}</b><small>${esc(p.lieu)}${x.k!=null?' · '+Math.round(x.k)+' km':''} · ${esc(p.duree||'durée ?')}</small><small class="ppct">Pour toi ${match(p)} %</small></span></button>`}).join('')}</div>`}
+  el.innerHTML=`<h2 class="lxhand lxst">D'autres idées pour maintenant</h2><p class="lxpn">Autour de ${esc((lxRefPt()||{nom:'ton logement'}).nom)}${lxWide?', jusqu\'à 45 min de route':', sur la même île ou à 30 min de route au plus'} (estimations).</p><div class="lxall">${A.map(x=>{const p=x.p;return `<button type="button" class="lxalc" data-lxo="${p.id}"><span class="lxali">${thumb(p)}</span><span class="lxalt2"><b>${esc(p.nom)}</b><small>${esc(p.lieu)}${x.mn!=null?' · '+x.mn+' min de route':''} · ${esc(p.duree||'durée ?')}</small><small class="ppct">Pour toi ${match(p)} %</small></span></button>`}).join('')}</div>`}
 function lxRender(){
   if(typeof lisl!=='undefined'&&lisl){lxResetFrom();LX.isl=[lisl];lisl='';lxNowK=0;lxSave();lxTab('exp',1)}
   if(typeof lcat!=='undefined'&&lcat)lcat='';
   if(typeof favOnly!=='undefined'&&favOnly){favOnly=false;if(typeof lxFavSheet==='function')setTimeout(lxFavSheet,0)}
   if($('sort').value==='note'){lxResetFrom();LX.ic=['coeur'];$('sort').value=pluie?'pluie':'pref';lxSave();lxTab('exp',1)}
-  lxNow();lxNowSwipe();lxAlt();const R=lxResults();lxDial(R);lxSliders();lxBar();lxShort();lxChips();
+  lxNow();lxNowSwipe();lxAlt();const R=lxResults();lxDial(R);lxBar();lxShort();lxChips();
   const u=$('lxunpass');if(u){u.hidden=!lxPass.size;u.textContent=`Remettre les ${lxPass.size} cartes passées`}
   const q=$('lxq');if(q&&document.activeElement!==q)q.value=LX.s||'';if(LX.s){$('lxsr').hidden=false;$('lxsrb').setAttribute('aria-expanded','true')}}
 renderList=function(){lxRender()};
@@ -3155,6 +3183,7 @@ renderBan=function(){};
   V.addEventListener('click',e=>{const o=e.target.closest('[data-lxo]');if(o){openSheet(+o.dataset.lxo);return}
     const a=e.target.closest('[data-lxadd]');if(a){const id=+a.dataset.lxadd,tg=lxTarget();addTo(id,tg);return}
     if(e.target.closest('#lxnext')){lxNowK++;lxNow();lxNowSwipe();lxAlt();return}
+    const ar=e.target.closest('[data-ar]');if(ar){if(ar.dataset.ar==='me'){if(lxGeo&&lxAround!=='me'){lxGeoMsg='';lxSetAround('me')}else lxAskGeo()}else{lxGeoMsg='';lxSetAround('home')}return}
     const tb=e.target.closest('[data-lxt]');if(tb){lxTab(tb.dataset.lxt,1);return}
     if(e.target.closest('#lxsrb')){const sr=$('lxsr'),o=sr.hidden;sr.hidden=!o;$('lxsrb').setAttribute('aria-expanded',o);if(o){lxTab('exp',1);$('lxq').focus()}else if(LX.s){LX.s='';$('lxq').value='';lxSave();lxRender()}return}
     const dw=e.target.closest('[data-drw]');if(dw){lxDrw=lxDrw===dw.dataset.drw?'':dw.dataset.drw;lxBar();return}
