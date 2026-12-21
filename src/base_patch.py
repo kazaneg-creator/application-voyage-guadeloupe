@@ -504,3 +504,17 @@ rep("function addTo(id,dayId){", "function addTo(id,dayId){if(!progGate([id]))re
 rep("if(!plan.rep&&!plan.days.some(d=>d.mod||d.base||d.auto))setNbDays(prefs.nbj||NBDEF(),true),undoMsg='',undoPlan=null,renderDay();",
     "if(!profDone()){if(!plan.days.some(d=>d.mod||d.base||d.steps.some(s=>s.lock||isDone(s.id)))){plan.days.forEach(d=>{d.steps=[];d.auto=false});store.set('plan1',plan)}renderDay()}\n else if(!plan.rep&&!plan.days.some(d=>d.mod||d.base||d.auto))setNbDays(prefs.nbj||NBDEF(),true),undoMsg='',undoPlan=null,renderDay();")
 open(F, 'w').write(S); print('sans profil ok')
+# ---- notes données par l'utilisateur dans le chat (21/12/2026) ----
+# Elles deviennent la note de Marc (étoiles, tri, score) ; une note de 3 à 5 fait entrer le lieu dans les incontournables.
+import json as _json
+S = open(F).read()
+_NU = _json.load(open(SP + 'notes_user.json'))
+i = S.index('const P=['); j = S.index('\n', i)
+S = S[:j] + "\n/* notes de l'utilisateur (21/12/2026) : remplacent la note du tableau ; 3 à 5 → incontournables de l'Accueil */\nconst NOTEU=" + _json.dumps({int(k): v for k, v in _NU.items()}, separators=(',', ':')) + ";P.forEach(p=>{if(NOTEU[p.id]){p.note=NOTEU[p.id];p.nu=1}});" + S[j:]
+rep("plan.days.forEach(d=>d.steps=d.steps.filter(x=>byId(x.id)))}", "plan.days.forEach(d=>d.steps=d.steps.filter(x=>byId(x.id)));P.forEach(p=>{if(NOTEU[p.id]){p.note=NOTEU[p.id];p.nu=1}})}")
+rep("const top=ok.filter(p=>!p.nouv&&p.note>=5)", "const top=ok.filter(p=>(!p.nouv&&!p.nu&&p.note>=5)||(p.nu&&p.note>=3))")
+rep("Les 5 étoiles de Marc, classées selon ton profil", "Les 5 étoiles de Marc et tes lieux notés 3 ou plus, classés selon ton profil")
+rep("mk=!p.nouv&&p.note", "mk=(!p.nouv||p.nu)&&p.note")
+rep("${p.nouv?'':stars(p.note)}", "${p.nouv&&!p.nu?'':stars(p.note)}")
+rep("p.nouv?'— (ajoutée au tableau)'", "p.nouv&&!p.nu?'— (ajoutée au tableau)'")
+open(F, 'w').write(S); print('notes ok')
