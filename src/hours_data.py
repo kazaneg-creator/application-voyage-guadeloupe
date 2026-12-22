@@ -283,3 +283,49 @@ NOTES_NONE.update({134: "Aucune note trouvée.", 135: "Seulement 3 avis trouvés
 H[6] = dict(t="Sur réservation · horaire de rendez-vous donné par le prestataire [À VÉRIFIER]", d=None, k='x', s="Manawa (offre Get Up Stand Up)")
 H[52] = dict(t="Horaires non trouvés [À VÉRIFIER] · appeler avant de venir (05 90 22 93 94 selon guadeloupe.net)", d=None, k='n', s="recherche web")
 WEB[6] = [dict(v=4.8, n=18, s="Manawa", u="https://www.manawa.com/fr-FR/activite/guadeloupe/morne-a-leau/stand-up-paddle/excursion-stand-up-paddle-depuis-la-plage-de-babin-guadeloupe/5860")]
+
+# 22/12/2026 : sélection tirée de la liste « Spots de Guadeloupe » d'Outremerspot, lieux notés plus de 4/5 (5 avis minimum),
+# une plage par commune, validés un par un par l'utilisateur. Notes et coordonnées lues sur Wanderlog (Google, TripAdvisor) le 22/12/2026.
+_OMJ = "Repérée dans la liste « Spots de Guadeloupe » d'Outremerspot et retenue par l'utilisateur le 22/12/2026. Lien vérifié le 22/12/2026."
+_OMS = "Blog / média tiers"
+_WL = "https://wanderlog.com/place/details/"
+_PLG = {"t": "Accès libre (plage)", "k": "l", "d": None}
+SUG += [
+ {"id": 148, "nom": "Plage de Leroux", "cat": "plage", "ile": "Basse-Terre", "lieu": "Deshaies (pointe Ferry)", "lat": 16.275321, "lon": -61.804185, "gc": "v",
+  "src": "Google Maps, cité par Wanderlog (concorde avec Outremerspot)", "tarif": "Gratuit", "duree": "2h", "diff": "", "just": _OMJ,
+  "url": "https://outremerspot.com/guadeloupe/baignade/plage-de-leroux-ferry/", "st": _OMS,
+  "pres": "Petite plage de sable doré d'environ 200 m, nichée à la pointe Ferry, au sud de Deshaies. Ambiance tranquille, à l'écart des grandes plages. C'est la mieux notée des plages de Deshaies citées par Outremerspot (avec la Perle, Rifflet et Tillet).",
+  "h": _PLG, "r": [{"v": 4.7, "n": 697, "s": "Google (cité par Wanderlog)", "u": _WL + "5836739"}]},
+ {"id": 149, "nom": "Pointe Allègre", "cat": "insolite", "ile": "Basse-Terre", "lieu": "Sainte-Rose (Nogent)", "lat": 16.361792, "lon": -61.743885, "gc": "v",
+  "src": "Google Maps, cité par Wanderlog", "tarif": "Gratuit", "duree": "1h30", "diff": "Facile", "just": _OMJ,
+  "url": "https://outremerspot.com/guadeloupe/nature/la-pointe-allegre/", "st": _OMS,
+  "pres": "Pointe sauvage tout au nord de Basse-Terre, où débarquèrent les premiers colons français en 1635. Balade côtière jusqu'à la plage des Amandiers ; on voit parfois des tortues. Baignade déconseillée (côte ventée). La piste d'accès est abîmée : rouler doucement.",
+  "h": {"t": "Accès libre (site naturel) · de jour", "k": "l", "d": None}, "r": [{"v": 4.6, "n": 247, "s": "Google (cité par Wanderlog)", "u": _WL + "1318217"}]},
+ {"id": 150, "nom": "Plage de Clugny", "cat": "plage", "ile": "Basse-Terre", "lieu": "Sainte-Rose", "lat": 16.353598, "lon": -61.753277, "gc": "v",
+  "src": "Google Maps, cité par Wanderlog", "tarif": "Gratuit", "duree": "2h", "diff": "", "just": _OMJ,
+  "url": "https://outremerspot.com/guadeloupe/baignade/plage-de-clugny/", "st": _OMS,
+  "pres": "Grande plage sauvage de sable clair à l'ombre des cocotiers, juste à côté de la Pointe Allègre. Attention : fortes vagues certains jours et noyades signalées, se baigner seulement par mer calme. Deux petits restaurants au bout de la plage.",
+  "h": {"t": "Accès libre (plage) · baignade seulement par mer calme", "k": "l", "d": None},
+  "r": [{"v": 4.6, "n": 512, "s": "Google (cité par Wanderlog)", "u": _WL + "1891405"}, {"v": 4.4, "n": 160, "s": "Tripadvisor (cité par Wanderlog)", "u": _WL + "1891405"}]},
+ {"id": 151, "nom": "Plage de Petite Anse (Bouillante)", "cat": "plage", "ile": "Basse-Terre", "lieu": "Bouillante", "lat": 16.096159, "lon": -61.770726, "gc": "p",
+  "src": "Point de la fiche Outremerspot [À VÉRIFIER sur place]. Ne pas confondre avec la Petite Anse au nord de Pointe-Noire.", "tarif": "Gratuit", "duree": "2h", "diff": "", "just": _OMJ,
+  "url": "https://outremerspot.com/guadeloupe/baignade/plage-de-petite-anse/", "st": _OMS,
+  "pres": "Petite plage de sable brun volcanique, au calme, appréciée pour le snorkeling : poissons et tortues près des rochers. Petit parking, souvent plein par beau temps : venir tôt. En partie caillouteuse et peu ombragée.",
+  "h": _PLG, "r": [{"v": 4.3, "n": 238, "s": "Tripadvisor, chiffre lu dans un résultat de recherche [À VÉRIFIER]", "u": "https://www.tripadvisor.fr/Attraction_Review-g1432141-d9465758-Reviews-Plage_de_Petite_Anse-Bouillante_Basse_Terre_Island_Guadeloupe.html"}]},
+ {"id": 152, "nom": "Phare de Vieux-Fort", "cat": "insolite", "ile": "Basse-Terre", "lieu": "Vieux-Fort (pointe sud de Basse-Terre)", "lat": 15.94832, "lon": -61.707674, "gc": "v",
+  "src": "Google Maps, cité par Wanderlog", "tarif": "Gratuit", "duree": "1h", "diff": "", "just": _OMJ,
+  "url": "https://outremerspot.com/guadeloupe/monument/phare-de-vieux-fort/", "st": _OMS,
+  "pres": "Phare rénové à la pointe sud de Basse-Terre, face aux Saintes. Très beau au coucher du soleil ; pique-nique au calme. Certains se baignent depuis les rochers, attention aux vagues pour remonter. Parking limité, route étroite et en pente.",
+  "h": {"t": "Accès libre (site extérieur) · idéal en fin de journée", "k": "l", "d": None}, "r": [{"v": 4.7, "n": 214, "s": "Google (cité par Wanderlog)", "u": _WL + "10626063"}]},
+ {"id": 153, "nom": "Grande Anse (Trois-Rivières)", "cat": "plage", "ile": "Basse-Terre", "lieu": "Trois-Rivières", "lat": 15.960461, "lon": -61.671336, "gc": "v",
+  "src": "Google Maps, cité par Wanderlog", "tarif": "Gratuit (parking parfois payant selon des avis [À VÉRIFIER])", "duree": "2h", "diff": "", "just": _OMJ,
+  "url": "https://outremerspot.com/guadeloupe/baignade/grande-anse-trois-rivieres/", "st": _OMS,
+  "pres": "Grande plage de sable noir volcanique, ombragée par les cocotiers, avec vue sur les Saintes. Vagues souvent fortes : pour jouer dans l'eau plutôt que nager, surveiller les enfants. Sanitaires signalés mal entretenus. À ne pas confondre avec la Grande Anse de Deshaies.",
+  "h": {"t": "Accès libre (plage) · prudence, fortes vagues", "k": "l", "d": None},
+  "r": [{"v": 4.4, "n": 1143, "s": "Google (cité par Wanderlog)", "u": _WL + "169887"}, {"v": 4.5, "n": 166, "s": "Tripadvisor (cité par Wanderlog)", "u": _WL + "169887"}]},
+ {"id": 154, "nom": "Plage de la Chapelle", "cat": "plage", "ile": "Grande-Terre", "lieu": "Anse-Bertrand", "lat": 16.471746, "lon": -61.512894, "gc": "v",
+  "src": "Google Maps, cité par Wanderlog (concorde avec Outremerspot)", "tarif": "Gratuit", "duree": "2h", "diff": "", "just": _OMJ,
+  "url": "https://outremerspot.com/guadeloupe/baignade/anse-la-chapelle/", "st": _OMS,
+  "pres": "Plage de sable blanc d'environ 150 m, protégée par la barrière de corail : lagon calme, bien pour les enfants et le snorkeling. Ombre des raisiniers et cocotiers ; restaurants de plage (Labord'Beach, Le Zion) sur place.",
+  "h": _PLG, "r": [{"v": 4.6, "n": 123, "s": "Google (cité par Wanderlog)", "u": _WL + "10325206"}]},
+]
