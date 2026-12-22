@@ -149,3 +149,17 @@ body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .cfan.open .cfanl::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(244,236,214,.6);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);animation:cfs .2s}
 @keyframes cfs{from{opacity:0}}
 .cfanb{position:relative;z-index:7}
+/* sélecteur de jour compact (22/12/2026) */
+.cdsel{position:relative;display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 32px);margin:0 16px 8px;padding:3px;border-radius:99px;background:rgba(255,253,246,.96);box-shadow:0 3px 12px rgba(60,40,10,.18)}
+.cdar{width:38px;height:38px;border:0;border-radius:50%;background:none;color:#0b4f57;font-size:22px;line-height:1;cursor:pointer}.cdar:disabled{opacity:.25;cursor:default}
+.cdmid{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;border:0;border-radius:99px;background:none;color:#1d2b36;font:700 14.5px Inter,sans-serif;cursor:pointer}
+.cdmid i{width:12px;height:12px;border-radius:50%;background:var(--dc);box-shadow:0 0 0 3px color-mix(in srgb,var(--dc) 25%,transparent)}
+.cdmid em{font:600 11.5px Inter,sans-serif;font-style:normal;color:#fff;background:#d93a5b;padding:2px 7px;border-radius:99px}
+.cdar:focus-visible,.cdmid:focus-visible,.cdgrid button:focus-visible{outline:2px solid #0b4f57;outline-offset:1px}
+.cdgrid{position:absolute;left:0;bottom:calc(100% + 8px);width:min(300px,calc(100vw - 32px));display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;border-radius:18px;background:rgba(255,253,246,.98);box-shadow:0 8px 28px rgba(40,30,10,.25);z-index:6}
+.cdgrid button{min-height:40px;border:0;border-radius:12px;background:color-mix(in srgb,var(--dc) 12%,#fff);color:#1d2b36;font:700 13.5px Inter,sans-serif;border-bottom:3px solid var(--dc);cursor:pointer;position:relative}
+.cdgrid button.vide{opacity:.5;border-bottom-style:dotted}
+.cdgrid button.auj::after{content:"";position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:#d93a5b}
+.cdgrid button[aria-pressed=true]{background:var(--dc);color:#fff}
+.cdgrid .cdall{grid-column:1/-1;--dc:#0b4f57}
+:root[data-theme=dark] .cdsel,:root[data-theme=dark] .cdgrid{background:rgba(20,44,48,.97)}:root[data-theme=dark] .cdmid{color:#e8f2ef}
