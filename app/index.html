@@ -1124,6 +1124,10 @@ dialog.fiche[open]{display:flex}
 @media (prefers-reduced-motion:reduce){.lxpast{animation:none}.lxpuck .pkr{transition:none}}
 .lxdd [role=menu]{justify-items:stretch}.lxopt{justify-content:flex-start;max-width:none;box-sizing:border-box}
 .lxdd>[role=menu]{width:100%}.lxdd .lxopt{width:100%}.lxdd .lxoptn{text-align:left}
+/* boussole sur fond illustré (22/12/2026) : points avec liseré blanc */
+.lxbg .lxdot{fill:#1d2b36;stroke:#fff;stroke-width:.8;opacity:.42}
+.lxbg .lxdot.on{opacity:.9}
+.lxbg .lxdot.nr{opacity:1;fill:#fff;stroke:#1d2b36;stroke-width:1.3}
 /* ---------- Pratique : carnet de bord ---------- */
 .ptw{--paper:light-dark(#fbf6ea,#1d2427);--paper2:light-dark(#f3e9d2,#263034);max-width:980px;margin:0 auto}
 .pth{margin:2px 0 18px}
@@ -1453,7 +1457,7 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
   <div id="valise" class="ptval"></div>
  </section>
 
- <details class="ptabout"><summary>À propos des données</summary><p style="margin:10px 0 8px"><a class="btn" href="https://claude.ai/artifact/DBY574kzP4x8PqdNt2c9E1" target="_blank" rel="noopener">Dossier de conception complet</a></p><p style="margin:0;font-size:14px" class="mute">Source : le tableau « Proposition de choses à faire en Guadeloupe » de Marc (version du 22/09/2024). Les tarifs et horaires viennent de ce tableau. Les seules corrections viennent d'une recherche web faite le 19/12/2026, sourcée dans chaque fiche. Coordonnées GPS : OpenStreetMap et Overture Maps (version du 16/12/2026), © contributeurs OpenStreetMap, Overture Maps Foundation. Fonds de carte (photo aérienne et aquarelle) : données et photographies © IGN, Licence Ouverte 2.0 : BD ORTHO® (Guadeloupe 2024, catalogue du 21/12/2026), BD TOPO® (12/11/2026), RGE ALTI® (01/10/2026), CARTO VÉGÉTATION DROM (Guadeloupe 2024, catalogue du 18/09/2026) et Registre parcellaire graphique (2024, catalogue du 29/09/2026). Composition et adaptation pour Gwada, carnet de route. Version aquarelle : texture aquarelle générée par IA. Le dégradé de la mer est décoratif et n'indique pas de profondeurs. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés. Images des maisons de l'écran « Où dors-tu ? » : créations photoréalistes générées par IA, maisons imaginaires.</p></details>
+ <details class="ptabout"><summary>À propos des données</summary><p style="margin:10px 0 8px"><a class="btn" href="https://claude.ai/artifact/DBY574kzP4x8PqdNt2c9E1" target="_blank" rel="noopener">Dossier de conception complet</a></p><p style="margin:0;font-size:14px" class="mute">Source : le tableau « Proposition de choses à faire en Guadeloupe » de Marc (version du 22/09/2024). Les tarifs et horaires viennent de ce tableau. Les seules corrections viennent d'une recherche web faite le 19/12/2026, sourcée dans chaque fiche. Coordonnées GPS : OpenStreetMap et Overture Maps (version du 16/12/2026), © contributeurs OpenStreetMap, Overture Maps Foundation. Fonds de carte (photo aérienne et aquarelle) : données et photographies © IGN, Licence Ouverte 2.0 : BD ORTHO® (Guadeloupe 2024, catalogue du 21/12/2026), BD TOPO® (12/11/2026), RGE ALTI® (01/10/2026), CARTO VÉGÉTATION DROM (Guadeloupe 2024, catalogue du 18/09/2026) et Registre parcellaire graphique (2024, catalogue du 29/09/2026). Composition et adaptation pour Gwada, carnet de route. Version aquarelle : texture aquarelle générée par IA. Le dégradé de la mer est décoratif et n'indique pas de profondeurs. Fonds de la boussole d'envies (onglet Lieux), versions Aquarelle et Gravure : images générées par IA. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés. Images des maisons de l'écran « Où dors-tu ? » : créations photoréalistes générées par IA, maisons imaginaires.</p></details>
  </div>
 </section>
 </main>
@@ -2479,7 +2483,7 @@ function fondImg(vb){const W=FULL[2],H=FULL[3],c=fondBg(),e=W*.06,st=`<stop clas
   return `<defs><linearGradient id="cfgT" x1="0" y1="0" x2="0" y2="1">${st}</linearGradient><linearGradient id="cfgB" x1="0" y1="1" x2="0" y2="0">${st}</linearGradient><linearGradient id="cfgL" x1="0" y1="0" x2="1" y2="0">${st}</linearGradient><linearGradient id="cfgR" x1="1" y1="0" x2="0" y2="0">${st}</linearGradient></defs>
    <image class="cfondi" href="${fondSrc()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none"/><g class="cfhdg">${vb?fondHD(vb):''}</g>
    <g pointer-events="none"><rect x="0" y="0" width="${W}" height="${e}" fill="url(#cfgT)"/><rect x="0" y="${H-e}" width="${W}" height="${e}" fill="url(#cfgB)"/><rect x="0" y="0" width="${e}" height="${H}" fill="url(#cfgL)"/><rect x="${W-e}" y="0" width="${e}" height="${H}" fill="url(#cfgR)"/></g>`}
-function fondSet(k){CFOND=k;store.set('cfond',k);document.querySelectorAll('image.cfhd').forEach(i=>i.setAttribute('href',`img/fond/hd/${fondKey()}_${i.dataset.t}.webp`));document.querySelectorAll('image.cfondi').forEach(i=>i.setAttribute('href',fondSrc()));document.querySelectorAll('svg.cfsvg').forEach(v=>v.style.background=fondBg());document.querySelectorAll('.cfstop').forEach(x=>x.setAttribute('stop-color',fondBg()));document.documentElement.dataset.fond=k;
+function fondSet(k){CFOND=k;store.set('cfond',k);document.querySelectorAll('image.cfhd').forEach(i=>i.setAttribute('href',`img/fond/hd/${fondKey()}_${i.dataset.t}.webp`));document.querySelectorAll('image.cfondi').forEach(i=>i.setAttribute('href',fondSrc()));document.querySelectorAll('svg.cfsvg').forEach(v=>v.style.background=fondBg());document.querySelectorAll('.cfstop').forEach(x=>x.setAttribute('stop-color',fondBg()));document.documentElement.dataset.fond=k;if(typeof lxDialBg==='function')document.querySelectorAll('image.lxbgi').forEach(i=>i.setAttribute('href',lxDialBg()));
   document.querySelectorAll('[data-fond]').forEach(b=>b.setAttribute('aria-checked',b.dataset.fond===k))}
 document.documentElement.dataset.fond=CFOND;
 let cv=null,cSel=null,cBal=-1,cDay='all',cIsl=null,cIslL=null,cNear=null,cSup=0,cZ=0;
@@ -3233,6 +3237,8 @@ function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>
 const lxPt=(x,y)=>[150+x*118,150-y*118];
 /* boussole « rose des vents » (22/12/2026). Pour poser une image de fond fournie par l'utilisateur : LXDIALBG='img/....jpg' */
 var LXDIALBG='';
+/* fonds de boussole fournis par l'utilisateur (22/12/2026, images générées par IA) : Gravure avec le fond de carte photo, Aquarelle avec le fond aquarelle */
+function lxDialBg(){if(LXDIALBG)return LXDIALBG;return typeof CFOND!=='undefined'&&CFOND==='aqua'?'img/boussole/aquarelle.webp':'img/boussole/gravure.webp'}
 const LXDI={n:'<path d="M7 10a5 5 0 0 1 10 0v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M10 5V4a2 2 0 0 1 4 0v1M9.5 14h5v4h-5z"/>',
  e:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M8 10l1.5 2 1.5-1.5"/>',
  s:'<path d="M11 22c0-5 .8-9 3-12"/><path d="M14 10C12 7 8 7 6 9c3-.3 5.5.3 8 1zM14 10c1-3 5-4 7-2-3-.2-5 .6-7 2zM14 10c3 0 5.5 2 5.5 5-1.8-2-3.3-3.4-5.5-5z"/><path d="M4 22h16"/>',
@@ -3248,19 +3254,20 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
   const star=(r1,r2,n,rot)=>{let d='';for(let k=0;k<n*2;k++){const r=k%2?r2:r1,t=(k*180/n+rot-90)*Math.PI/180;d+=(k?'L':'M')+(150+r*Math.cos(t)).toFixed(1)+' '+(150+r*Math.sin(t)).toFixed(1)}return d+'Z'};
   const ticks=Array.from({length:72},(_,k)=>{const t=k*5*Math.PI/180,r0=k%18===0?126:k%2?131:129;return `M${(150+r0*Math.sin(t)).toFixed(1)} ${(150-r0*Math.cos(t)).toFixed(1)}L${(150+134*Math.sin(t)).toFixed(1)} ${(150-134*Math.cos(t)).toFixed(1)}`}).join('');
   const ico=(k,x,y,lab,cls)=>`<g class="lxci ${cls}" transform="translate(${x} ${y})"><circle r="17"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${LXDI[k]}</svg></g><text class="lxcl" x="${x}" y="${y+(k==='n'?-23:36)}" text-anchor="middle">${lab}</text>`;
-  $('lxdial').innerHTML=`<svg viewBox="-24 -44 348 392" id="lxdsvg" role="group" aria-label="Boussole d'envies : touche ou glisse pour choisir entre mer et terre, farniente et aventure">
+  const bg=lxDialBg();
+  $('lxdial').innerHTML=`<svg viewBox="-24 -44 348 392" id="lxdsvg"${bg?' class="lxbg"':''} role="group" aria-label="Boussole d'envies : touche ou glisse pour choisir entre mer et terre, farniente et aventure">
    <defs><radialGradient id="lxgc" cx="50%" cy="50%" r="50%"><stop offset=".15" stop-color="#fffdf6"/><stop offset=".75" stop-color="#fffdf6" stop-opacity="0"/></radialGradient>
     <filter id="lxwc"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
     <clipPath id="lxdisc"><circle cx="150" cy="150" r="124"/></clipPath>
     <linearGradient id="lxgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a100"/></linearGradient></defs>
-   <circle cx="150" cy="150" r="146" class="lxring0"/><circle cx="150" cy="150" r="137" class="lxring1"/>
-   <path d="${ticks}" class="lxtick"/>
-   <g clip-path="url(#lxdisc)">${LXDIALBG?`<image href="${LXDIALBG}" x="26" y="26" width="248" height="248" preserveAspectRatio="xMidYMid slice"/>`:`<g filter="url(#lxwc)" opacity=".9">
+   ${bg?`<image class="lxbgi" href="${bg}" x="-24" y="-24" width="348" height="348" preserveAspectRatio="none" pointer-events="none"/>`:`<circle cx="150" cy="150" r="146" class="lxring0"/><circle cx="150" cy="150" r="137" class="lxring1"/>
+   <path d="${ticks}" class="lxtick"/>`}
+   <g clip-path="url(#lxdisc)">${bg?'':`<g filter="url(#lxwc)" opacity=".9">
     <path d="M150 150V20A130 130 0 0 0 20 150Z" class="q-nw"/><path d="M150 150V20A130 130 0 0 1 280 150Z" class="q-ne"/>
     <path d="M150 150H280A130 130 0 0 1 150 280Z" class="q-se"/><path d="M150 150H20A130 130 0 0 0 150 280Z" class="q-sw"/></g>`}
-    <circle cx="150" cy="150" r="124" fill="url(#lxgc)"/>
+    ${bg?'':`<circle cx="150" cy="150" r="124" fill="url(#lxgc)"/>
     <path d="${star(118,14,4,0)}" class="lxrose1"/><path d="${star(78,10,4,45)}" class="lxrose2"/>
-    <circle cx="150" cy="150" r="62" class="lxmid"/>
+    <circle cx="150" cy="150" r="62" class="lxmid"/>`}
     <g>${dots}</g><g id="lxpasts">${lxPastHTML(R)}</g></g>
    ${ico('n',150,-2,'Aventure','c-n')}${ico('e',302,150,'Terre','c-e')}${ico('s',150,302,'Farniente','c-s')}${ico('w',-2,150,'Mer','c-w')}
    <g id="lxpuck" class="lxpuck${set?'':' idle'}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" tabindex="0" role="button" aria-label="Aiguille de la boussole : ${esc(lxDialTxt())}. Flèches pour déplacer, Échap pour recentrer"><circle r="22" class="pk0"/><g class="pkr" style="transform:rotate(${ang.toFixed(0)}deg)"><path d="M0-17L5 0 0 17-5 0z" class="pk1"/><path d="M0-17L5 0H-5z" class="pk2"/></g><circle r="3" class="pk3"/></g>

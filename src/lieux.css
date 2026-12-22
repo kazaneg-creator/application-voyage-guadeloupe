@@ -386,3 +386,7 @@
 @media (prefers-reduced-motion:reduce){.lxpast{animation:none}.lxpuck .pkr{transition:none}}
 .lxdd [role=menu]{justify-items:stretch}.lxopt{justify-content:flex-start;max-width:none;box-sizing:border-box}
 .lxdd>[role=menu]{width:100%}.lxdd .lxopt{width:100%}.lxdd .lxoptn{text-align:left}
+/* boussole sur fond illustré (22/12/2026) : points avec liseré blanc */
+.lxbg .lxdot{fill:#1d2b36;stroke:#fff;stroke-width:.8;opacity:.42}
+.lxbg .lxdot.on{opacity:.9}
+.lxbg .lxdot.nr{opacity:1;fill:#fff;stroke:#1d2b36;stroke-width:1.3}

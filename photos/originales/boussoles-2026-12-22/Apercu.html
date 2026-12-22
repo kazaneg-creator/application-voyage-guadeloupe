@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gwada, carnet de route · Essai des deux boussoles</title>
+<style>
+*{box-sizing:border-box}
+body{--paper:#FBF6EA;--ink:#163c3d;--sub:#4c605e;--accent:#8a5123;--line:#183b3a38;--strong:#1b5050;--on:#fff9ed;--soft:#89704210;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif;margin:0;}
+body.dark{--paper:#1D2427;--ink:#fff5da;--sub:#cbd2cf;--accent:#f3c280;--line:#f6e5c638;--strong:#fce5b5;--on:#133539;--soft:#faedd409}
+main{width:min(calc(100% - 24px),410px);margin:clamp(16px,5vh,58px) auto 22px;text-align:center}
+p,h1{margin:0}header{display:flex;align-items:center;justify-content:space-between;margin:0 auto 18px}
+header p{font:italic 18px Georgia,serif;color:var(--accent)}
+h1{font:normal clamp(27px,7vw,34px)/1.14 Georgia,serif;letter-spacing:-.7px;margin-bottom:16px}
+button,input{cursor:pointer;font:inherit;color:inherit}
+button{border:none;background:none;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:38px;border-radius:22px;padding:7px 14px;font-weight:600;font-size:14px}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#theme{border:1px solid var(--line);font-size:13px;padding:7px 12px}
+#theme[aria-pressed=true]{color:var(--accent)}
+nav{display:flex;margin:0 auto;border:1px solid var(--line);padding:4px;border-radius:28px;max-width:350px;background:var(--soft)}
+nav button{flex:1}
+nav button[aria-pressed=true]{background:var(--strong);color:var(--on)}
+.scene{width:min(340px,100%);aspect-ratio:1;position:relative;margin:20px auto 16px}
+.scene img,.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.scene svg{touch-action:none;cursor:crosshair}
+.scene svg[hidden]{display:none}
+button:focus-visible,svg:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#controls{margin:0 auto;border-block:1px solid var(--line);padding:6px 0;display:flex;align-items:center;justify-content:space-between;max-width:350px;gap:8px}
+label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;min-height:42px}
+input{width:18px;height:18px;margin:0;accent-color:#196665}
+#reset{color:var(--accent);padding:6px 4px;font-size:13px}
+#reset:disabled{opacity:.45;cursor:default}
+#note{margin:13px auto 0;color:var(--sub);font-size:13px;max-width:340px}
+footer{color:var(--sub);font-size:12px;margin:20px auto 0}
+@media(max-height:730px){main{margin-top:8px}header{margin-bottom:6px}h1{margin-bottom:10px}.scene{margin:10px auto}footer{margin-top:12px}}
+</style>
+<main>
+<header><p>Gwada, carnet de route</p>
+<button id="theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>Mode sombre</button></header>
+<h1>La boussole des envies</h1>
+<nav aria-label="Choisir le fond du cadran">
+<button aria-pressed="true" data-path="01_Aquarelle">Aquarelle</button><button aria-pressed="false" data-path="02_Gravure">Gravure</button>
+</nav>
+<div class="scene">
+<img id="dial" src="01_Aquarelle/Boussole_fond.webp" alt="Boussole à l’aquarelle avec cerclage en laiton" draggable="false">
+<svg id="sim" viewBox="0 0 2048 2048" tabindex="0" role="group" aria-label="Aventure en haut, terre à droite, farniente en bas, mer à gauche. Utilise les flèches pour déplacer l’aiguille.">
+<g id="dots" fill="#343C3E"></g>
+<g fill="white" stroke="#9a763f" stroke-width="5">
+<circle cx="1024" cy="129" r="100"/><circle cx="1919" cy="1024" r="100"/><circle cx="1024" cy="1919" r="100"/><circle cx="129" cy="1024" r="100"/>
+</g>
+<g fill="none" stroke="#164e51" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(1024 129)"><path d="M-58 40 -14 -40 31 40ZM11 4 31 -20 61 40 31 40M-32 -8 -19 -2 -8 -10 3 -5M-14 -40V-62H18L10 -51 18 -40H-14"/></g>
+<g transform="translate(1919 1024)"><path d="M-32 31Q-62 -40 44 -49Q59 54 -32 31ZM-49 53 24 -25M-11 13V-14M-10 12H14"/></g>
+<g transform="translate(1024 1919)"><path d="M-60 17H60M-45 39H45M-31 16A31 31 0 0 1 31 16M0 -51V-34M-44 -34 -33 -23M44 -34 33 -23M-60 -5 -46 -2M60 -5 46 -2"/></g>
+<g transform="translate(129 1024)"><path d="M-54 -26q14 12 27 0t27 0t27 0t27 0M-54 2q14 12 27 0t27 0t27 0t27 0M-54 30q14 12 27 0t27 0t27 0t27 0"/></g>
+</g>
+<g id="cursor" transform="translate(1371 781)"><circle r="128" fill="#fffdf33d" stroke="#fff9ed" stroke-width="30"/><circle r="128" fill="none" stroke="#bf462b" stroke-width="17"/><circle r="22" stroke="white" stroke-width="8" fill="#bf462b"/></g>
+</svg></div>
+<div id="controls">
+<label><input type="checkbox" id="toggle" checked>Simuler l’application</label>
+<button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1V6M12 18V23M1 12H6M18 12H23"/></svg>Recentrer</button>
+</div>
+<p id="note">Déplace l’aiguille au doigt, à la souris ou avec les flèches du clavier. Les quatre boutons, les 110 points et l’aiguille sont simulés et restent séparés du fond.</p>
+<footer>Image générée par IA</footer>
+</main>
+<script>
+const $=q=>document.querySelector(q), sim=$('#sim'),note=$('#note'),help=note.textContent;
+let x=347,y=-243,held=false;
+for(let i=0;i<110;i++){
+ let theta=i*Math.PI*(3-Math.sqrt(5))+.41, distance=682*Math.sqrt((i+.5)/110),
+ dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ dot.setAttribute('cx',1024+Math.sin(theta)*distance);dot.setAttribute('cy',1024-Math.cos(theta)*distance);
+ dot.setAttribute('r',6.5+.5*(i*5%8));$('#dots').appendChild(dot);
+}
+function position(u,v){let a=Math.min(1,694/(Math.hypot(u,v)||1));x=u*a;y=v*a;$('#cursor').setAttribute('transform','translate('+(1024+x)+' '+(1024+y)+')')}
+function aim(e){const b=sim.getBoundingClientRect();let u=(e.clientX-b.left)*2048/b.width-1024,v=(e.clientY-b.top)*2048/b.height-1024;
+for(let [s,t] of [[0,-1],[1,0],[0,1],[-1,0]])if(Math.hypot(u-s*895,v-t*895)<=100)return position(694*s,694*t);
+if(held||Math.hypot(u,v)<=730)position(u,v)}
+sim.onpointerdown=e=>{sim.setPointerCapture(e.pointerId);aim(e);held=true};sim.onpointermove=e=>{if(held)aim(e)};sim.onlostpointercapture=()=>held=false;
+sim.onkeydown=e=>{const delta={ArrowDown:[0,1],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(delta){e.preventDefault();position(x+delta[0]*45,y+delta[1]*45)}};
+$('#reset').onclick=()=>position(0,0);
+$('#theme').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(document.body.classList.toggle('dark')));
+$('#toggle').onchange=e=>{sim.toggleAttribute('hidden',!e.target.checked);$('#reset').disabled=!e.target.checked;note.textContent=e.target.checked?help:'Le fond est affiché seul. Les quatre encoches transparentes accueillent les boutons de l’application.'};
+for(const el of document.querySelectorAll('nav button'))el.onclick=()=>{
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b===el));
+ $('#dial').src=el.dataset.path+'/Boussole_fond.webp';$('#dial').alt=el.dataset.path[1]==='1'?'Boussole à l’aquarelle avec cerclage en laiton':'Boussole en gravure marine avec cerclage bleu nuit';
+}
+</script>
+</html>

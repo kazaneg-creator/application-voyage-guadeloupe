@@ -119,6 +119,8 @@ function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>
 const lxPt=(x,y)=>[150+x*118,150-y*118];
 /* boussole « rose des vents » (22/12/2026). Pour poser une image de fond fournie par l'utilisateur : LXDIALBG='img/....jpg' */
 var LXDIALBG='';
+/* fonds de boussole fournis par l'utilisateur (22/12/2026, images générées par IA) : Gravure avec le fond de carte photo, Aquarelle avec le fond aquarelle */
+function lxDialBg(){if(LXDIALBG)return LXDIALBG;return typeof CFOND!=='undefined'&&CFOND==='aqua'?'img/boussole/aquarelle.webp':'img/boussole/gravure.webp'}
 const LXDI={n:'<path d="M7 10a5 5 0 0 1 10 0v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M10 5V4a2 2 0 0 1 4 0v1M9.5 14h5v4h-5z"/>',
  e:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M8 10l1.5 2 1.5-1.5"/>',
  s:'<path d="M11 22c0-5 .8-9 3-12"/><path d="M14 10C12 7 8 7 6 9c3-.3 5.5.3 8 1zM14 10c1-3 5-4 7-2-3-.2-5 .6-7 2zM14 10c3 0 5.5 2 5.5 5-1.8-2-3.3-3.4-5.5-5z"/><path d="M4 22h16"/>',
@@ -134,19 +136,20 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
   const star=(r1,r2,n,rot)=>{let d='';for(let k=0;k<n*2;k++){const r=k%2?r2:r1,t=(k*180/n+rot-90)*Math.PI/180;d+=(k?'L':'M')+(150+r*Math.cos(t)).toFixed(1)+' '+(150+r*Math.sin(t)).toFixed(1)}return d+'Z'};
   const ticks=Array.from({length:72},(_,k)=>{const t=k*5*Math.PI/180,r0=k%18===0?126:k%2?131:129;return `M${(150+r0*Math.sin(t)).toFixed(1)} ${(150-r0*Math.cos(t)).toFixed(1)}L${(150+134*Math.sin(t)).toFixed(1)} ${(150-134*Math.cos(t)).toFixed(1)}`}).join('');
   const ico=(k,x,y,lab,cls)=>`<g class="lxci ${cls}" transform="translate(${x} ${y})"><circle r="17"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${LXDI[k]}</svg></g><text class="lxcl" x="${x}" y="${y+(k==='n'?-23:36)}" text-anchor="middle">${lab}</text>`;
-  $('lxdial').innerHTML=`<svg viewBox="-24 -44 348 392" id="lxdsvg" role="group" aria-label="Boussole d'envies : touche ou glisse pour choisir entre mer et terre, farniente et aventure">
+  const bg=lxDialBg();
+  $('lxdial').innerHTML=`<svg viewBox="-24 -44 348 392" id="lxdsvg"${bg?' class="lxbg"':''} role="group" aria-label="Boussole d'envies : touche ou glisse pour choisir entre mer et terre, farniente et aventure">
    <defs><radialGradient id="lxgc" cx="50%" cy="50%" r="50%"><stop offset=".15" stop-color="#fffdf6"/><stop offset=".75" stop-color="#fffdf6" stop-opacity="0"/></radialGradient>
     <filter id="lxwc"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
     <clipPath id="lxdisc"><circle cx="150" cy="150" r="124"/></clipPath>
     <linearGradient id="lxgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a100"/></linearGradient></defs>
-   <circle cx="150" cy="150" r="146" class="lxring0"/><circle cx="150" cy="150" r="137" class="lxring1"/>
-   <path d="${ticks}" class="lxtick"/>
-   <g clip-path="url(#lxdisc)">${LXDIALBG?`<image href="${LXDIALBG}" x="26" y="26" width="248" height="248" preserveAspectRatio="xMidYMid slice"/>`:`<g filter="url(#lxwc)" opacity=".9">
+   ${bg?`<image class="lxbgi" href="${bg}" x="-24" y="-24" width="348" height="348" preserveAspectRatio="none" pointer-events="none"/>`:`<circle cx="150" cy="150" r="146" class="lxring0"/><circle cx="150" cy="150" r="137" class="lxring1"/>
+   <path d="${ticks}" class="lxtick"/>`}
+   <g clip-path="url(#lxdisc)">${bg?'':`<g filter="url(#lxwc)" opacity=".9">
     <path d="M150 150V20A130 130 0 0 0 20 150Z" class="q-nw"/><path d="M150 150V20A130 130 0 0 1 280 150Z" class="q-ne"/>
     <path d="M150 150H280A130 130 0 0 1 150 280Z" class="q-se"/><path d="M150 150H20A130 130 0 0 0 150 280Z" class="q-sw"/></g>`}
-    <circle cx="150" cy="150" r="124" fill="url(#lxgc)"/>
+    ${bg?'':`<circle cx="150" cy="150" r="124" fill="url(#lxgc)"/>
     <path d="${star(118,14,4,0)}" class="lxrose1"/><path d="${star(78,10,4,45)}" class="lxrose2"/>
-    <circle cx="150" cy="150" r="62" class="lxmid"/>
+    <circle cx="150" cy="150" r="62" class="lxmid"/>`}
     <g>${dots}</g><g id="lxpasts">${lxPastHTML(R)}</g></g>
    ${ico('n',150,-2,'Aventure','c-n')}${ico('e',302,150,'Terre','c-e')}${ico('s',150,302,'Farniente','c-s')}${ico('w',-2,150,'Mer','c-w')}
    <g id="lxpuck" class="lxpuck${set?'':' idle'}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" tabindex="0" role="button" aria-label="Aiguille de la boussole : ${esc(lxDialTxt())}. Flèches pour déplacer, Échap pour recentrer"><circle r="22" class="pk0"/><g class="pkr" style="transform:rotate(${ang.toFixed(0)}deg)"><path d="M0-17L5 0 0 17-5 0z" class="pk1"/><path d="M0-17L5 0H-5z" class="pk2"/></g><circle r="3" class="pk3"/></g>
