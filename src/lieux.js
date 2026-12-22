@@ -278,7 +278,7 @@ const lxDeckOut=()=>{const g=lxInProg();return lxDeckBase().filter(p=>g.has(p.id
 function lxDeckOpen(){const L=lxDeckList();
   lxDk={L,i:0,kept:0,prog:0,skip:0,K:[],placed:null,out:lxDeckOut()};lxDeckDraw();const d=$('lxdeck');if(!d.open)d.showModal()}
 function lxCard(p,k){return `<article class="lxcard" data-k="${k}" style="--z:${3-k}"><div class="lxci">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}</div>
-  <span class="lxsx yes">J'y vais</span><span class="lxsx no">Pas pour moi</span><span class="lxsx up">Au programme</span>
+  <span class="lxsx yes">J'aime ♥</span><span class="lxsx no">Pas pour moi</span><span class="lxsx up">Au programme</span>
   <div class="lxcc"><h3>${esc(p.nom)}</h3><p class="lxcm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)}</p><p class="lxcm">${esc(p.duree||'Durée [À VÉRIFIER]')} · ${lxTarif(p)} · <b>Pour toi ${match(p)} %</b></p>${lxWord(p,'lxhand')}
   <button class="lxcf" type="button" data-lxo="${p.id}">Fiche complète</button></div></article>`}
 function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget();
@@ -292,15 +292,15 @@ function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget
     $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};
     const pl=$('lxdplace');if(pl)pl.onclick=()=>{k.placed=lxPlace(k.K);lxDeckDraw()};return}
   d.innerHTML=head+`<div class="lxstack" id="lxstack">${k.L.slice(k.i,k.i+3).map((p,j)=>lxCard(p,j)).reverse().join('')}</div>
-   <p class="lxhint">→ J'y vais · ← Pas pour moi · ↑ Au programme <button type="button" class="lxdemo" id="lxdemo">Revoir le geste</button></p>
+   <p class="lxhint">→ J'aime ♥ · ← Pas pour moi · ↑ Au programme <button type="button" class="lxdemo" id="lxdemo">Revoir le geste</button></p>
    <div class="lxdb"><button type="button" class="lxdbn no" id="lxdno" aria-label="Passer">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
     <button type="button" class="lxdbn up" id="lxdup" aria-label="Ajouter au programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-    <button type="button" class="lxdbn yes" id="lxdyes" aria-label="Garder en favori">${lxSvg('fav')}</button></div>
+    <button type="button" class="lxdbn yes" id="lxdyes" aria-label="J'aime : garder en favori">${lxSvg('fav')}</button></div>
    <label class="lxdd">Ajouter au programme du <select id="lxdday">${plan.days.map(x=>`<option value="${x.id}"${x.id===tg?' selected':''}>${esc(dayLabel(x))}</option>`).join('')}</select></label>`;
   $('lxdx').onclick=()=>d.close();$('lxdno').onclick=()=>lxFling('no');$('lxdyes').onclick=()=>lxFling('yes');$('lxdup').onclick=()=>lxFling('up');
   $('lxdday').onchange=e=>store.set('lxday',e.target.value);
   const c=d.querySelector('.lxcard[data-k="0"]');if(c){lxDrag(c);$('lxdemo').onclick=()=>lxDemo(c);if(!store.get('lxdemo',false)&&k.i===0)setTimeout(()=>lxDemo(c),450)}}
-function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : → j\'y vais, ← pas pour moi, ↑ au programme');return}
+function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : → j\'aime, ← pas pour moi, ↑ au programme');return}
   const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';st.appendChild(h)}
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
@@ -325,7 +325,7 @@ function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],
   k.i++;if(c){c.style.setProperty('--'+a,1);c.classList.add('fl-'+a);setTimeout(lxDeckDraw,230)}else lxDeckDraw()}
 
 /* ---------- coup de foudre : pile visible, glisser « Ici et maintenant », bloc Accueil ---------- */
-const LXLEG=`<ul class="lxleg"><li><span class="r">→</span>J'y vais <small>en favori</small></li><li><span class="l">←</span>Pas pour moi</li><li><span class="u">↑</span>Au programme</li></ul>`;
+const LXLEG=`<ul class="lxleg"><li><span class="r">→</span>J'aime ♥ <small>en favori</small></li><li><span class="l">←</span>Pas pour moi</li><li><span class="u">↑</span>Au programme</li></ul>`;
 function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)return;let x0=0,y0=0,dx=0,on=false,id=0;
   im.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;on=true;x0=e.clientX;y0=e.clientY;dx=0;id=e.pointerId});
   im.addEventListener('pointermove',e=>{if(!on||e.pointerId!==id)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dx)<12){return}
