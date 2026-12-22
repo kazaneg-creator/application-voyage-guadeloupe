@@ -31,14 +31,16 @@ function pgAddDay(){const n=Math.max(...plan.days.map(d=>parseInt(d.id.slice(1))
 function pgGo(id,dir){if(!plan.days.some(d=>d.id===id))return;day=id;store.set('day',day);pgGo.dir=dir||0;$('dpanel').hidden=true;$('dnum').setAttribute('aria-expanded','false');renderDay();
   const v=$('v-programme');if(v.getBoundingClientRect().top<0)scrollTo({top:scrollY+v.getBoundingClientRect().top-8})}
 /* carte aquarelle du jour : côte, trajet sur les routes, étapes numérotées */
-function pgMap(T){const pts=T.L.map(x=>x.p).filter(p=>p.lat),all=(T.H?[T.H]:[]).concat(pts);if(!all.length)return '<p class="pgmno">Pas d\'étape à placer sur la carte.</p>';
+function pgMap(T){const pts=T.L.map(x=>x.p).filter(p=>p.lat),all=(T.H?[T.H]:[]).concat(pts,T.He&&T.He!==T.H?[T.He]:[]);if(!all.length)return '<p class="pgmno">Pas d\'étape à placer sur la carte.</p>';
   const P2=all.map(p=>pj(p.lon,p.lat));let x0=Math.min(...P2.map(a=>a[0])),x1=Math.max(...P2.map(a=>a[0])),y0=Math.min(...P2.map(a=>a[1])),y1=Math.max(...P2.map(a=>a[1]));
   const A=2.3,cx=(x0+x1)/2,cy=(y0+y1)/2;let w=Math.max((x1-x0)*1.35,FULL[2]*CZMIN),h=Math.max((y1-y0)*1.45,FULL[2]*CZMIN/2.3);if(w/h<A)w=h*A;else h=w/A;const vb=[cx-w/2,cy-h/2,w,h],s=w/600;
   const pl=a=>a.map(q=>pj(q[0],q[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
-  const legs=rLegs((T.H?[T.H]:[]).concat(pts,T.H&&pts.length?[T.H]:[]));
+  const f0=T.L[0]&&T.L[0].leg&&T.L[0].leg.port,He=T.He||T.H,legs=rLegs((T.H?[T.H]:[]).concat(f0&&pts.length?[f0]:[],pts)),bk=He&&pts.length&&T.back?rLegs([pts[pts.length-1]].concat(T.back.port?[T.back.port]:[],[He])):[];
   return `<svg viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" preserveAspectRatio="xMidYMid slice" role="img" class="cfsvg" style="background:${fondBg()}" aria-label="Carte du jour"><defs><filter id="pgE"><feTurbulence type="fractalNoise" baseFrequency="${(.05/s).toFixed(3)}" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="${3*s}"/></filter></defs>
    ${fondImg(vb)}
    ${legs.map(l=>`<polyline points="${pl(l.pts)}" fill="none" stroke="#fff" stroke-width="${7*s}" stroke-linecap="round" stroke-linejoin="round" opacity="${l.boat?.6:.9}"/><polyline points="${pl(l.pts)}" fill="none" stroke="#d93a5b" stroke-width="${3.6*s}" stroke-linecap="round" stroke-linejoin="round" ${l.boat?`stroke-dasharray="${6*s} ${5*s}"`:''}/>`).join('')}
+   ${bk.map(l=>`<polyline points="${pl(l.pts)}" fill="none" stroke="#6f7d84" stroke-width="${2.4*s}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${3*s} ${4*s}" opacity=".85"/>`).join('')}
+   ${He&&He!==T.H?(()=>{const [x,y]=pj(He.lon,He.lat);return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="11" fill="#6f7d84" stroke="#fff" stroke-width="2.5"/><g transform="translate(-7 -7) scale(.58)" fill="none" stroke="#fff" stroke-width="2.6">${PGI.home}</g></g>`})():''}
    ${T.H?(()=>{const [x,y]=pj(T.H.lon,T.H.lat);return `<g transform="translate(${x} ${y}) scale(${s})"><circle r="13" fill="#1d2b36" stroke="#fff" stroke-width="2.5"/><g transform="translate(-8 -8) scale(.67)" fill="none" stroke="#fff" stroke-width="2.6">${PGI.home}</g></g>`})():''}
    ${T.L.map((x,k)=>{if(!x.p.lat)return '';const [px,py]=pj(x.p.lon,x.p.lat),c=isDone(x.p.id)?'#9aa5a8':CG[grpOf(x.p.cat)][1];return `<g class="pgpin" data-k="${k}" transform="translate(${px} ${py}) scale(${s})" tabindex="0" role="button" aria-label="Étape ${k+1} : ${esc(x.p.nom)}"><path d="M0 0C-4-7-13-11-13-21A13 13 0 1 1 13-21C13-11 4-7 0 0Z" fill="${c}" stroke="#fff" stroke-width="2.4"/><text y="-21" text-anchor="middle" dominant-baseline="central">${k+1}</text></g>`}).join('')}</svg>`}
 function pgToMap(id){cFocOpen(id)}
@@ -110,9 +112,12 @@ renderDay=function(){
   let mom=null,sunDone=false;const TIP='Temps de route estimés : distance à vol d\'oiseau × 1,35, à 40 km/h (20 km/h dans les petites îles), plus 5 min pour se garer. Vérifie avec « trajet ».';let tipShown=false;
   const legRow=(lg,a,b,k,home)=>{const ic=lg.t==='bateau'?'boat':lg.t==='pied'?'walk':'car',tx=lg.t==='bateau'?'Traversée en bateau · horaires à vérifier (environ 2 h avec l\'attente)':lg.t==='pied'?'À pied, quelques minutes':`≈ ${dur(lg.min)} de route · ${lg.km} km`;
     const tip=lg.t==='route'&&!tipShown?(tipShown=true,`<button type="button" class="pgtip" aria-label="Comment sont estimés les temps de route" data-tip="${esc(TIP)}">${pgi('info')}</button>`):'';
+    if(lg.port){const isl={S:'les Saintes',D:'La Désirade',M:'Marie-Galante'}[zone(k===-1?a:b)]||'l\'île',cr=`<div class="leg">${pgi('boat')}<span>Traversée ${k===-1?'depuis':'vers'} ${isl} · compagnies et horaires à vérifier (environ 2 h avec l'attente)</span></div>`,
+      rd=`<div class="leg">${pgi('car')}<span>≈ ${dur(lg.road.min)} de route · ${lg.road.km} km ${k===-1?'depuis':'jusqu\'à'} : ${esc(lg.port.nom)}</span><a href="${k===-1?legUrl(lg.port,b):legUrl(a,lg.port)}" target="_blank" rel="noopener">trajet</a></div>`;return k===-1?cr+rd:rd+cr}
     return `<div class="leg${home?' home':''}">${pgi(ic)}<span>${home?esc(home)+' · ':''}${tx}</span>${tip}<a href="${legUrl(a,b)}" target="_blank" rel="noopener">trajet</a></div>`};
   const sunRow=()=>`<div class="pgsun">${pgi('set')}<span>Coucher du soleil vers ${hm(sun.set)}</span></div>`;
   let h='';
+  if(!T.H&&T.L.length)h+=`<div class="pgdep need">${pgi('home')}<span>Départ de ton logement<small>Indique-le pour voir le trajet jusqu'à la 1re étape et le retour.</small></span><button type="button" class="btn" id="pgneed">Où dors-tu ?</button></div>`;
   if(T.H&&T.L.length)h+=`<div class="pgdep">${pgi('home')}<span><b>${hm(T.L[0].st-(T.L[0].leg?T.L[0].leg.min:0)-T.L[0].wait)}</b> Départ de ${esc(T.H.nom)}</span></div>`;
   T.L.forEach((x,k)=>{const p=x.p,m=pgMom(x.st),g=grpOf(p.cat),c=fCoins(p),dn=isDone(p.id),rb=pluie&&['eviter','reporter'].includes(rainOf(p));
     if(!sunDone&&x.st>=sun.set){h+=sunRow();sunDone=true}
@@ -133,10 +138,12 @@ renderDay=function(){
       <select data-a="move" aria-label="Déplacer vers un autre jour"><option value="">Déplacer vers…</option>${plan.days.filter(o=>o.id!==d.id).map(o=>`<option value="${o.id}">${dayLabel(o)}</option>`).join('')}</select>
       <button type="button" class="pga" data-a="swap">${pgi('swap')}Remplacer</button><button type="button" class="pga del" data-a="del">${pgi('trash')}Retirer</button></div></details></div></div>`});
   if(T.L.length&&!sunDone&&T.end>sun.set)h+=sunRow();
-  if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p;h+=legRow(b,lp,T.H,0,'Retour au logement')+`<div class="pgdep end">${pgi('home')}<span><b>${hm(T.end)}</b> Arrivée au logement</span></div>`}
+  if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
+    h+=`<div class="leg back">${pgi(b.port?'boat':b.t==='pied'?'walk':'car')}<span>Retour ${nm} · ${b.port?'traversée puis ≈ '+dur(b.road.min)+' de route depuis '+esc(b.port.nom):b.t==='bateau'?'traversée en bateau':b.t==='pied'?'à pied':'≈ '+dur(b.min)+' de route'} · <b>arrivée vers ${hm(T.end)}</b></span><a href="${legUrl(b.port||lp,He)}" target="_blank" rel="noopener">trajet</a></div>`}
   $('dlist').innerHTML=T.L.length?h:`<div class="pgempty">${pgi('steps')}<b>Aucune étape ce jour-là.</b><span>Ajoute une activité, pioche dans les idées plus bas, ou ouvre une fiche depuis Lieux.</span></div>`;
   $('dlist').querySelectorAll('.pgc').forEach(c=>{c.onclick=()=>openSheet(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(+c.dataset.id)}}});
   $('dlist').querySelectorAll('.pgtip').forEach(b=>b.onclick=()=>{let t=b.nextElementSibling;if(t&&t.classList.contains('pgtipt')){t.remove();return}t=document.createElement('span');t.className='pgtipt';t.textContent=b.dataset.tip;b.after(t)});
+  {const nb=$('pgneed');if(nb)nb.onclick=()=>baseSheet(dIdx(d))}
   $('dlist').querySelectorAll('details.stm').forEach(x=>x.addEventListener('toggle',()=>{if(x.open)$('dlist').querySelectorAll('details.stm[open]').forEach(o=>o!==x&&(o.open=false))}));
   $('dlist').querySelectorAll('.stc').forEach(c=>{const k=+c.dataset.k;c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev=a==='move'?'change':'click';b.addEventListener(ev,e=>{e.stopPropagation();
     const st=d.steps;openStep=a==='up'?k-1:a==='down'?k+1:(a==='minus'||a==='plus')?k:-1;if(a==='done'){toggleDone(st[k].id,d);return}if(a==='swap')return pgSwap(d,k);

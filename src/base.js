@@ -273,3 +273,18 @@ function seasonWarn(T){const w=[];if(T.L.some(x=>floodRisk(x.p)))w.push('Saison 
 function dateHTML(){return `<fieldset class="q"><legend><h3>Date d'arrivée <span style="font-weight:400;font-size:15px">(facultatif)</span></h3></legend><input type="date" id="wdate" value="${plan.date||''}" aria-label="Date d'arrivée"><p class="why" style="margin:6px 0 0;font-size:14px">Sert à écarter les lieux fermés ce jour-là et à repérer « aujourd'hui » pendant le voyage.</p></fieldset>`}
 function uniqBases(){const seen=new Set();return plan.days.map(d=>d.base).filter(b=>b&&!seen.has(b.lat+','+b.lon)&&seen.add(b.lat+','+b.lon)).map(home)}
 let openStep=-1;
+
+/* ---------- aller vers l'étape 1 et retour (demande de l'utilisateur, 22/12/2026) ----------
+   Ports d'embarquement : Overture Maps (release 2026-12-16.0). Compagnies, durées et horaires des bateaux : à vérifier. */
+const PORTS={S:[{nom:'Embarcadère de Trois-Rivières',lat:15.96827,lon:-61.64446}],D:[{nom:'Gare maritime de Saint-François',lat:16.25038,lon:-61.273}],
+ M:[{nom:'Gare maritime de Pointe-à-Pitre (Bergevin)',lat:16.24123,lon:-61.54121},{nom:'Gare maritime de Saint-François',lat:16.25038,lon:-61.273}]};
+PORTS.S.concat(PORTS.D,PORTS.M).forEach(p=>{p.id=0;p.z='G';p.gc='v';p.cat='port'});
+/* trajet entre le logement et une île : route jusqu'au port le plus proche du logement, puis traversée (2 h avec l'attente, estimation déjà utilisée) */
+function legPort(a,b,back){const l=leg(a,b);if(l.t!=='bateau')return l;const H=back?b:a,I=back?a:b,zi=zone(I);
+  if(zone(H)!=='G'||!PORTS[zi])return l;const port=PORTS[zi].slice().sort((x,y)=>km(H,x)-km(H,y))[0],r=leg(H,port);
+  return {...l,min:l.min+r.min,port,road:r}}
+/* journée qui commence ou finit sur une autre île que son logement : départ du logement de la veille, retour au logement suivant */
+function dayEnds(d){const i=dIdx(d),H=homeFor(d);if(!H)return null;const isl=z=>z&&z!=='G';let s=null,e=null;
+  if(isl(H.z)&&i>0){const pb=homeFor(plan.days[i-1]);if(pb&&pb.z!==H.z&&!(plan.days[i-1].exc===H.z&&!plan.days[i-1].base))s=pb}
+  if(d.exc==='M'&&!d.base&&plan.days[i+1]&&!(plan.days[i+1].exc==='M'&&!plan.days[i+1].base)){const nb=home(baseOf(plan.days[i+1]));if(nb&&nb.z!=='M')e=nb}
+  return s||e?[s,e]:null}
