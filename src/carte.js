@@ -24,6 +24,18 @@ let cth=new Set(store.get('cth',Object.keys(CG))),CL=Object.assign({amb:true,pro
 let cFav=store.get('cfav',false),cFanT=0;
 /* fond de carte illustré fourni par l'utilisateur (cahier des charges : 3000 × 2500 px, cadrage 61,90° O → 60,95° O et 16,56° N → 15,80° N) */
 var CBG='';
+/* fonds de carte IGN (22/12/2026) : photo aérienne par défaut, aquarelle en option, choix mémorisé et appliqué à toutes les cartes */
+var CFOND=store.get('cfond','photo'),CFONDS={photo:['img/fond/photo.webp','#155276'],aqua:['img/fond/aquarelle.webp','#73afc7']},CZMIN=.1;
+function fondSrc(){return (CFONDS[CFOND]||CFONDS.photo)[0]}
+function fondBg(){return (CFONDS[CFOND]||CFONDS.photo)[1]}
+/* bords de l'image fondus dans la couleur de la mer, pour ne pas voir de cadre */
+function fondImg(){const W=FULL[2],H=FULL[3],c=fondBg(),e=W*.06,st=`<stop class="cfstop" offset="0" stop-color="${c}"/><stop class="cfstop" offset="1" stop-color="${c}" stop-opacity="0"/>`;
+  return `<defs><linearGradient id="cfgT" x1="0" y1="0" x2="0" y2="1">${st}</linearGradient><linearGradient id="cfgB" x1="0" y1="1" x2="0" y2="0">${st}</linearGradient><linearGradient id="cfgL" x1="0" y1="0" x2="1" y2="0">${st}</linearGradient><linearGradient id="cfgR" x1="1" y1="0" x2="0" y2="0">${st}</linearGradient></defs>
+   <image class="cfondi" href="${fondSrc()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none"/>
+   <g pointer-events="none"><rect x="0" y="0" width="${W}" height="${e}" fill="url(#cfgT)"/><rect x="0" y="${H-e}" width="${W}" height="${e}" fill="url(#cfgB)"/><rect x="0" y="0" width="${e}" height="${H}" fill="url(#cfgL)"/><rect x="${W-e}" y="0" width="${e}" height="${H}" fill="url(#cfgR)"/></g>`}
+function fondSet(k){CFOND=k;store.set('cfond',k);document.querySelectorAll('image.cfondi').forEach(i=>i.setAttribute('href',fondSrc()));document.querySelectorAll('svg.cfsvg').forEach(v=>v.style.background=fondBg());document.querySelectorAll('.cfstop').forEach(x=>x.setAttribute('stop-color',fondBg()));document.documentElement.dataset.fond=k;
+  document.querySelectorAll('[data-fond]').forEach(b=>b.setAttribute('aria-checked',b.dataset.fond===k))}
+document.documentElement.dataset.fond=CFOND;
 let cv=null,cSel=null,cBal=-1,cDay='all',cIsl=null,cIslL=null,cNear=null,cSup=0,cZ=0;
 const cIsle=p=>p.ile===ILETS?(p.geo==='Grand Cul-de-Sac marin'?'Basse-Terre':p.geo):p.ile;
 const cVis=()=>P.filter(p=>p.lat&&cth.has(grpOf(p.cat))&&mcat.has(p.cat)&&!hideReason(p)&&(!cFav||fav.has(p.id)));
@@ -42,7 +54,7 @@ function cArt(){const u=U(),P2=(a,b)=>pj(b,a),pt=(lat,lon)=>P2(lat,lon).map(v=>v
   return `<defs><filter id="wcE" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="${(.035/u).toFixed(4)}" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${5*u}" xChannelSelector="R" yChannelSelector="G"/></filter>
    <filter id="wcB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${7*u}"/></filter><filter id="wcB2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${2.2*u}"/></filter>
    <clipPath id="landC"><path d="${coast}"/></clipPath></defs>
-   ${CBG?`<image href="${CBG}" x="0" y="0" width="${FULL[2]}" height="${FULL[3]}" preserveAspectRatio="none" pointer-events="none"/>`:''}<g class="wc" pointer-events="none"${CBG?' display="none"':''}>
+   ${CBG?`<image href="${CBG}" x="0" y="0" width="${FULL[2]}" height="${FULL[3]}" preserveAspectRatio="none" pointer-events="none"/>`:fondImg()}<g class="wc" pointer-events="none" display="none">
     <ellipse cx="${lx}" cy="${ly}" rx="${70*u}" ry="${30*u}" fill="#c9f1e8" opacity=".75" filter="url(#wcB)"/>
     <path d="${coast}" fill="none" stroke="#d6f4ee" stroke-width="${16*u}" stroke-linejoin="round" opacity=".85" filter="url(#wcB2)"/>
     <path d="${coast}" fill="#f4e6c4" filter="url(#wcE)"/>
@@ -167,7 +179,7 @@ function cGo(p){const s=cSafe(),k=cv[2]/s.r.width,[x,y]=pj(p.lon,p.lat);let w=cv
 function cFit(pts,tight){const s=cSafe();let x0,x1,y0,y1;if(!pts||!pts.length)pts=GP.flat().map(([lon,lat])=>({lon,lat}));{const xs=pts.map(p=>pj(p.lon,p.lat));x0=Math.min(...xs.map(a=>a[0]));x1=Math.max(...xs.map(a=>a[0]));y0=Math.min(...xs.map(a=>a[1]));y1=Math.max(...xs.map(a=>a[1]))}
   const pad=tight?1.25:1.12,mw=Math.max(x1-x0,FULL[2]*.08)*pad,mh=Math.max(y1-y0,FULL[2]*.06)*pad,aw=s.r.width,ah=Math.max(120,s.r.height-s.top-s.bot),k=Math.max(mw/aw,mh/ah),w=aw*k,h=s.r.height*k;
   cAnim([(x0+x1)/2-w/2,(y0+y1)/2-(s.top+ah/2)*k,w,h])}
-function cSet(){const svg=$('bigmap').querySelector('svg');if(svg)svg.setAttribute('viewBox',cv.map(v=>v.toFixed(2)).join(' '))}
+function cSet(){const mn=FULL[2]*CZMIN;if(cv&&cv[2]<mn){const f=mn/cv[2],cx=cv[0]+cv[2]/2,cy=cv[1]+cv[3]/2;cv=[cx-cv[2]*f/2,cy-cv[3]*f/2,cv[2]*f,cv[3]*f]}const svg=$('bigmap').querySelector('svg');if(svg)svg.setAttribute('viewBox',cv.map(v=>v.toFixed(2)).join(' '))}
 function cZoom(f,px,py){const svg=$('bigmap').querySelector('svg'),r=svg.getBoundingClientRect(),k=cv[2]/r.width,cx=cv[0]+(px??r.width/2)*k,cy=cv[1]+(py??r.height/2)*k,w=Math.min(Math.max(cv[2]*f,FULL[2]*.03),FULL[2]*1.6),h=w*r.height/r.width;
   cv=[cx-(cx-cv[0])*w/cv[2],cy-(cy-cv[1])*h/cv[3],w,h];cSet();clearTimeout(cZoom.t);cZoom.t=setTimeout(cPins,60)}
 /* ---------- calques, thèmes, filtres ---------- */
@@ -218,10 +230,10 @@ function cDims(){const v=$('v-carte'),n=document.querySelector('nav.tabs');if(!v
   v.style.setProperty('--ct',bottom?'0px':r.bottom+'px');v.style.setProperty('--cb',bottom?(innerHeight-r.top)+'px':'0px')}
 renderBig=function(){
   const m=$('bigmap');cDims();
-  m.innerHTML=`<svg role="img" aria-label="Carte illustrée de la Guadeloupe">${cArt()}</svg>
+  m.innerHTML=`<svg role="img" class="cfsvg" style="background:${fondBg()}" aria-label="Carte de la Guadeloupe">${cArt()}</svg>
    <div class="ctop" id="ctop"><div class="ctitle"><span>Gwada</span><small>carte du carnet</small></div><div class="cfan" id="cthm"></div></div>
-   <div class="cctl"><button type="button" class="cbtn${CL.prog||CL.bal||CL.near?' act':''}" id="cmb" aria-label="Options de la carte" aria-expanded="false" aria-controls="cmenu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="cmenu" id="cmenu" hidden role="menu"><button type="button" role="menuitem" id="clb" aria-controls="clay" aria-expanded="false">${LAYI}<span>Calques<small>programme, balades, repères</small></span></button><button type="button" role="menuitem" data-z="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tout l'archipel</span></button><button type="button" role="menuitem" data-cn="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg><span>Autour de mon logement</span></button><button type="button" role="menuitem" data-cn="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg><span>Autour de moi</span></button><p class="cmh">Zoom : deux doigts ou double-touche</p></div><div class="clay" id="clay" hidden></div></div>
-   <div class="cbot" id="cbot"></div><p class="cai">Illustration aquarelle stylisée, pas à l'échelle exacte</p>`;
+   <div class="cctl"><button type="button" class="cbtn${CL.prog||CL.bal||CL.near?' act':''}" id="cmb" aria-label="Options de la carte" aria-expanded="false" aria-controls="cmenu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="cmenu" id="cmenu" hidden role="menu"><button type="button" role="menuitem" id="clb" aria-controls="clay" aria-expanded="false">${LAYI}<span>Calques<small>programme, balades, repères</small></span></button><button type="button" role="menuitem" data-z="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tout l'archipel</span></button><button type="button" role="menuitem" data-cn="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg><span>Autour de mon logement</span></button><button type="button" role="menuitem" data-cn="gps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg><span>Autour de moi</span></button><div class="cfond" role="radiogroup" aria-label="Fond de carte"><span>Fond</span><button type="button" role="radio" data-fond="photo" aria-checked="${CFOND==='photo'}">Photo aérienne</button><button type="button" role="radio" data-fond="aqua" aria-checked="${CFOND==='aqua'}">Aquarelle</button></div><p class="cmh">Zoom : deux doigts ou double-touche</p></div><div class="clay" id="clay" hidden></div></div>
+   <div class="cbot" id="cbot"></div>`;
   const svg=m.querySelector('svg');cv=FULL.slice();cSet();if(CL.prog&&!cFoc)cDay=cDayDef();
   cThemes();cAmb();cRoutes();cBottom();
   requestAnimationFrame(()=>{cFit(null);setTimeout(cPins,450)});
@@ -230,6 +242,7 @@ renderBig=function(){
   $('clb').onclick=e=>{e.stopPropagation();mClose();cLayers()};
   mn.querySelectorAll('[data-cn]').forEach(b=>b.onclick=()=>{mClose();if(!CL.near){CL.near=true;cSave()}mb.classList.add('act');cNearSet(b.dataset.cn)});
   mn.onkeydown=e=>{if(e.key==='Escape'){mClose();mb.focus()}};
+  mn.querySelectorAll('[data-fond]').forEach(b=>b.onclick=e=>{e.stopPropagation();fondSet(b.dataset.fond)});
   m.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{$('cmenu').hidden=true;$('cmb').setAttribute('aria-expanded','false');+b.dataset.z?cZoom(+b.dataset.z):(cIsl=cIslL=null,cSel=null,cBottom(),cFit(null))});
   svg.addEventListener('dblclick',e=>{e.preventDefault();const r=svg.getBoundingClientRect();cZoom(.55,e.clientX-r.left,e.clientY-r.top);setTimeout(cPins,60)});
   m.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='+'||e.key==='='){cZoom(.7);setTimeout(cPins,60)}else if(e.key==='-'){cZoom(1.4);setTimeout(cPins,60)}});
@@ -239,7 +252,7 @@ renderBig=function(){
     if(pts.size===1)st={x:e.clientX,y:e.clientY,v:cv.slice()};else if(pts.size===2){const [a,b]=[...pts.values()];st={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],v:cv.slice()}}});
   svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!st)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
     if(pts.size===1&&st.x!=null){const k=st.v[2]/r.width,dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.abs(dx)+Math.abs(dy)>6){moved=1;try{svg.setPointerCapture(e.pointerId)}catch(_){}}if(!moved)return;cv=[st.v[0]-dx*k,st.v[1]-dy*k,st.v[2],st.v[3]];cSet()}
-    else if(pts.size===2&&st.d){if(!moved){moved=1;[...pts.keys()].forEach(id=>{try{svg.setPointerCapture(id)}catch(_){}})}const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),f=Math.min(Math.max(st.d/d*st.v[2],FULL[2]*.03),FULL[2]*1.6)/st.v[2],k=st.v[2]/r.width,mx=st.m[0]-r.left,my=st.m[1]-r.top,cx=st.v[0]+mx*k,cy=st.v[1]+my*k;
+    else if(pts.size===2&&st.d){if(!moved){moved=1;[...pts.keys()].forEach(id=>{try{svg.setPointerCapture(id)}catch(_){}})}const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),f=Math.min(Math.max(st.d/d*st.v[2],FULL[2]*CZMIN),FULL[2]*1.6)/st.v[2],k=st.v[2]/r.width,mx=st.m[0]-r.left,my=st.m[1]-r.top,cx=st.v[0]+mx*k,cy=st.v[1]+my*k;
       cv=[cx-mx*k*f,cy-my*k*f,st.v[2]*f,st.v[3]*f];cSet()}});
   const up=e=>{pts.delete(e.pointerId);if(pts.size===0){if(st&&st.d)cPins();st=null}else if(pts.size===1){const [a]=[...pts.values()];st={x:a[0],y:a[1],v:cv.slice()}}};
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);

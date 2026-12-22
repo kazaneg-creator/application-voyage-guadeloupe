@@ -1,0 +1,66 @@
+GWADA, CARNET DE ROUTE
+Fonds de carte de la Guadeloupe • 22 décembre 2026
+
+Deux fonds à la même échelle
+
+Guadeloupe_Aquarelle
+Illustration cartographique originale. Le grain et le lavis proviennent d’une texture créée par IA. Les formes des îles, le relief, les formations végétales et les cultures sont issus de données géographiques. La couleur de la mer et les plages sont stylisées.
+
+Guadeloupe_Photo_aerienne
+Composition photographique réalisée à partir d’orthophotographies. Le relief est accentué par ombrage numérique. Les couleurs ont été harmonisées et la mer a été retravaillée pour obtenir un dégradé continu jusqu’au large.
+
+Crédits proposés pour la rubrique « Sources » de l’application
+
+Pour les deux fonds
+Données et photographies © IGN, Licence Ouverte 2.0. BD ORTHO® (Guadeloupe 2024, catalogue du 21/12/2026), BD TOPO® (12/11/2026), RGE ALTI® (01/10/2026), CARTO VÉGÉTATION DROM (Guadeloupe 2024, catalogue du 18/09/2026) et Registre parcellaire graphique (2024, catalogue du 29/09/2026). Composition et adaptation pour Gwada, carnet de route.
+
+Pour la version illustrée, ajouter
+Texture aquarelle générée par IA.
+
+Les dates du catalogue correspondent aux mises à jour des jeux publiés sur data.gouv.fr. Elles sont distinctes des années de prise de vue ou de relevé en Guadeloupe. Les crédits sont à conserver dans l’application, en dehors de l’image.
+
+Utilisation
+
+• Le dossier WebP contient les fonds légers pour le site et le mobile.
+• Le dossier PNG contient les versions sans perte pour la production.
+• Le fichier Comparer.html s’ouvre localement après extraction complète de l’archive. Le bouton « Quadrillage » montre la grille de contrôle tous les 0,1°. Elle n’est pas intégrée aux fonds.
+• Les fichiers PGW ou WLD donnent le calage à partir du centre du premier pixel. Les fichiers PRJ précisent le système de référence. Les fichiers AUX.XML permettent à GDAL de lire le calage. Ces fichiers peuvent être ignorés par l’application si elle définit déjà le cadre.
+
+Calage
+
+Dimensions de chaque image     3 000 × 2 500 px, RVB sRGB, sans transparence
+Référentiel                    WGS 84, EPSG:4326, nord en haut
+Bord gauche                    −61,90°
+Bord droit                     −60,95°
+Bord supérieur                 +16,56°
+Bord inférieur                 +15,80°
+
+Calcul depuis le coin supérieur gauche, en coordonnées continues sur les bords de l’image. Les longitudes sont négatives à l’ouest. Les deux axes sont linéaires en degrés.
+
+x = 3000 × (longitude + 61.90) / 0.95
+y = 2500 × (16.56 − latitude) / 0.76
+
+Les deux cartes utilisent le même tracé détaillé du littoral, fondé sur la limite des plus basses eaux pour inclure les mangroves. Les contours diffèrent donc des polygones simplifiés du gabarit. La rivière Salée, de petits îlets et des récifs sont visibles selon le niveau de zoom. La grille de référence a été contrôlée sur le gabarit fourni, redimensionné à 2 048 × 1 706 px. Aucun déplacement de la carte n’a été appliqué pour les boutons.
+
+Pour afficher les épingles, appliquer aux images et aux positions le même facteur de zoom et le même décalage. Préserver les proportions de l’image. Le dégradé de la mer est décoratif et n’indique pas de profondeurs.
+
+Sources consultées le 22 décembre 2026
+
+• Photographies aériennes et BD ORTHO®
+  https://www.data.gouv.fr/datasets/bd-ortho-r
+  Couches ORTHOIMAGERY.ORTHOPHOTOS et ORTHOIMAGERY.ORTHOPHOTOS.BDORTHO
+  https://data.geopf.fr/annexes/ressources/fiches/photographies-aeriennes-RVB/geoportail_dates_des_prises_de_vues_aeriennes-RVB.pdf
+• BD TOPO®
+  https://www.data.gouv.fr/datasets/bd-topo-r
+  Couche BDTOPO_V3:limite_terre_mer
+• RGE ALTI®
+  https://www.data.gouv.fr/datasets/rge-alti-r
+  Couche ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES
+• CARTO VÉGÉTATION DROM
+  https://www.data.gouv.fr/datasets/carto-vegetation-drom
+  Couche IGNF_CARTO-FORMATIONS-VEGETALES_2024:formations_vegetales_d971_2024
+• Registre parcellaire graphique
+  https://www.data.gouv.fr/datasets/rpg
+  Couche RPG.2024:parcelles_graphiques, dont les parcelles de canne à sucre de code CSA
+• Licence Ouverte 2.0
+  https://www.data.gouv.fr/pages/legal/licences/etalab-2-0

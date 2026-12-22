@@ -163,3 +163,15 @@ body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .cdgrid button[aria-pressed=true]{background:var(--dc);color:#fff}
 .cdgrid .cdall{grid-column:1/-1;--dc:#0b4f57}
 :root[data-theme=dark] .cdsel,:root[data-theme=dark] .cdgrid{background:rgba(20,44,48,.97)}:root[data-theme=dark] .cdmid{color:#e8f2ef}
+/* fonds IGN (22/12/2026) */
+.cfond{display:flex;align-items:center;gap:4px;margin:4px 6px 2px;padding:4px;border-radius:12px;background:rgba(11,79,87,.07)}
+.cfond span{font:600 12px Inter,sans-serif;color:#6b7a7d;padding:0 6px}
+.cmenu .cfond button{flex:1;min-height:36px;width:auto;justify-content:center;padding:0 6px;font-size:13px;border-radius:9px}
+.cmenu .cfond button[aria-checked=true]{background:#0b4f57;color:#fff}
+:root[data-fond=photo] .cil{fill:#fff7e3;stroke:rgba(20,40,30,.55)}
+:root[data-fond=photo] .csea{fill:#e6f4f7;opacity:.85}
+:root[data-fond=photo] .crose circle:first-child{opacity:.2}
+#bigmap{background:#155276}:root[data-fond=aqua] #bigmap{background:#73afc7}
+:root[data-fond=photo] .ctop{background:linear-gradient(180deg,rgba(8,40,58,.55),rgba(8,40,58,0))}
+:root[data-fond=photo] .ctitle span{color:#fff}:root[data-fond=photo] .ctitle small{color:#d9ecef}
+:root[data-fond=aqua] .ctop{background:linear-gradient(180deg,rgba(250,244,228,.75),rgba(250,244,228,0))}
