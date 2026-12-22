@@ -360,7 +360,6 @@ TU = [
  ("Recherche de votre position", "Recherche de ta position"),
  ("Votre position est hors de la Guadeloupe", "Ta position est hors de la Guadeloupe"),
  ("introuvable : choisissez la commune", "introuvable : choisis la commune"),
- ("2 nuits : indiquez un logement", "2 nuits : indique un logement"),
  ("ou retirées par vous. Ouvrez une fiche", "ou retirées par toi. Ouvre une fiche"),
  ("Combien de jours voulez-vous planifier ?", "Combien de jours veux-tu planifier ?"),
  ("Votre profil ou la date d'arrivée ont changé", "Ton profil ou ta date d'arrivée ont changé"),

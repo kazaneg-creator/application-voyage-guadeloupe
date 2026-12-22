@@ -122,7 +122,7 @@ function repSheet(){const sh=$('sheet'),N=plan.days.length,mx=Math.max(1,...plan
   <p class="mute" style="margin:0;font-size:14px">Votre programme actuel (activités principales par jour, ${N} jours) :</p>${bars(plan.days.map(d=>mainCount(d)/mx),'big')}
   ${repHTML('s')}<p class="mute" style="font-size:13px;margin:0">Choisir un modèle recalcule tout le programme (bouton Annuler ensuite). Les activités faites et les étapes ajoutées ou déplacées à la main restent.</p></div>`;
   $('rclose').onclick=()=>sh.close();bindRep(sh,'s');if(!sh.open)sh.showModal()}
-const EXCL={S:'Excursion aux Saintes · bateau à réserver',M:'Excursion à Marie-Galante (2 jours) · bateau et 1 nuit à réserver',D:'Excursion à La Désirade · bateau à réserver',PT:'Excursion à Petite-Terre · à réserver'};
+const EXCL={S:'Excursion aux Saintes · bateau à réserver',M:'Séjour à Marie-Galante · bateau et logement à réserver à Saint-Louis',D:'Excursion à La Désirade · bateau à réserver',PT:'Excursion à Petite-Terre · à réserver'};
 function dayKind(d){const i=dIdx(d),k=kindOf(i);if(d.exc&&!d.base)return ` <span class="tag">${EXCL[d.exc]||'Excursion'}</span>`;if(!d.auto)return '';
   if(k==='arr')return ' <span class="tag">Jour d\'arrivée · rien de prévu</span>';
   if(k==='last')return ' <span class="tag">Jour du départ · une activité le matin, à moins de 30 min du logement</span>';
@@ -166,7 +166,7 @@ function toggleDone(id,d){const p=byId(id);if(!p)return;
   renderDay();renderList();renderFav()}
 
 const HOUSE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>';
-const SRCL={loc:'centre du bourg ou du quartier',gps:'position GPS du téléphone',ll:'coordonnées saisies'};
+const SRCL={loc:'centre du bourg ou du quartier',gps:'position GPS du téléphone',ll:'coordonnées saisies',def:'logement proposé par défaut : à réserver, puis à indiquer dans « Où dors-tu ? »'};
 function baseLine(d){const B=baseOf(d),from=baseDay(d);
   if(!B)return `<div class="baseline">${HOUSE}<div><b>Où dormez-vous ?</b><span class="mute"> Indiquez le logement : le programme part de là, y revient et se recalcule pour limiter la route.</span></div><button class="btn go" id="bchg">Indiquer mon logement</button></div>`;
   return `<div class="baseline">${HOUSE}<div><b>${esc(B.lab||B.n)}</b><span class="mute"> · ${B.lab&&B.lab!==B.n?esc(B.n)+' · ':''}${SRCL[B.src]||''}${from!==d?' · depuis le '+dayLabel(from).toLowerCase():''}${B.only?(B.rng&&B.rng[1]>B.rng[0]?' · du '+dayLabel(plan.days[B.rng[0]]).toLowerCase()+' au '+dayLabel(plan.days[B.rng[1]]).toLowerCase():' · ce jour seulement'):''}</span></div><button class="btn" id="bchg">Changer</button><button class="btn" id="breplan">Recalculer à partir de ce jour</button></div>`}
@@ -208,7 +208,7 @@ function leftBox(){const inPlan=new Set(plan.days.flatMap(d=>d.steps.map(s=>s.id
   const left=P.filter(p=>!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)).sort((a,b)=>match(b)-match(a));
   const dn=P.filter(p=>isDone(p.id));
   const mg=left.some(p=>zone(p)==='M');
-  return (mg?'<div class="note"><b>Marie-Galante</b> n\'est pas au programme. Selon le tableau de Marc, il faut y passer 2 nuits : indiquez un logement à Grand-Bourg ou Saint-Louis pour 2 jours, et les activités de l\'île seront proposées.</div>':'')+(left.length?`<details class="more"><summary>Pas encore au programme (${left.length})</summary><p class="mute" style="font-size:13px;margin:6px 0">Trop loin des logements, plus de place dans les journées, ou retirées par vous. Ouvrez une fiche pour l'ajouter à un jour.</p><div class="list">${left.map(card).join('')}</div></details>`:'')+
+  return (mg?'<div class="note"><b>Marie-Galante</b> n\'est pas au programme : on n\'y va pas sans dormir sur l\'île. Indique un logement sur l\'île dans « Où dors-tu ? », ou ajoute une de ses activités à un jour : l\'application proposera un logement à réserver à Saint-Louis.</div>':'')+(left.length?`<details class="more"><summary>Pas encore au programme (${left.length})</summary><p class="mute" style="font-size:13px;margin:6px 0">Trop loin des logements, plus de place dans les journées, ou retirées par vous. Ouvrez une fiche pour l'ajouter à un jour.</p><div class="list">${left.map(card).join('')}</div></details>`:'')+
    (dn.length?`<details class="more"><summary>Déjà fait (${dn.length})</summary><div class="list">${dn.map(card).join('')}</div></details>`:'')}
 document.getElementById('sheet').addEventListener('click',e=>{const b=e.target.closest('#sdone');if(!b)return;const id=+b.dataset.id;toggleDone(id,null);const on=isDone(id);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Déjà fait (annuler)':'Marquer comme fait'});
 
@@ -216,7 +216,7 @@ document.getElementById('sheet').addEventListener('click',e=>{const b=e.target.c
 /* sans logement, chaque jour vise un secteur : celui du jour correspondant dans la proposition de l'application, étalée sur le nombre de jours choisi */
 function vcOf(d){return d.vc||null}
 const EXC={S:{id:0,nom:'Les Saintes (Terre-de-Haut)',lat:15.86807,lon:-61.58215,z:'S',gc:'v',cat:'home',virt:1},
- M:{id:0,nom:'Marie-Galante (Grand-Bourg, hébergement à réserver)',lat:15.88364,lon:-61.31468,z:'M',gc:'v',cat:'home',virt:1},
+ M:{id:0,nom:'Logement à réserver · Saint-Louis (Marie-Galante)',lat:15.954,lon:-61.31671,z:'M',gc:'v',cat:'home',virt:1},
  D:{id:0,nom:'La Désirade',lat:16.32004,lon:-61.04827,z:'D',gc:'v',cat:'home',virt:1},
  PT:{id:0,nom:'Saint-François (départ des bateaux pour Petite-Terre)',lat:16.2532,lon:-61.27507,z:'G',gc:'v',cat:'home',virt:1}}; /* centres de bourg : Overture Maps */
 const hubOf=d=>(d.exc&&!d.base?EXC[d.exc]:null)||home(baseOf(d))||vcOf(d);
@@ -246,7 +246,9 @@ function staleBox(){return plan.sig&&plan.sig!==sigNow()&&plan.days.some(d=>d.au
 function bindStale(){const g=$('stalego'),n=$('staleno');
   if(g)g.onclick=()=>{const t=todayId();if(t)doReplan(plan.days.find(x=>x.id===t),'Programme recalculé à partir d\'aujourd\'hui.');else setNbDays(plan.days.length,true)};
   if(n)n.onclick=()=>{plan.sig=sigNow();savePlan();renderDay()}}
-/* îles ajoutées selon la durée : 7 j et plus les Saintes, 10 j et plus Marie-Galante (2 jours), 14 j et plus Petite-Terre ou La Désirade */
+/* îles ajoutées selon la durée : 7 j et plus les Saintes (1 jour), 10 j et plus Marie-Galante, 14 j et plus Petite-Terre ou La Désirade (1 jour).
+   Marie-Galante : jamais sans logement sur l'île ; séjour d'environ 15 % du voyage (entre 10 et 20 %, 2 jours minimum), logement par défaut à Saint-Louis (demande du 22/12/2026) */
+const mgLen=N=>Math.max(2,Math.round(N*.15));
 function planExc(days,pool){const N=plan.days.length;if(N<7)return;
   const ok=d=>!d.base&&!d.exc&&kindOf(dIdx(d))===''&&!d.steps.some(s=>isDone(s.id)||s.lock)&&(!baseOf(d)||zoneLL(baseOf(d).lat,baseOf(d).lon)==='G');
   const put=(f,len,z,st)=>{const mid=Math.round((N-1)*f);let best=null,bd=1e9;
@@ -255,7 +257,7 @@ function planExc(days,pool){const N=plan.days.length;if(N<7)return;
   const has=z=>plan.days.some(d=>{const b=baseOf(d);return b&&zoneLL(b.lat,b.lon)===z});
   const av=f=>[...pool].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&f(p));
   if(!has('S')&&av(p=>zone(p)==='S').length>=2)put(.55,1,'S','07:30');
-  if(N>=10&&!has('M')&&av(p=>zone(p)==='M').length>=2)put(.3,2,'M');
+  if(N>=10&&!has('M')&&av(p=>zone(p)==='M').length>=2)put(.3,mgLen(N),'M');
   if(N>=14){const pt=av(isPT).map(match).sort((a,b)=>b-a)[0]||0,dz=has('D')?[]:av(p=>zone(p)==='D').map(match).sort((a,b)=>b-a),ds=dz.length?(dz[0]+(dz[1]??dz[0]))/2:0;
     if(pt||ds)put(.8,1,pt>=ds?'PT':'D','07:30')}}
 const nearTown=p=>LOC.filter(l=>l[3]<2).reduce((m,l)=>{const k=km(p,{lat:l[1],lon:l[2]});return k<m[0]?[k,l[0]]:m},[1e9,'']);

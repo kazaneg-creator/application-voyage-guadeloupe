@@ -25,7 +25,7 @@ function lgApply(i0,i1,b){const D=plan.days,last=D.length-1,old=JSON.stringify(p
   remember(`${b.lab||b.n} : ${nn>1?'du '+dayLabel(D[i0]).toLowerCase()+' au '+dayLabel(D[i1]).toLowerCase():dayLabel(D[i0])+' seulement'}. ${n} jour${n>1?'s':''} recalculé${n>1?'s':''} autour du logement.`);
   if($('sheet').open)$('sheet').close();renderDay();renderFav();toast(`${n} jour${n>1?'s':''} recalculé${n>1?'s':''} autour de ${b.lab||b.n}`)}
 function lgFrise(i){const U=uniqBases(),col=b=>b?DAYC[Math.max(0,U.findIndex(u=>lgKey(u)===lgKey(b)))%DAYC.length]:'';
-  return `<div class="lgfr" role="group" aria-label="Logements du séjour">${plan.days.map((d,k)=>{const b=baseOf(d);return `<button type="button" class="lgn${b?'':' none'}${k===i?' cur':''}" data-k="${k}" style="${b?'--c:'+col(b):''}" title="${esc(dayLabel(d))} : ${b?esc(b.lab||b.n):'logement à indiquer'}" aria-label="${esc(dayLabel(d))} : ${b?esc(b.lab||b.n):'logement à indiquer'}">${k+1}</button>`}).join('')}</div>
+  return `<div class="lgfr" role="group" aria-label="Logements du séjour">${plan.days.map((d,k)=>{const b=baseOf(d);return `<button type="button" class="lgn${b?'':' none'}${k===i?' cur':''}" data-k="${k}" style="${b?'--c:'+col(b):''}" title="${esc(dayLabel(d))} : ${b?esc(b.lab||b.n):lgVirt(d)}" aria-label="${esc(dayLabel(d))} : ${b?esc(b.lab||b.n):lgVirt(d)}">${k+1}</button>`}).join('')}</div>
    <p class="lgfrl">${U.length?U.map(b=>`<span><i style="background:${col(b)}"></i>${esc(b.nom)}</span>`).join(''):''}${plan.days.some(d=>!baseOf(d))?'<span><i class="none"></i>à indiquer</span>':''}</p>`}
 function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const d=D[i],sh=$('sheet'),eff=baseOf(d),from=baseDay(d),dt=dateOf(d);
   const groups=LGISL.map(n=>[n,LOC.filter(l=>(l[3]===0||LGADD.has(l[0]))).filter(l=>lgIsle(l[1],l[2])===n).sort((a,b)=>a[0].localeCompare(b[0],'fr'))]);
@@ -88,3 +88,35 @@ function lgStep2(i,c){const D=plan.days,sh=$('sheet'),N=lgNear(c),isl=lgIsle(c.l
   $('lgback').onclick=()=>baseSheet(i);$('bclose').onclick=()=>sh.close();
   $('lgok').onclick=()=>lgApply(i0,i1,{...c,lab:$('bname').value.trim()});
   sh.scrollTop=0}
+
+/* ---------- logement obligatoire sur les îles (demande de l'utilisateur, 22/12/2026) ----------
+   Marie-Galante : pas d'activité sans logement sur l'île. Les Saintes et La Désirade : une journée en aller-retour suffit ;
+   à partir de 2 jours d'activités sur l'île, il faut y dormir. Sans logement saisi, on propose un logement par défaut, à réserver.
+   Points : centres de bourg Overture Maps ; Grande-Anse (La Désirade) au point du quartier voisin de Beauséjour [À VÉRIFIER]. */
+var DEFL={M:{n:'Saint-Louis',isl:'Marie-Galante',lat:15.954,lon:-61.31671},S:{n:'Terre-de-Haut',isl:'Les Saintes',lat:15.86807,lon:-61.58215},D:{n:'Grande-Anse',isl:'La Désirade',lat:16.30371,lon:-61.07392}};
+const lgVirt=d=>d.exc==='M'?'logement à réserver à Saint-Louis (Marie-Galante)':'logement à indiquer';
+const defBase=z=>{const c=DEFL[z];return {n:c.n,lab:'Logement à réserver · '+c.n,lat:c.lat,lon:c.lon,src:'def',only:true}};
+const lodgedOn=(d,z)=>{const b=baseOf(d);return !!b&&zoneLL(b.lat,b.lon)===z};
+const onIsle=(d,z)=>(d.exc===z&&!d.base)||lodgedOn(d,z)||d.steps.some(s=>{const p=byId(s.id);return p&&zone(p)===z});
+/* jours qui devraient recevoir le logement par défaut si l'on ajoute ce lieu à ce jour (null : rien à demander) */
+function needLodge(id,d){const p=byId(id);if(!p||!DEFL[zone(p)])return null;const z=zone(p);
+  if(lodgedOn(d,z)||(z==='M'&&d.exc==='M'))return null;
+  if(z==='M')return [d];
+  const ds=plan.days.filter(x=>x===d||onIsle(x,z));
+  return ds.length>=2?ds.filter(x=>!lodgedOn(x,z)):null}
+function addTo(id,dayId){if(!progGate([id]))return;const d=plan.days.find(x=>x.id===dayId);if(!d)return;if(d.steps.some(s=>s.id===id))return toast('Déjà au '+dayLabel(d));
+  const bz=baseOf(d)?zoneLL(baseOf(d).lat,baseOf(d).lon):(d.exc==='M'?'M':'G'),pz=zone(byId(id));
+  if(bz!=='G'&&DEFL[pz]&&pz!==bz)return toast(`Ce jour-là, tu dors ${({M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'})[bz]} : choisis un autre jour`);
+  const need=needLodge(id,d);if(need)return lodgeAsk(id,d,need);
+  d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
+function lodgeAsk(id,d,need){const p=byId(id),z=zone(p),c=DEFL[z],sh=$('sheet'),de={M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'}[z];
+  const why=z==='M'?`Règle du carnet : pas d'activité ${de} sans logement sur l'île, pour profiter de l'île sans refaire la traversée dans la journée.`:`Avec ce lieu, ton programme compte ${need.length>1||!lodgedOn(d,z)?plan.days.filter(x=>x===d||onIsle(x,z)).length:2} jours ${de} : à partir de 2 jours, mieux vaut dormir sur l'île plutôt que de refaire la traversée.`;
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Dormir ${de}</h2></div>
+   <p>${why}</p><p>Je te propose un <b>logement à réserver à ${esc(c.n)}</b> (${esc(c.isl)}) pour ${need.length>1?'les jours suivants : '+need.map(x=>esc(dayLabel(x).toLowerCase())).join(', '):'le '+esc(dayLabel(need[0]).toLowerCase())}. Une fois réservé, indique ton vrai logement dans « Où dors-tu ? ».</p>
+   <div class="row" style="margin-top:8px"><button class="btn go" id="lgyes">Ajouter avec ce logement</button><button class="btn" id="lgno">Annuler l'ajout</button></div></div>`;
+  $('lgno').onclick=()=>sh.close();
+  $('lgyes').onclick=()=>{const old=JSON.stringify(plan),D=plan.days;
+    need.forEach(x=>{const k=dIdx(x);if(x.base&&!x.base.only&&D[k+1]&&!D[k+1].base){const{rng,...a}=x.base;D[k+1].base={...a,only:false}}x.base=defBase(z)});
+    d.steps.push({id,d:null,lock:true});d.mod=true;replanFrom(Math.min(...need.map(dIdx)));undoPlan=old;
+    remember(`${p.nom} ajouté au ${dayLabel(d).toLowerCase()}, avec un logement à réserver à ${c.n}.`);sh.close();renderDay();renderFav();toast(`Logement à réserver à ${c.n} ajouté`)};
+  if(!sh.open)sh.showModal()}
