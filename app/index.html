@@ -1642,7 +1642,7 @@ const islOk=(p,isl)=>!isl||zone(p)!=='G'||ileOf(p)==='Grand Cul-de-Sac marin'||i
 const mainCat=d=>{if(!d)return '';let b='',bm=0;d.steps.forEach(s=>{const p=byId(s.id);if(!p||EVE(p))return;const m=s.d??durMin(p.duree);if(m>bm){bm=m;b=p.cat}});return b};
 const hardRando=d=>!!d&&d.steps.some(s=>{const p=byId(s.id);return p&&p.cat==='rando'&&/^dif/i.test(p.diff||'')});
 function isMove(i){const d=plan.days[i];if(!d||!d.base||(d.base.only&&!(d.base.rng&&d.base.rng[0]===i))||i<1)return false;const pb=baseOf(plan.days[i-1]);return !!pb&&(pb.lat!==d.base.lat||pb.lon!==d.base.lon)}
-/* nature du jour : arrivée (rien), départ (fin 6 h avant le vol), excursion, repos, changement de logement, ou journée normale */
+/* nature du jour : arrivée (rien), départ (une activité légère le matin), excursion, repos, changement de logement, ou journée normale */
 function kindOf(i){const N=plan.days.length,d=plan.days[i];if(!d)return '';if(N>=2&&i===0)return 'arr';if(N>=2&&i===N-1)return 'last';if(d.exc)return 'exc';if(d.rest)return 'rest';if(isMove(i))return 'move';return ''}
 const homeFor=d=>d.exc==='M'&&!d.base?EXC.M:home(baseOf(d));
 
@@ -1672,7 +1672,7 @@ function fillDay(d,pool,tg){
   let mx=typeof tg==='number'?Math.min(mx0,tg):mx0,maxSt=typeof tg==='number'?tg+Math.ceil(tg/1.5):99,rad=d.exc?90:RADIUS(),lim=null,catOk=()=>true;
   if(kind==='rest'){mx=1;maxSt=1;rad=20;catOk=p=>p.cat==='plage'&&!late(p)}
   else if(kind==='move'){mx=1;maxSt=1;rad=30}
-  else if(kind==='last'){if(vol!=null){lim=vol-360;rad=30;maxSt=mx+1;catOk=p=>!late(p)}else{mx=1;maxSt=1;rad=45;catOk=p=>LIGHT.includes(p.cat)&&!late(p)&&durMin(p.duree)<=180}}
+  else if(kind==='last'){mx=1;maxSt=1;rad=30;lim=13*60;catOk=p=>LIGHT.includes(p.cat)&&!late(p)&&(durMin(p.duree)<=120||p.cat==='plage')} /* jour du départ (22/12/2026) : 1 activité légère le matin, ≤ 2 h, finie avant 13 h retour compris, ≤ 30 min du dernier logement */
   const vmax=({calme:330,equilibre:420,intense:600}[ry]||420)*(typeof tg==='number'?Math.max(.35,Math.min(1,tg/mx0)):1),emax=kids==='moins6'?0:ry==='intense'?2:1;
   const LIM={resto:1,soiree:1,gouter:1,marche:1,plage:2},rmax=ROADMAX();
   const HT=d.exc&&homeFor(d)?homeFor(d):H,test=ids=>{const tmp={start:d.start,steps:orderFrom(H,ids).map(id=>({id,d:oldD(id)}))},T=timeline(tmp,HT);
@@ -1691,7 +1691,8 @@ function fillDay(d,pool,tg){
   const src=kind==='rest'||kind==='last'?new Set([...pool,...P.filter(p=>p.cat==='plage').map(p=>p.id)]):pool;
   let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
   const cal=p=>{if(dow==null)return 0;const h=hoursOf(p);let v=0;if((p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)v+=8;if(dow===0&&p.cat==='plage')v-=10;return v};
-  const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);let ids=keep.slice(),best=test(ids)||{start:d.start,steps:ids.map(id=>({id,d:oldD(id)}))};
+  const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);if(kind==='last'){const fr=cand.filter(x=>!used.has(x.p.id));if(fr.length)cand=fr} /* dernier matin : un lieu pas encore vu si possible, sinon une dernière baignade */
+  let ids=keep.slice(),best=test(ids)||{start:d.start,steps:ids.map(id=>({id,d:oldD(id)}))};
   for(let n=0;n<10;n++){
     const cats={};ids.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
     const pts=ids.map(byId).filter(q=>q&&q.lat),near=p=>Math.min(x0(p),...pts.map(q=>tmin(q,p)));
@@ -1699,6 +1700,7 @@ function fillDay(d,pool,tg){
     let added=false;
     for(const x of ranked){const r=test([...ids,x.p.id]);if(r){ids.push(x.p.id);best=r;added=true;break}}
     if(!added)break}
+  if(kind==='last')best.steps.forEach(s=>{const q=byId(s.id);if(q&&q.cat==='plage'&&(s.d??durMin(q.duree))>120)s.d=120}); /* dernier matin : baignade ramenée à 2 h */
   d.steps=best.steps.map(s=>lockOf(s.id)?{...s,lock:true}:s);fin()}
 
 let undoPlan=null,undoMsg='';
@@ -1719,7 +1721,7 @@ const bars=(vals,cls='')=>`<span class="bars ${cls}" aria-hidden="true">${vals.m
 const mainCount=d=>d.steps.map(s=>byId(s.id)).filter(p=>p&&!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche').length;
 function repHTML(x){const N=x==='z'?(prefs.nbj||NBDEF()):plan.days.length,cur=prefs.rep||'eq';
   return `<fieldset class="q"><legend><h3>Comment répartir les activités sur le séjour ?</h3></legend><div class="opts">${REP.map(r=>`<button type="button" class="opt rep" aria-pressed="${r[0]===cur}" data-rep="${r[0]}"><b>${r[1]}${r[0]==='eq'?' <span class="rec">★ recommandé</span>':''}</b>${bars(shape(Math.max(N,3),r[0]))}<span>${r[2]}</span></button>`).join('')}</div>
-  <p class="why" style="margin:6px 0 0;font-size:14px">Rien n'est prévu le jour d'arrivée. Le dernier jour se termine 6 h avant le vol, près du logement. Les barres claires les représentent.</p></fieldset>`}
+  <p class="why" style="margin:6px 0 0;font-size:14px">Rien n'est prévu le jour d'arrivée. Le dernier jour, une seule activité légère le matin, près du dernier logement. Les barres claires les représentent.</p></fieldset>`}
 function bindRep(root,x){root.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{prefs.rep=b.dataset.rep;store.set('prefs2',prefs);root.querySelectorAll('[data-rep]').forEach(o=>o.setAttribute('aria-pressed',o===b));if(x==='s'){$('sheet').close();setNbDays(plan.days.length,true)}if(x==='p'){setNbDays(plan.days.length,true);toast('Programme recalculé : '+repOf()[1])}})}
 function repSheet(){const sh=$('sheet'),N=plan.days.length,mx=Math.max(1,...plan.days.map(mainCount));
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Répartition des activités</h2><button class="btn" id="rclose">Fermer</button></div>
@@ -1729,7 +1731,7 @@ function repSheet(){const sh=$('sheet'),N=plan.days.length,mx=Math.max(1,...plan
 const EXCL={S:'Excursion aux Saintes · bateau à réserver',M:'Excursion à Marie-Galante (2 jours) · bateau et 1 nuit à réserver',D:'Excursion à La Désirade · bateau à réserver',PT:'Excursion à Petite-Terre · à réserver'};
 function dayKind(d){const i=dIdx(d),k=kindOf(i);if(d.exc&&!d.base)return ` <span class="tag">${EXCL[d.exc]||'Excursion'}</span>`;if(!d.auto)return '';
   if(k==='arr')return ' <span class="tag">Jour d\'arrivée · rien de prévu</span>';
-  if(k==='last')return volMin()!=null?` <span class="tag">Jour du départ · fin vers ${hm(volMin()-360)}, 6 h avant le vol</span>`:' <span class="tag">Jour du départ · léger (indique l\'heure du vol dans ton profil)</span>';
+  if(k==='last')return ' <span class="tag">Jour du départ · une activité le matin, à moins de 30 min du logement</span>';
   if(k==='rest')return ' <span class="tag">Journée de repos · plage près du logement</span>';
   if(k==='move')return ' <span class="tag">Changement de logement · journée allégée</span>';return ''}
 /* sans logement : chaque jour vise le meilleur lieu restant pour le profil, en restant proche de la veille */
@@ -2276,11 +2278,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hsw]');if(
 /* ---------- profil : récit plein écran + carte d'embarquement ---------- */
 /* nouvelles questions du programme individualisé (20/12/2026) */
 QS.push({k:'enfants',t:'Âge du plus jeune enfant',o:[['6-12','6 à 12 ans','Pas de randonnée difficile au programme.',1],['moins6','Moins de 6 ans','Randos de 1 h au plus, pause de 2 h à midi (sieste), retour au logement avant 17 h 30, 30 min de route en moins par jour.'],['ados','Ados (13 ans et plus)','Sorties en mer mises en avant, soirées possibles.']]},
- {k:'lever',t:'À quelle heure démarrer la journée ?',o:[['normal','Vers 8 h 30','',1],['tot','Lève-tôt : 7 h 30','Randos et sites très fréquentés avant la chaleur et la foule.'],['tard','Grasse matinée : 10 h','Des journées plus courtes.']]},
- {k:'vol',t:'Heure du vol retour',o:[['','Non indiquée','',1]]});
+ {k:'lever',t:'À quelle heure démarrer la journée ?',o:[['normal','Vers 8 h 30','',1],['tot','Lève-tôt : 7 h 30','Randos et sites très fréquentés avant la chaleur et la foule.'],['tard','Grasse matinée : 10 h','Des journées plus courtes.']]});
 Object.assign(DEF,{enfants:'6-12',lever:'normal',vol:''});
 const PQ=k=>QS.find(q=>q.k===k);
-const PLAB=(k,v)=>{if(k==='vol'){const t=v??prefs.vol;return t?t.replace(':',' h '):'Non indiquée'}const o=(PQ(k).o.find(o=>o[0]===(v??prefs[k]))||PQ(k).o[0]);return o[1]};
+const PLAB=(k,v)=>{const o=(PQ(k).o.find(o=>o[0]===(v??prefs[k]))||PQ(k).o[0]);return o[1]};
 const STIMG={famille:2,couple:37,amis:64,solo:24,doux:42,sportif:51,serre:29,confort:61,calme:28,equilibre:33,intense:22,mer:108,rando:46,gout:59,cult:66};
 const STIMGK={physique:{moyen:49},budget:{moyen:2}};
 const imgOf=id=>IMG[id]?IMG[id][0][0]:'';
@@ -2333,7 +2334,7 @@ const STQ=[
    <label class="stf1"><span>Date d'arrivée <small>(facultatif)</small></span><input type="date" id="wdate" value="${plan.date||''}"></label><p class="sts" id="wseas">${plan.date?'Saison : '+esc(PLAB('saison',seasonOf(plan.date)))+'. Le carnet en tient compte.':'Elle sert à écarter les lieux fermés ce jour-là et à adapter les conseils à la saison.'}</p>
    <div class="stnb"><button type="button" data-nb="-1" aria-label="Un jour de moins">−</button><output><input type="number" id="nbz" min="1" max="30" value="${N}" aria-label="Nombre de jours"><span>jours</span></output><button type="button" data-nb="1" aria-label="Un jour de plus">+</button></div>
    <p class="sts">Par défaut, ${NBDEF()} jours : la durée proposée par le carnet.</p>
-   <label class="stf1"><span>Heure du vol retour <small>(facultatif)</small></span><input type="time" id="wvol" value="${prefs.vol||''}"></label><p class="sts">Rien n'est prévu le jour d'arrivée. Le dernier jour se termine 6 h avant le vol, près du logement.</p>`},
+   <p class="sts">Rien n'est prévu le jour d'arrivée. Le dernier jour, une seule activité légère le matin (2 h au plus, terminée avant 13 h), à moins de 30 min du dernier logement.</p>`},
  ()=>`<p class="stk">Étape 2 · Les voyageurs</p><h2>Avec qui pars-tu ?</h2>${tiles('profil')}<div id="wkids"${prefs.profil==='famille'?'':' hidden'}><p class="stl">Âge du plus jeune enfant :</p>${kidTiles()}</div>`,
  ()=>`<p class="stk">Étape 3 · Tes envies</p><h2>Qu'est-ce qui te fait vibrer ?</h2><p class="stl">Jusqu'à 3 cœurs par thème. Touche une photo pour ajouter un cœur.</p>${envHTML('s')}`,
  ()=>`<p class="stk">Étape 4 · La forme</p><h2>Côté marche, tu es plutôt…</h2>${tiles('physique')}`,
@@ -2360,7 +2361,6 @@ function story(n){
     if(b.dataset.k==='profil'){const w=$('wkids');if(w)w.hidden=b.dataset.v!=='famille';if(b.dataset.v==='famille'){w.scrollIntoView({behavior:'smooth',block:'nearest'});return}}story.t=setTimeout(()=>{if(b.isConnected)go()},420)});
   if(n===1){const inp=$('nbz'),set=v=>{v=Math.max(1,Math.min(30,(v|0)||1));inp.value=v;prefs.nbj=v;store.set('prefs2',prefs)};
     d.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>set(+inp.value+ +b.dataset.nb));inp.onchange=()=>set(+inp.value);
-    $('wvol').onchange=e=>{prefs.vol=e.target.value||'';store.set('prefs2',prefs)};
     $('wdate').onchange=e=>{setDate(e.target.value);$('wseas').textContent=e.target.value?'Saison : '+PLAB('saison')+'. Le carnet en tient compte.':'Elle sert à écarter les lieux fermés ce jour-là.'}}
   if(n===3)bindEnv(d);
   if(n===7)d.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{prefs[b.dataset.dk]=b.dataset.dv;store.set('prefs2',prefs);d.querySelectorAll(`[data-dk="${b.dataset.dk}"]`).forEach(x=>x.setAttribute('aria-checked',x===b))});
@@ -2399,7 +2399,7 @@ wzShow=function(on){$('pwz').hidden=!on;$('pfull').hidden=on;document.body.class
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('story')&&document.body.dataset.v==='profil'&&!$('sheet').open)$('wskip')?.click()});
 
 /* ---------- carte d'embarquement (profil enregistré) ---------- */
-const AFF=['vol','lever','enfants','transport','mobilite','saison','resa','alim','photo'];let affOpen=false;
+const AFF=['lever','enfants','transport','mobilite','saison','resa','alim','photo'];let affOpen=false;
 const PLANE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg>';
 const CHEV='<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function renderBP(){
@@ -2431,20 +2431,18 @@ function renderBP(){
 renderQ=function(){$('pfull').innerHTML='<span id="psum2" hidden></span>';$('psum2').textContent=profSummary()};
 function profOpen(){if(location.hash!=='#profil'||!$('pwz').hidden)return;if(profDone())revealView();else story(0)}
 addEventListener('hashchange',profOpen);setTimeout(profOpen,0);
-const PEDT={vol:'Heure du vol retour',date:'Ta date d\'arrivée',nbj:'La durée du séjour',envies:'Tes envies',rep:'Répartition des activités'};
+const PEDT={date:'Ta date d\'arrivée',nbj:'La durée du séjour',envies:'Tes envies',rep:'Répartition des activités'};
 function pedSheet(k){const sh=$('sheet'),q=PQ(k);
   const done=(msg)=>{renderQ();refresh();if(msg)toast(msg)};
   let body='';
-  if(k==='vol')body=`<label class="stf1 lt"><span>Heure du vol retour</span><input type="time" id="pvol" value="${prefs.vol||''}"></label><p class="mute" style="font-size:14px">Rien n'est prévu le jour d'arrivée. Le dernier jour du programme se termine 6 h avant le vol, près du dernier logement. Sans heure de vol, le dernier jour reste léger.</p><button type="button" class="btn" id="pvclr">Retirer l'heure</button>`;
-  else if(k==='date')body=`<label class="stf1 lt"><span>Date d'arrivée</span><input type="date" id="pdate" value="${plan.date||''}"></label><p class="mute" style="font-size:14px">Sert à écarter les lieux fermés ce jour-là, à repérer « aujourd'hui » pendant le voyage et à déduire la saison.</p><button type="button" class="btn" id="pdclr">Retirer la date</button>`;
+  if(k==='date')body=`<label class="stf1 lt"><span>Date d'arrivée</span><input type="date" id="pdate" value="${plan.date||''}"></label><p class="mute" style="font-size:14px">Sert à écarter les lieux fermés ce jour-là, à repérer « aujourd'hui » pendant le voyage et à déduire la saison.</p><button type="button" class="btn" id="pdclr">Retirer la date</button>`;
   else if(k==='nbj')body=nbHTML('q');
   else if(k==='envies')body=`<p class="mute" style="margin-top:0;font-size:14px">Jusqu'à 3 cœurs par thème : le carnet en déduit la répartition.</p>${envHTML('p')}`;
   else if(k==='rep')body=repHTML('p');
   else body=(q.k==='profil'||q.k==='physique'||q.k==='budget'||q.k==='rythme')?tiles(k).replace('class="stt"','class="stt lt"'):optsHTML(q);
   sh.innerHTML=`<div class="body psh"><div class="dh"><h2 id="sname">${esc(PEDT[k]||q.t)}</h2><button class="btn" id="rclose">Fermer</button></div>${body}</div>`;
   $('rclose').onclick=()=>{sh.close();if(k==='envies')done()};
-  if(k==='vol'){const sv=v=>{prefs.vol=v||'';store.set('prefs2',prefs);done(v?'Heure du vol enregistrée':'Heure du vol retirée');sh.close()};$('pvol').onchange=e=>sv(e.target.value);$('pvclr').onclick=()=>sv('')}
-  else if(k==='date'){$('pdate').onchange=e=>{setDate(e.target.value);done(e.target.value?'Date d\'arrivée enregistrée':'');sh.close()};$('pdclr').onclick=()=>{setDate('');done('Date d\'arrivée retirée');sh.close()}}
+  if(k==='date'){$('pdate').onchange=e=>{setDate(e.target.value);done(e.target.value?'Date d\'arrivée enregistrée':'');sh.close()};$('pdclr').onclick=()=>{setDate('');done('Date d\'arrivée retirée');sh.close()}}
   else if(k==='nbj'){bindNb(sh,'q');$('nbok').addEventListener('click',()=>{sh.close();renderQ()})}
   else if(k==='envies'){bindEnv(sh);sh.addEventListener('close',()=>done(),{once:true})}
   else if(k==='rep'){bindRep(sh,'p');sh.querySelectorAll('[data-rep]').forEach(b=>b.addEventListener('click',()=>{renderQ();setTimeout(()=>sh.close(),250)}))}

@@ -36,7 +36,7 @@ const islOk=(p,isl)=>!isl||zone(p)!=='G'||ileOf(p)==='Grand Cul-de-Sac marin'||i
 const mainCat=d=>{if(!d)return '';let b='',bm=0;d.steps.forEach(s=>{const p=byId(s.id);if(!p||EVE(p))return;const m=s.d??durMin(p.duree);if(m>bm){bm=m;b=p.cat}});return b};
 const hardRando=d=>!!d&&d.steps.some(s=>{const p=byId(s.id);return p&&p.cat==='rando'&&/^dif/i.test(p.diff||'')});
 function isMove(i){const d=plan.days[i];if(!d||!d.base||(d.base.only&&!(d.base.rng&&d.base.rng[0]===i))||i<1)return false;const pb=baseOf(plan.days[i-1]);return !!pb&&(pb.lat!==d.base.lat||pb.lon!==d.base.lon)}
-/* nature du jour : arrivée (rien), départ (fin 6 h avant le vol), excursion, repos, changement de logement, ou journée normale */
+/* nature du jour : arrivée (rien), départ (une activité légère le matin), excursion, repos, changement de logement, ou journée normale */
 function kindOf(i){const N=plan.days.length,d=plan.days[i];if(!d)return '';if(N>=2&&i===0)return 'arr';if(N>=2&&i===N-1)return 'last';if(d.exc)return 'exc';if(d.rest)return 'rest';if(isMove(i))return 'move';return ''}
 const homeFor=d=>d.exc==='M'&&!d.base?EXC.M:home(baseOf(d));
 
@@ -66,7 +66,7 @@ function fillDay(d,pool,tg){
   let mx=typeof tg==='number'?Math.min(mx0,tg):mx0,maxSt=typeof tg==='number'?tg+Math.ceil(tg/1.5):99,rad=d.exc?90:RADIUS(),lim=null,catOk=()=>true;
   if(kind==='rest'){mx=1;maxSt=1;rad=20;catOk=p=>p.cat==='plage'&&!late(p)}
   else if(kind==='move'){mx=1;maxSt=1;rad=30}
-  else if(kind==='last'){if(vol!=null){lim=vol-360;rad=30;maxSt=mx+1;catOk=p=>!late(p)}else{mx=1;maxSt=1;rad=45;catOk=p=>LIGHT.includes(p.cat)&&!late(p)&&durMin(p.duree)<=180}}
+  else if(kind==='last'){mx=1;maxSt=1;rad=30;lim=13*60;catOk=p=>LIGHT.includes(p.cat)&&!late(p)&&(durMin(p.duree)<=120||p.cat==='plage')} /* jour du départ (22/12/2026) : 1 activité légère le matin, ≤ 2 h, finie avant 13 h retour compris, ≤ 30 min du dernier logement */
   const vmax=({calme:330,equilibre:420,intense:600}[ry]||420)*(typeof tg==='number'?Math.max(.35,Math.min(1,tg/mx0)):1),emax=kids==='moins6'?0:ry==='intense'?2:1;
   const LIM={resto:1,soiree:1,gouter:1,marche:1,plage:2},rmax=ROADMAX();
   const HT=d.exc&&homeFor(d)?homeFor(d):H,test=ids=>{const tmp={start:d.start,steps:orderFrom(H,ids).map(id=>({id,d:oldD(id)}))},T=timeline(tmp,HT);
@@ -85,7 +85,8 @@ function fillDay(d,pool,tg){
   const src=kind==='rest'||kind==='last'?new Set([...pool,...P.filter(p=>p.cat==='plage').map(p=>p.id)]):pool;
   let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
   const cal=p=>{if(dow==null)return 0;const h=hoursOf(p);let v=0;if((p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)v+=8;if(dow===0&&p.cat==='plage')v-=10;return v};
-  const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);let ids=keep.slice(),best=test(ids)||{start:d.start,steps:ids.map(id=>({id,d:oldD(id)}))};
+  const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);if(kind==='last'){const fr=cand.filter(x=>!used.has(x.p.id));if(fr.length)cand=fr} /* dernier matin : un lieu pas encore vu si possible, sinon une dernière baignade */
+  let ids=keep.slice(),best=test(ids)||{start:d.start,steps:ids.map(id=>({id,d:oldD(id)}))};
   for(let n=0;n<10;n++){
     const cats={};ids.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
     const pts=ids.map(byId).filter(q=>q&&q.lat),near=p=>Math.min(x0(p),...pts.map(q=>tmin(q,p)));
@@ -93,6 +94,7 @@ function fillDay(d,pool,tg){
     let added=false;
     for(const x of ranked){const r=test([...ids,x.p.id]);if(r){ids.push(x.p.id);best=r;added=true;break}}
     if(!added)break}
+  if(kind==='last')best.steps.forEach(s=>{const q=byId(s.id);if(q&&q.cat==='plage'&&(s.d??durMin(q.duree))>120)s.d=120}); /* dernier matin : baignade ramenée à 2 h */
   d.steps=best.steps.map(s=>lockOf(s.id)?{...s,lock:true}:s);fin()}
 
 let undoPlan=null,undoMsg='';
@@ -113,7 +115,7 @@ const bars=(vals,cls='')=>`<span class="bars ${cls}" aria-hidden="true">${vals.m
 const mainCount=d=>d.steps.map(s=>byId(s.id)).filter(p=>p&&!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche').length;
 function repHTML(x){const N=x==='z'?(prefs.nbj||NBDEF()):plan.days.length,cur=prefs.rep||'eq';
   return `<fieldset class="q"><legend><h3>Comment répartir les activités sur le séjour ?</h3></legend><div class="opts">${REP.map(r=>`<button type="button" class="opt rep" aria-pressed="${r[0]===cur}" data-rep="${r[0]}"><b>${r[1]}${r[0]==='eq'?' <span class="rec">★ recommandé</span>':''}</b>${bars(shape(Math.max(N,3),r[0]))}<span>${r[2]}</span></button>`).join('')}</div>
-  <p class="why" style="margin:6px 0 0;font-size:14px">Rien n'est prévu le jour d'arrivée. Le dernier jour se termine 6 h avant le vol, près du logement. Les barres claires les représentent.</p></fieldset>`}
+  <p class="why" style="margin:6px 0 0;font-size:14px">Rien n'est prévu le jour d'arrivée. Le dernier jour, une seule activité légère le matin, près du dernier logement. Les barres claires les représentent.</p></fieldset>`}
 function bindRep(root,x){root.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{prefs.rep=b.dataset.rep;store.set('prefs2',prefs);root.querySelectorAll('[data-rep]').forEach(o=>o.setAttribute('aria-pressed',o===b));if(x==='s'){$('sheet').close();setNbDays(plan.days.length,true)}})}
 function repSheet(){const sh=$('sheet'),N=plan.days.length,mx=Math.max(1,...plan.days.map(mainCount));
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Répartition des activités</h2><button class="btn" id="rclose">Fermer</button></div>
@@ -123,7 +125,7 @@ function repSheet(){const sh=$('sheet'),N=plan.days.length,mx=Math.max(1,...plan
 const EXCL={S:'Excursion aux Saintes · bateau à réserver',M:'Excursion à Marie-Galante (2 jours) · bateau et 1 nuit à réserver',D:'Excursion à La Désirade · bateau à réserver',PT:'Excursion à Petite-Terre · à réserver'};
 function dayKind(d){const i=dIdx(d),k=kindOf(i);if(d.exc&&!d.base)return ` <span class="tag">${EXCL[d.exc]||'Excursion'}</span>`;if(!d.auto)return '';
   if(k==='arr')return ' <span class="tag">Jour d\'arrivée · rien de prévu</span>';
-  if(k==='last')return volMin()!=null?` <span class="tag">Jour du départ · fin vers ${hm(volMin()-360)}, 6 h avant le vol</span>`:' <span class="tag">Jour du départ · léger (indique l\'heure du vol dans ton profil)</span>';
+  if(k==='last')return ' <span class="tag">Jour du départ · une activité le matin, à moins de 30 min du logement</span>';
   if(k==='rest')return ' <span class="tag">Journée de repos · plage près du logement</span>';
   if(k==='move')return ' <span class="tag">Changement de logement · journée allégée</span>';return ''}
 /* sans logement : chaque jour vise le meilleur lieu restant pour le profil, en restant proche de la veille */
