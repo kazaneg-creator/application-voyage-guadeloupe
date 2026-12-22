@@ -117,3 +117,7 @@ body.story[data-v=profil]{overflow:hidden}
 .rvxb span{display:flex;flex-direction:column}.rvxb small{opacity:.85;font-size:12.5px}
 .pfav .pfb{margin:12px 0}
 .pfav .prow{display:flex;flex-wrap:wrap;gap:8px}
+/* iPhone : Safari ajoute marges et police propres aux champs, le nombre de jours était coupé (22/12/2026) */
+.stnb input{-webkit-appearance:none;appearance:textfield;width:1.5em;min-width:1.5em;padding:0;margin:0;border-radius:0;font-family:inherit;line-height:1.1;letter-spacing:-.02em;text-indent:0;box-sizing:content-box}
+.stnb input::-webkit-outer-spin-button,.stnb input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@media (max-width:360px){.stnb{gap:12px}.stnb button{width:50px;height:50px}}
