@@ -87,3 +87,12 @@
  .ptfood{grid-template-columns:1fr 1fr}
  .ptval{grid-template-columns:1fr 1fr}
 }
+
+/* listes déroulantes Goûter et Valise (22/12/2026) */
+.ptacc>summary{list-style:none;cursor:pointer;border-radius:12px}.ptacc>summary::-webkit-details-marker{display:none}
+.ptacc>summary h3{margin:0}.ptacc[open]>summary h3{margin-bottom:10px}
+.ptacc .ptchev{width:20px;height:20px;flex:none;margin-left:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:transform .2s}
+.ptacc[open] .ptchev{transform:rotate(180deg)}
+.ptacc>summary:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+.ptfood,.ptval{align-items:start}
+@media (prefers-reduced-motion:reduce){.ptacc .ptchev{transition:none}}
