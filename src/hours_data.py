@@ -278,3 +278,8 @@ SUG += [
   "h": {"t": "Du jeudi au samedi 19h–21h selon un annuaire [À VÉRIFIER] · appeler avant de venir", "o": 1140, "c": 1260, "d": [4, 5, 6], "k": "u", "s": "foodle.pro (annuaire, non officiel)"}, "r": []},
 ]
 NOTES_NONE.update({134: "Aucune note trouvée.", 135: "Seulement 3 avis trouvés (Komoot), en dessous du minimum de 5.", 137: "Aucune note trouvée.", 138: "Aucune note trouvée.", 139: "Aucune note trouvée.", 142: "Aucune note trouvée.", 144: "Aucune note trouvée.", 145: "Aucune note trouvée.", 146: "Aucune note trouvée.", 147: "Aucune note trouvée."})
+
+# 22/12/2026 : lieux remplacés (paddle → Get Up Stand Up à Babin ; Kabana Beach → Chez Joselyne)
+H[6] = dict(t="Sur réservation · horaire de rendez-vous donné par le prestataire [À VÉRIFIER]", d=None, k='x', s="Manawa (offre Get Up Stand Up)")
+H[52] = dict(t="Horaires non trouvés [À VÉRIFIER] · appeler avant de venir (05 90 22 93 94 selon guadeloupe.net)", d=None, k='n', s="recherche web")
+WEB[6] = [dict(v=4.8, n=18, s="Manawa", u="https://www.manawa.com/fr-FR/activite/guadeloupe/morne-a-leau/stand-up-paddle/excursion-stand-up-paddle-depuis-la-plage-de-babin-guadeloupe/5860")]
