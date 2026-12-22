@@ -1348,6 +1348,15 @@ header.hpc .madras{position:absolute;left:0;right:0;bottom:0;height:12px;margin:
 background:repeating-linear-gradient(90deg,rgba(242,183,5,.85) 0 10px,transparent 10px 22px,rgba(15,143,90,.75) 22px 27px,transparent 27px 34px,rgba(255,255,255,.55) 34px 36px,transparent 36px 48px),repeating-linear-gradient(0deg,rgba(242,183,5,.7) 0 10px,transparent 10px 22px,rgba(15,143,90,.65) 22px 27px,transparent 27px 34px,rgba(255,255,255,.45) 34px 36px,transparent 36px 48px),#d93a5b;
 -webkit-mask:radial-gradient(8px at 8px 0,transparent 98%,#000) 0 4px/16px 100% repeat-x;mask:radial-gradient(8px at 8px 0,transparent 98%,#000) 0 4px/16px 100% repeat-x}
 @media (min-width:900px){header.hpc{min-height:170px}header.hpc .top{max-width:1240px;margin:0 auto}}
+/* Lieux et Programme : bandeau fin, sans photo (ces onglets ont déjà une grande photo en haut), madras discret (22/12/2026) */
+body:is([data-v=lieux],[data-v=programme])>header.hpc{min-height:0;background:#075e68;padding-top:max(12px,env(safe-area-inset-top))}
+body:is([data-v=lieux],[data-v=programme])>header.hpc::before,body:is([data-v=lieux],[data-v=programme])>header.hpc .hpcr,body:is([data-v=lieux],[data-v=programme])>header.hpc .hpck{display:none}
+body:is([data-v=lieux],[data-v=programme])>header.hpc .top{align-items:center;padding-bottom:15px}
+body:is([data-v=lieux],[data-v=programme])>header.hpc h1{font-size:26px;text-shadow:none}
+body:is([data-v=lieux],[data-v=programme])>header.hpc p{margin-top:2px;font-size:12.5px;color:#cfeeea;text-shadow:none}
+body:is([data-v=lieux],[data-v=programme])>header.hpc .rainbtn{width:40px;height:40px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6);box-shadow:none}
+body:is([data-v=lieux],[data-v=programme])>header.hpc .rainbtn[aria-pressed=true]{background:#fff;color:#075e68;border-color:#fff}
+body:is([data-v=lieux],[data-v=programme])>header.hpc .madras{height:3px;-webkit-mask:none;mask:none;background:repeating-linear-gradient(90deg,#f2b705 0 10px,#d93a5b 10px 22px,#0f8f5a 22px 27px,#d93a5b 27px 34px,#fff 34px 36px,#d93a5b 36px 48px)}
 </style>
 </head>
 <body>
