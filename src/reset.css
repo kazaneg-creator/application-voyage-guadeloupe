@@ -1,0 +1,24 @@
+/* nouveau voyage (22/12/2026) */
+.rzbox{display:flex;gap:14px;align-items:flex-start;margin:22px 0 10px;padding:16px;border-radius:20px;border:1.5px dashed light-dark(#d9a3ac,#7d4a52);background:light-dark(#fff6f4,#2a1f21)}
+.rzbox h3{margin:0 0 4px;font:800 17px Outfit,sans-serif;color:light-dark(#1d2b36,#f1e9e7)}
+.rzbox p{margin:0 0 10px;font-size:14px;line-height:1.45;color:light-dark(#4a5558,#cdbfbd)}
+.rzi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:light-dark(#fde4e1,#4a2a2f);color:#c2334f}
+.rzi svg{width:24px;height:24px}.rzi.big{width:56px;height:56px;border-radius:18px;margin:0 auto 6px}.rzi.big svg{width:30px;height:30px}
+.rzbtn{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid #c2334f;background:light-dark(#fff,#2a1f21);color:#c2334f;font:700 14.5px Inter,sans-serif;cursor:pointer}
+.rzbtn:hover{background:#c2334f;color:#fff}.rzbtn:focus-visible,.rzgo:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.rzban{display:flex;align-items:center;gap:12px;margin:14px 16px 4px;padding:12px 14px;border-radius:18px;background:light-dark(#fff6f4,#2a1f21);border:1.5px solid light-dark(#f2c7cd,#6d3f46)}
+.rzban p{flex:1;margin:0;font-size:14px;line-height:1.35;color:light-dark(#2e3a3d,#e6dad8)}.rzban .rzbtn{flex:none;min-height:40px;padding:0 12px;font-size:13.5px}
+.rzdlg{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:0;border:0;border-radius:24px;background:light-dark(#fffdf8,#1d2427);color:light-dark(#1d2b36,#eef2f1);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.rzdlg::backdrop{background:rgba(10,20,25,.55)}
+.rzf{padding:22px 20px 18px;text-align:left}.rzf h2{margin:0 0 8px;text-align:center;font:800 20px Outfit,sans-serif}
+.rzf p{margin:0 0 8px;font-size:14.5px;line-height:1.45}.rzul{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55}
+.rzw{font-weight:700;color:#c2334f}
+.rzck{display:flex;gap:10px;align-items:flex-start;margin:12px 0 16px;padding:12px;border-radius:14px;background:light-dark(#f4efe4,#263034);font-size:14.5px;line-height:1.35;cursor:pointer}
+.rzck input{flex:none;width:22px;height:22px;margin:0;accent-color:#c2334f}
+.rzact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.rzgo{min-height:46px;padding:0 18px;border:0;border-radius:99px;background:#c2334f;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+.rzgo:disabled{background:light-dark(#e3c7cc,#5a3c41);color:light-dark(#fff,#bba3a7);cursor:not-allowed}
+.rzact{flex-direction:column-reverse;align-items:stretch}.rzact .btn,.rzact .rzgo{width:100%;justify-content:center}
+.rzst{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;margin-top:2px;padding:0 16px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:rgba(10,20,25,.35);color:#fff;font:600 14.5px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+.rzst svg{width:18px;height:18px}.rzst:hover{background:rgba(194,51,79,.85);border-color:transparent}.rzst:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.rzban{flex-wrap:wrap}.rzban p{min-width:170px}

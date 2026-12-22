@@ -1288,6 +1288,30 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
 .lgnights{display:flex;gap:10px;flex-wrap:wrap}
 .lgnights label{display:flex;align-items:center;gap:6px;font-size:14px}
 .lgok{width:100%;min-height:52px;font-size:17px}
+/* nouveau voyage (22/12/2026) */
+.rzbox{display:flex;gap:14px;align-items:flex-start;margin:22px 0 10px;padding:16px;border-radius:20px;border:1.5px dashed light-dark(#d9a3ac,#7d4a52);background:light-dark(#fff6f4,#2a1f21)}
+.rzbox h3{margin:0 0 4px;font:800 17px Outfit,sans-serif;color:light-dark(#1d2b36,#f1e9e7)}
+.rzbox p{margin:0 0 10px;font-size:14px;line-height:1.45;color:light-dark(#4a5558,#cdbfbd)}
+.rzi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:light-dark(#fde4e1,#4a2a2f);color:#c2334f}
+.rzi svg{width:24px;height:24px}.rzi.big{width:56px;height:56px;border-radius:18px;margin:0 auto 6px}.rzi.big svg{width:30px;height:30px}
+.rzbtn{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid #c2334f;background:light-dark(#fff,#2a1f21);color:#c2334f;font:700 14.5px Inter,sans-serif;cursor:pointer}
+.rzbtn:hover{background:#c2334f;color:#fff}.rzbtn:focus-visible,.rzgo:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.rzban{display:flex;align-items:center;gap:12px;margin:14px 16px 4px;padding:12px 14px;border-radius:18px;background:light-dark(#fff6f4,#2a1f21);border:1.5px solid light-dark(#f2c7cd,#6d3f46)}
+.rzban p{flex:1;margin:0;font-size:14px;line-height:1.35;color:light-dark(#2e3a3d,#e6dad8)}.rzban .rzbtn{flex:none;min-height:40px;padding:0 12px;font-size:13.5px}
+.rzdlg{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:0;border:0;border-radius:24px;background:light-dark(#fffdf8,#1d2427);color:light-dark(#1d2b36,#eef2f1);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.rzdlg::backdrop{background:rgba(10,20,25,.55)}
+.rzf{padding:22px 20px 18px;text-align:left}.rzf h2{margin:0 0 8px;text-align:center;font:800 20px Outfit,sans-serif}
+.rzf p{margin:0 0 8px;font-size:14.5px;line-height:1.45}.rzul{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.55}
+.rzw{font-weight:700;color:#c2334f}
+.rzck{display:flex;gap:10px;align-items:flex-start;margin:12px 0 16px;padding:12px;border-radius:14px;background:light-dark(#f4efe4,#263034);font-size:14.5px;line-height:1.35;cursor:pointer}
+.rzck input{flex:none;width:22px;height:22px;margin:0;accent-color:#c2334f}
+.rzact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.rzgo{min-height:46px;padding:0 18px;border:0;border-radius:99px;background:#c2334f;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+.rzgo:disabled{background:light-dark(#e3c7cc,#5a3c41);color:light-dark(#fff,#bba3a7);cursor:not-allowed}
+.rzact{flex-direction:column-reverse;align-items:stretch}.rzact .btn,.rzact .rzgo{width:100%;justify-content:center}
+.rzst{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;margin-top:2px;padding:0 16px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:rgba(10,20,25,.35);color:#fff;font:600 14.5px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
+.rzst svg{width:18px;height:18px}.rzst:hover{background:rgba(194,51,79,.85);border-color:transparent}.rzst:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.rzban{flex-wrap:wrap}.rzban p{min-width:170px}
 </style>
 </head>
 <body>
@@ -1405,7 +1429,7 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
 <section class="view" id="v-plus">
  <div class="ptw">
  <div class="pth"><p class="lxk">Le carnet de bord</p><h1 class="pttl">L'essentiel du voyage</h1><p class="ptsub">Les bons réflexes, les bons numéros, et tout ce qu'il ne faut pas oublier.</p>
-  <nav class="ptnav" aria-label="Rubriques de la page"><a href="#pt-urg" style="--c:#b42318"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span>Urgences</span></a><a href="#pt-mat" style="--c:#0b7fa8"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="4"/><path d="M12 4v2M4.9 7l1.4 1.4M19.1 7l-1.4 1.4M3 20h18"/></svg><span>Chaque matin</span></a><a href="#pt-ref" style="--c:#c46a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Réflexes</span></a><a href="#pt-gou" style="--c:#d0603a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg><span>À goûter</span></a><a href="#pt-val" style="--c:#0F8F5A"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/></svg><span>Valise</span></a></nav></div>
+  <nav class="ptnav" aria-label="Rubriques de la page"><a href="#pt-urg" style="--c:#b42318"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><span>Urgences</span></a><a href="#pt-mat" style="--c:#0b7fa8"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="4"/><path d="M12 4v2M4.9 7l1.4 1.4M19.1 7l-1.4 1.4M3 20h18"/></svg><span>Chaque matin</span></a><a href="#pt-ref" style="--c:#c46a00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Réflexes</span></a><a href="#pt-gou" style="--c:#d0603a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg><span>À goûter</span></a><a href="#pt-val" style="--c:#0F8F5A"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M4 12h16"/></svg><span>Valise</span></a><a href="#pt-car" style="--c:#c2334f"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 8v4l2.5 2"/></svg><span>Nouveau voyage</span></a></nav></div>
 
  <section class="ptsos" id="pt-urg" aria-labelledby="pt-urgt">
   <h2 id="pt-urgt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>En cas d'urgence</h2>
@@ -1455,6 +1479,11 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
   <div class="pth2"><h2 class="lxhand ptst" id="pt-valt">La valise</h2><span class="ptcnt" id="vcount"></span></div>
   <div class="ptvbar" aria-hidden="true"><i id="vbar"></i></div>
   <div id="valise" class="ptval"></div>
+ </section>
+
+ <section class="ptsec" id="pt-car" aria-labelledby="pt-cart">
+  <h2 class="lxhand ptst" id="pt-cart">Mon carnet</h2>
+  <div class="rzbox" data-rz="pratique"><span class="rzi"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 8v4l2.5 2"/></svg></span><div><h3>Nouveau voyage</h3><p>Tu repars en Guadeloupe à d'autres dates ou avec d'autres voyageurs ? Remets le carnet à zéro : profil, programme, logements, favoris, notes et réglages seront effacés de ce téléphone.</p><button type="button" class="rzbtn" data-rzopen>Préparer un nouveau voyage</button></div></div>
  </section>
 
  <details class="ptabout"><summary>À propos des données</summary><p style="margin:10px 0 8px"><a class="btn" href="https://claude.ai/artifact/DBY574kzP4x8PqdNt2c9E1" target="_blank" rel="noopener">Dossier de conception complet</a></p><p style="margin:0;font-size:14px" class="mute">Source : le tableau « Proposition de choses à faire en Guadeloupe » de Marc (version du 22/09/2024). Les tarifs et horaires viennent de ce tableau. Les seules corrections viennent d'une recherche web faite le 19/12/2026, sourcée dans chaque fiche. Coordonnées GPS : OpenStreetMap et Overture Maps (version du 16/12/2026), © contributeurs OpenStreetMap, Overture Maps Foundation. Fonds de carte (photo aérienne et aquarelle) : données et photographies © IGN, Licence Ouverte 2.0 : BD ORTHO® (Guadeloupe 2024, catalogue du 21/12/2026), BD TOPO® (12/11/2026), RGE ALTI® (01/10/2026), CARTO VÉGÉTATION DROM (Guadeloupe 2024, catalogue du 18/09/2026) et Registre parcellaire graphique (2024, catalogue du 29/09/2026). Composition et adaptation pour Gwada, carnet de route. Version aquarelle : texture aquarelle générée par IA. Le dégradé de la mer est décoratif et n'indique pas de profondeurs. Fonds de la boussole d'envies (onglet Lieux), versions Aquarelle et Gravure : images générées par IA. Tracés des trajets en voiture sur la carte : réseau routier OpenStreetMap, extrait d'Overture Maps (version du 16/12/2026), licence ODbL ; les traversées en bateau restent en pointillés. Images des maisons de l'écran « Où dors-tu ? » : créations photoréalistes générées par IA, maisons imaginaires.</p></details>
@@ -3682,6 +3711,47 @@ function lgStep2(i,c){const D=plan.days,sh=$('sheet'),N=lgNear(c),isl=lgIsle(c.l
   $('lgback').onclick=()=>baseSheet(i);$('bclose').onclick=()=>sh.close();
   $('lgok').onclick=()=>lgApply(i0,i1,{...c,lab:$('bname').value.trim()});
   sh.scrollTop=0}
+
+/* ---------- « Préparer un nouveau voyage » : réinitialisation complète du carnet (22/12/2026) ----------
+   Accès : bas du Profil, Pratique › Mon carnet, bandeau de l'Accueil une fois le séjour terminé.
+   Confirmation formelle : récapitulatif + case à cocher obligatoire. Efface tout (choix de l'utilisateur) :
+   profil, dates, logements, programme, valise, favoris, lieux faits, notes et réglages. */
+var RZP='gwada.';
+var RZICO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 8v4l2.5 2"/></svg>';
+function rzEnded(){if(!plan||!plan.date||!plan.days||!plan.days.length)return false;const e=new Date(plan.date+'T12:00:00');e.setDate(e.getDate()+plan.days.length-1);const n=new Date();n.setHours(12,0,0,0);return n>e}
+function rzHas(){try{for(let i=0;i<localStorage.length;i++)if((localStorage.key(i)||'').startsWith(RZP))return true}catch(e){}return false}
+function rzBlock(where){return `<section class="rzbox" data-rz="${where}" aria-labelledby="rzt-${where}"><span class="rzi">${RZICO}</span><div><h3 id="rzt-${where}">Nouveau voyage</h3><p>Tu repars en Guadeloupe à d'autres dates ou avec d'autres voyageurs ? Remets le carnet à zéro et recommence ta préparation.</p><button type="button" class="rzbtn" data-rzopen>Préparer un nouveau voyage</button></div></section>`}
+function rzBind(root){(root||document).querySelectorAll('[data-rzopen]').forEach(b=>b.onclick=rzOpen)}
+function rzMount(id,where){const el=$(id);if(!el||el.querySelector('.rzbox[data-rz="'+where+'"]'))return;el.insertAdjacentHTML('beforeend',rzBlock(where));rzBind(el)}
+function rzList(){const L=[],pl=n=>n>1?'s':'',st=plan.days.reduce((a,d)=>a+d.steps.length,0),B=uniqBases().length,F=fav.size,D=Object.keys(done||{}).length;
+  if(store.get('profok',false))L.push('ton profil de voyageur et tes envies');
+  if(plan.date)L.push('tes dates (arrivée le '+fmtDate(plan.date)+')');
+  L.push(plan.days.length+' jour'+pl(plan.days.length)+' de programme'+(st?' ('+st+' étape'+pl(st)+')':''));
+  if(B)L.push(B+' logement'+pl(B));if(F)L.push(F+' favori'+pl(F));if(D)L.push(D+' lieu'+(D>1?'x':'')+' marqué'+pl(D)+' « déjà fait »');
+  L.push('ta valise, tes notes et tes réglages (fond de carte, filtres…)');return L}
+function rzOpen(){let d=$('rzdlg');if(!d){d=document.createElement('dialog');d.id='rzdlg';d.className='rzdlg';d.setAttribute('role','alertdialog');d.setAttribute('aria-labelledby','rzh');d.setAttribute('aria-describedby','rzd');document.body.appendChild(d)}
+  d.innerHTML=`<form method="dialog" class="rzf"><span class="rzi big">${RZICO}</span><h2 id="rzh">Effacer ce voyage et recommencer ?</h2>
+   <p id="rzd">Le carnet reviendra comme au premier lancement. <b>Seront effacés de ce téléphone :</b></p>
+   <ul class="rzul">${rzList().map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <p class="rzw">Cette action est définitive : rien ne pourra être récupéré.</p>
+   <label class="rzck"><input type="checkbox" id="rzok"><span>Je comprends que mon voyage actuel sera effacé définitivement.</span></label>
+   <div class="rzact"><button type="submit" value="no" class="btn" id="rzno">Annuler</button><button type="button" class="rzgo" id="rzgo" disabled>Effacer et recommencer</button></div></form>`;
+  const ok=$('rzok'),go=$('rzgo');ok.onchange=()=>{go.disabled=!ok.checked};go.onclick=()=>{if(ok.checked)rzDo()};
+  d.showModal();$('rzno').focus()}
+function rzDo(){try{const K=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(RZP))K.push(k)}K.forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{const K=[];for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);if(k&&k.startsWith(RZP))K.push(k)}K.forEach(k=>sessionStorage.removeItem(k));sessionStorage.setItem(RZP+'rzdone','1')}catch(e){}
+  location.replace(location.pathname+location.search)}
+{try{if(sessionStorage.getItem(RZP+'rzdone')){sessionStorage.removeItem(RZP+'rzdone');setTimeout(()=>toast('Carnet remis à zéro : bon nouveau voyage !'),600)}}catch(e){}}
+/* points d'accès */
+{const _bp=typeof renderBP==='function'?renderBP:null;if(_bp)renderBP=function(){_bp.apply(this,arguments);rzMount('pfull','profil')}}
+{const _rq=renderQ;renderQ=function(){_rq.apply(this,arguments);rzMount('pfull','profil')}}
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);const v=$('v-accueil');if(!v||!rzEnded()||v.querySelector('.rzban'))return;
+  const h=$('hhero'),ban=`<div class="rzban" role="note"><span class="rzi">${RZICO}</span><p><b>Ton voyage est terminé.</b> Tu prépares un nouveau séjour ?</p><button type="button" class="rzbtn" data-rzopen>Nouveau voyage</button></div>`;
+  if(h)h.insertAdjacentHTML('afterend',ban);else v.insertAdjacentHTML('afterbegin',ban);rzBind(v)}}
+rzBind($('v-plus'));
+/* onglet Profil = portrait de voyageur (revealView) : accès sous « Modifier mon profil » */
+{const _rv=revealView;revealView=function(){_rv.apply(this,arguments);const f=$('pwz')&&$('pwz').querySelector('.stfoot');if(!f||f.querySelector('.rzst'))return;
+  f.insertAdjacentHTML('beforeend',`<button type="button" class="rzst" data-rzopen>${RZICO}<span>Préparer un nouveau voyage</span></button>`);rzBind(f)}}
 
 /* ---------- routage ---------- */
 const VIEWS=['accueil','profil','carte','programme','lieux','plus'];let drawn={};

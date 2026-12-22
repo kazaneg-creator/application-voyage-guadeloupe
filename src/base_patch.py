@@ -532,3 +532,9 @@ rep('el.innerHTML=`<svg viewBox="${vb.join(\' \')}" role="img" aria-label="Carte
 rep("const w=Math.min(Math.max(v[2]*f,40),FULL[2]*1.3)", "const w=Math.min(Math.max(v[2]*f,FULL[2]*CZMIN),FULL[2]*1.3)")
 rep("Fond de carte : Natural Earth.", "Fonds de carte (photo aérienne et aquarelle) : données et photographies © IGN, Licence Ouverte 2.0 : BD ORTHO® (Guadeloupe 2024, catalogue du 21/12/2026), BD TOPO® (12/11/2026), RGE ALTI® (01/10/2026), CARTO VÉGÉTATION DROM (Guadeloupe 2024, catalogue du 18/09/2026) et Registre parcellaire graphique (2024, catalogue du 29/09/2026). Composition et adaptation pour Gwada, carnet de route. Version aquarelle : texture aquarelle générée par IA. Le dégradé de la mer est décoratif et n'indique pas de profondeurs. Fonds de la boussole d'envies (onglet Lieux), versions Aquarelle et Gravure : images générées par IA.")
 open(F, 'w').write(S); print('fonds ok')
+
+# ---- « Préparer un nouveau voyage » : réinitialisation (22/12/2026) ----
+S = open(F).read()
+rep("/* ---------- routage ---------- */", open(SP + 'reset.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'reset.css').read() + "</style>")
+open(F, 'w').write(S); print('reset ok')
