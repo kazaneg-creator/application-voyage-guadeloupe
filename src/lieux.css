@@ -390,3 +390,15 @@
 .lxbg .lxdot{fill:#1d2b36;stroke:#fff;stroke-width:.8;opacity:.42}
 .lxbg .lxdot.on{opacity:.9}
 .lxbg .lxdot.nr{opacity:1;fill:#fff;stroke:#1d2b36;stroke-width:1.3}
+
+/* filtres Envie / Type / Mes lieux : étiquettes du carnet (22/12/2026) */
+.lxfbar{padding-top:10px;padding-bottom:12px}
+.lxbc.dd.tag{position:relative;gap:6px;min-height:44px;padding:0 10px 0 21px;border:0;border-radius:6px 14px 14px 6px;background:#f7edd7;color:#3b2f1e;font:700 20px/1 Caveat,cursive;box-shadow:0 4px 8px -5px rgba(60,40,10,.45);outline:1.5px dashed rgba(91,68,38,.35);outline-offset:-5px;transition:transform .15s,background .15s}
+.lxbc.dd.tag::before{content:'';position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bg,#fbf8f2);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.lxbc.dd.tag:nth-child(3n+1){transform:rotate(-2deg)}.lxbc.dd.tag:nth-child(3n+2){transform:rotate(1.5deg)}.lxbc.dd.tag:nth-child(3n){transform:rotate(-1deg)}
+.lxbc.dd.tag:active{transform:rotate(0) scale(.97)}
+.lxbc.dd.tag .ti{width:19px;height:19px;stroke-width:2.2;color:var(--tc)}.lxbc.dd.tag svg:last-child{width:14px;height:14px;color:#8a7a5c}
+.lxbc.dd.tag.on{background:#d93a5b;color:#fff;outline-color:rgba(255,255,255,.55)}.lxbc.dd.tag.on .ti,.lxbc.dd.tag.on svg:last-child{color:#fff}
+.lxbc.dd.tag[aria-expanded=true]:not(.on){color:#3b2f1e;outline:2px dashed var(--tc);transform:rotate(0)}
+.lxbc.dd.tag:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.lxbc.dd.tag{transition:none}}

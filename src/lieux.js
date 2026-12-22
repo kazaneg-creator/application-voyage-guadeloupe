@@ -193,9 +193,13 @@ function lxSliders(){const H=lxHome(),row=(k,lab,L,v,note,dis)=>`<label class="l
 /* barre de puces (21/12/2026) : Envie ▾ (boussole), 4 types, filtres simples, Plus ▾ (curseurs). « Mes favoris » est dans l'onglet Profil. */
 const LXBAR=[];/* « Mes favoris » ajouté (22/12/2026) *//* Gratuit, À l'abri, Ouvert maintenant, Coups de cœur de Marc et Plus retirés (22/12/2026) */
 let lxDrw='';
+/* boutons de filtre en « étiquettes du carnet » (choix de l'utilisateur, 22/12/2026) : icône et couleur par bouton */
+const LXTAG={env:['#d93a5b','<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'],
+ type:['#075e68','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+ mine:['#c98a00','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>']};
 const LXTYPE=['mer','rando','gout','cult'],LXMINE=['fav','afaire'];/* deux listes déroulantes (22/12/2026) */
 function lxBar(){const ne=LX.x!=null,nf=fav.size,tp=LX.ic.filter(k=>LXTYPE.includes(k)),mn=LX.ic.filter(k=>LXMINE.includes(k));
-  const dd=(k,l,on,o)=>`<button type="button" class="lxbc dd${on?' on':''}" data-drw="${k}" aria-expanded="${o}" aria-controls="lx${k}">${l}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
+  const dd=(k,l,on,o)=>`<button type="button" class="lxbc dd tag${on?' on':''}" data-drw="${k}" aria-expanded="${o}" aria-controls="lx${k}" style="--tc:${LXTAG[k][0]}"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${LXTAG[k][1]}</svg>${l}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   const lab=(L,base)=>L.length===1?base+' : '+esc(lxIcL(L[0])):L.length?base+' · '+L.length:base;
   $('lxfbar').innerHTML=dd('env',ne?esc(lxAmbOf().t):'Envie',ne,lxDrw==='env')+dd('type',lab(tp,'Type'),tp.length>0,lxDrw==='type')+dd('mine',lab(mn,'Mes lieux'),mn.length>0,lxDrw==='mine');
   const opt=k=>{const on=LX.ic.includes(k);return `<button type="button" class="lxopt" role="menuitemcheckbox" data-ic="${k}" aria-checked="${on}" style="${CG[k]?'--c:'+CG[k][1]:''}"><span class="lxck" aria-hidden="true">${on?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':''}</span>${lxSvg(k)}<span>${lxIcL(k)}${k==='fav'?' · '+nf:''}</span></button>`};
