@@ -239,7 +239,7 @@ function cBalAdd(i){const x=BALADES[i],sh=$('sheet');if(!progGate(x.s))return;
   sh.innerHTML=`<div class="body"><div class="dh"><h2 id="sname">Ajouter la balade</h2><button class="btn" id="rclose">Fermer</button></div><p style="margin-top:0"><b>${esc(x.n)}</b> · ${x.s.length} étapes. Choisis le jour : les étapes s'ajoutent à la fin de ce jour, tu pourras les réordonner dans le programme.</p>
    <div class="opts">${plan.days.map(d=>`<button type="button" class="opt" data-d="${d.id}"><b>${dayLabel(d)}</b><span>${d.steps.length} étape${d.steps.length>1?'s':''} déjà prévue${d.steps.length>1?'s':''}</span></button>`).join('')}</div></div>`;
   $('rclose').onclick=()=>sh.close();
-  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);x.s.forEach(id=>{if(!d.steps.some(s=>s.id===id))d.steps.push({id,d:null})});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${x.s.length} étapes`)});
+  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);const bad=x.s.find(id=>!isleOk(id,d));if(bad){toast(isleMsg(bad,d));return}x.s.forEach(id=>{if(!d.steps.some(s=>s.id===id))d.steps.push({id,d:null})});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${x.s.length} étapes`)});
   if(!sh.open)sh.showModal()}
 /* ---------- montage ---------- */
 function cDims(){const v=$('v-carte'),n=document.querySelector('nav.tabs');if(!v||!n)return;const r=n.getBoundingClientRect(),bottom=r.top>innerHeight/2;

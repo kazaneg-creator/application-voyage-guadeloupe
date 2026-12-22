@@ -1693,7 +1693,7 @@ function fillDay(d,pool,tg){
   const isl=N<=4&&!d.exc?ileAt(H):null,prev=plan.days[i-1],next=plan.days[i+1],noHard=hardRando(prev)||hardRando(next),pm=mainCat(prev),rep2=pm&&pm===mainCat(plan.days[i-2])?pm:'';
   const kidOk=p=>kids==='moins6'?!(p.cat==='rando'&&(durMin(p.duree)>60||/^(dif|mod)/i.test(p.diff||'')))&&p.cat!=='soiree':kids==='6-12'?!(p.cat==='rando'&&/^dif/i.test(p.diff||'')):true;
   const src=kind==='rest'||kind==='last'?new Set([...pool,...P.filter(p=>p.cat==='plage').map(p=>p.id)]):pool;
-  let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
+  let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
   const cal=p=>{if(dow==null)return 0;const h=hoursOf(p);let v=0;if((p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)v+=8;if(dow===0&&p.cat==='plage')v-=10;return v};
   const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);if(kind==='last'){const fr=cand.filter(x=>!used.has(x.p.id));if(fr.length)cand=fr} /* dernier matin : un lieu pas encore vu si possible, sinon une dernière baignade */
   let ids=keep.slice(),best=test(ids)||{start:d.start,steps:ids.map(id=>({id,d:oldD(id)}))};
@@ -2713,7 +2713,7 @@ function cBalAdd(i){const x=BALADES[i],sh=$('sheet');if(!progGate(x.s))return;
   sh.innerHTML=`<div class="body"><div class="dh"><h2 id="sname">Ajouter la balade</h2><button class="btn" id="rclose">Fermer</button></div><p style="margin-top:0"><b>${esc(x.n)}</b> · ${x.s.length} étapes. Choisis le jour : les étapes s'ajoutent à la fin de ce jour, tu pourras les réordonner dans le programme.</p>
    <div class="opts">${plan.days.map(d=>`<button type="button" class="opt" data-d="${d.id}"><b>${dayLabel(d)}</b><span>${d.steps.length} étape${d.steps.length>1?'s':''} déjà prévue${d.steps.length>1?'s':''}</span></button>`).join('')}</div></div>`;
   $('rclose').onclick=()=>sh.close();
-  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);x.s.forEach(id=>{if(!d.steps.some(s=>s.id===id))d.steps.push({id,d:null})});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${x.s.length} étapes`)});
+  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);const bad=x.s.find(id=>!isleOk(id,d));if(bad){toast(isleMsg(bad,d));return}x.s.forEach(id=>{if(!d.steps.some(s=>s.id===id))d.steps.push({id,d:null})});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${x.s.length} étapes`)});
   if(!sh.open)sh.showModal()}
 /* ---------- montage ---------- */
 function cDims(){const v=$('v-carte'),n=document.querySelector('nav.tabs');if(!v||!n)return;const r=n.getBoundingClientRect(),bottom=r.top>innerHeight/2;
@@ -3042,7 +3042,7 @@ renderDay=function(){
   const B=baseOf(d);$('bchg').innerHTML=`${B?lgThumb(lgIsle(B.lat,B.lon),'pgth'):pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
   $('dstart').value=d.start||'08:30';$('ddate').value=plan.date||'';$('ddate').closest('.pgs').classList.toggle('need',!plan.date);
   /* journée libre (aucune étape) : message « Programme recalculé » masqué et carte du jour repliée (demande de l'utilisateur, 21/12/2026) */
-  $('dbase').innerHTML=staleBox()+(d.steps.length?undoBox():'');bindBase(d);bindStale();
+  $('dbase').innerHTML=staleBox()+mixBox(d)+(d.steps.length?undoBox():'');bindBase(d);bindStale();bindMix(d);
   {const m=document.querySelector('#v-programme .pgmap');if(m&&pgMapDay!==d.id+':'+!d.steps.length){pgMapDay=d.id+':'+!d.steps.length;m.open=d.steps.length>0}}
   /* bilan et alertes */
   const lastP=L[L.length-1],eve=lastP&&(['resto','soiree'].includes(lastP.cat)||/nocturne/i.test(lastP.nom)),lim=(eve?21.5:19.5)*60,acts=T.L.filter(x=>!EVE(x.p)&&x.p.cat!=='gouter'&&x.p.cat!=='marche').length;
@@ -3094,7 +3094,7 @@ renderDay=function(){
     if(a==='up'){[st[k-1],st[k]]=[st[k],st[k-1]];st[k-1].lock=true}if(a==='down'){[st[k+1],st[k]]=[st[k],st[k+1]];st[k+1].lock=true}
     if(a==='minus'||a==='plus'){const cur=st[k].d??durMin(byId(st[k].id).duree);st[k].d=Math.max(15,cur+(a==='plus'?30:-30))}
     if(a==='del'){const r=st.splice(k,1)[0];toast(byId(r.id).nom+' retiré du '+dayLabel(d))}
-    if(a==='move'){if(!b.value)return;const r=st.splice(k,1)[0],o=plan.days.find(x=>x.id===b.value);r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
+    if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value);if(!isleOk(st[k].id,o)){toast(isleMsg(st[k].id,o));renderDay();return}const r=st.splice(k,1)[0];r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
     d.mod=true;savePlan();renderDay();renderFav()})})});
   {const o=$('dlist').querySelector('.stc[data-k="'+openStep+'"] details');if(o)o.open=true;openStep=-1}
   /* plans B et idées pour compléter */
@@ -3456,12 +3456,14 @@ function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMed
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
 function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
-    const B=plan.days.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
+    if(isleZ(p)!=='G'){const r=islePlace(p);out.push(r?[p,r[0],0,r[1]]:[p,null,2]);continue}
+    const OK=plan.days.filter(d=>isleOk(id,d));const B=OK.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
     if(B.length){const m=Math.min(...B.map(x=>km(x.b,p)));d=B.filter(x=>km(x.b,p)<=m+3).sort((a,b)=>a.d.steps.length-b.d.steps.length)[0].d}
-    else d=plan.days.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
+    else d=OK.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
+    if(!d){out.push([p,null,2]);continue}
     d.steps.push({id,d:null,lock:true});d.mod=true;out.push([p,d,0])}
   savePlan();renderDay();const n=out.filter(x=>!x[2]).length;toast(n?n+' lieu'+(n>1?'x':'')+' ajouté'+(n>1?'s':'')+' au programme':'Déjà tous au programme');
-  return `<ul class="lxdpl">${out.map(([p,d,a])=>`<li><b>${esc(dayLabel(d))}</b> ${esc(p.nom)}${a?' <small>(déjà prévu)</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
+  return `<ul class="lxdpl">${out.map(([p,d,a,lg])=>`<li><b>${d?esc(dayLabel(d)):'À placer'}</b> ${esc(p.nom)}${a===1?' <small>(déjà prévu)</small>':a===2?' <small>(aucun jour libre pour cette île : une île par journée)</small>':''}${lg?' <small>(logement à réserver à '+esc(lg)+')</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
 function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;
   c.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId);c.classList.add('drag')});
   c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
@@ -3734,6 +3736,7 @@ function needLodge(id,d){const p=byId(id);if(!p||!DEFL[zone(p)])return null;cons
 function addTo(id,dayId){if(!progGate([id]))return;const d=plan.days.find(x=>x.id===dayId);if(!d)return;if(d.steps.some(s=>s.id===id))return toast('Déjà au '+dayLabel(d));
   const bz=baseOf(d)?zoneLL(baseOf(d).lat,baseOf(d).lon):(d.exc==='M'?'M':'G'),pz=zone(byId(id));
   if(bz!=='G'&&DEFL[pz]&&pz!==bz)return toast(`Ce jour-là, tu dors ${({M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'})[bz]} : choisis un autre jour`);
+  if(!isleOk(id,d))return isleAsk(id,d);
   const need=needLodge(id,d);if(need)return lodgeAsk(id,d,need);
   d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
 function lodgeAsk(id,d,need){const p=byId(id),z=zone(p),c=DEFL[z],sh=$('sheet'),de={M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'}[z];
@@ -3747,6 +3750,45 @@ function lodgeAsk(id,d,need){const p=byId(id),z=zone(p),c=DEFL[z],sh=$('sheet'),
     d.steps.push({id,d:null,lock:true});d.mod=true;replanFrom(Math.min(...need.map(dIdx)));undoPlan=old;
     remember(`${p.nom} ajouté au ${dayLabel(d).toLowerCase()}, avec un logement à réserver à ${c.n}.`);sh.close();renderDay();renderFav();toast(`Logement à réserver à ${c.n} ajouté`)};
   if(!sh.open)sh.showModal()}
+
+/* ---------- une île par journée (demande de l'utilisateur, 22/12/2026) ----------
+   Un jour à Marie-Galante, aux Saintes ou à La Désirade ne contient que des lieux de cette île (ni autre île, ni Grande-Terre ou Basse-Terre).
+   Petite-Terre n'est pas concernée (combinable). */
+const isleZ=p=>{const z=p?zone(p):'G';return DEFL[z]?z:'G'};
+const ISLDE={M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade',G:'en Guadeloupe « continentale » (Grande-Terre ou Basse-Terre)'};
+function dayZones(d,skip){const Z=new Set(d.steps.filter(s=>s.id!==skip).map(s=>isleZ(byId(s.id))));if(DEFL[d.exc]&&!d.base)Z.add(d.exc);return Z}
+function isleOk(id,d){if(!d)return false;const z=isleZ(byId(id)),Z=dayZones(d,id);return !Z.size||(Z.size===1&&Z.has(z))}
+function isleMsg(id,d){const Z=[...dayZones(d,id)].filter(z=>z!==isleZ(byId(id)));return `Le ${dayLabel(d).toLowerCase()} est prévu ${ISLDE[Z[0]]||ISLDE.G} : une seule île par journée. Choisis un autre jour.`}
+/* ajout à la main sur un jour prévu ailleurs : proposer de consacrer ce jour à l'île (les étapes non faites retournent dans « Pas encore au programme ») */
+function isleAsk(id,d){const p=byId(id),z=isleZ(p),sh=$('sheet'),off=d.steps.filter(s=>isleZ(byId(s.id))!==z);
+  if(off.some(s=>isDone(s.id))||(z!=='G'&&DEFL[d.exc]&&d.exc!==z&&!d.base))return toast(isleMsg(id,d));
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Une île par journée</h2></div>
+   <p>${esc(isleMsg(id,d).replace(' Choisis un autre jour.',''))}</p>
+   <p>Je peux consacrer ce jour ${ISLDE[z]} : ${off.length} étape${off.length>1?'s':''} (${off.map(s=>esc(byId(s.id).nom)).join(', ')}) retourne${off.length>1?'nt':''} dans « Pas encore au programme ». Tu peux aussi choisir un autre jour.</p>
+   <div class="row" style="margin-top:8px"><button class="btn go" id="isyes">Consacrer ce jour ${ISLDE[z].split(' (')[0]}</button><button class="btn" id="isno">Choisir un autre jour</button></div></div>`;
+  $('isno').onclick=()=>sh.close();
+  $('isyes').onclick=()=>{const old=JSON.stringify(plan);d.steps=d.steps.filter(s=>isleZ(byId(s.id))===z);if(z==='G'&&DEFL[d.exc])delete d.exc;d.mod=true;savePlan();sh.close();
+    const need=needLodge(id,d);if(need){lodgeAsk(id,d,need);undoPlan=old;return}
+    d.steps.push({id,d:null,lock:true});undoPlan=old;remember(`${p.nom} ajouté : le ${dayLabel(d).toLowerCase()} est consacré ${ISLDE[z].split(' (')[0]}.`);savePlan();renderDay();renderFav();toast(p.nom+' ajouté au '+dayLabel(d))};
+  if(!sh.open)sh.showModal()}
+/* coup de foudre : jour déjà sur l'île, sinon jour vide (hors arrivée), avec le logement par défaut si la règle l'exige */
+function islePlace(p){const z=isleZ(p),D=plan.days;
+  let d=D.filter(x=>{const Z=dayZones(x);return Z.size===1&&Z.has(z)&&!(baseOf(x)&&DEFL[zoneLL(baseOf(x).lat,baseOf(x).lon)]&&zoneLL(baseOf(x).lat,baseOf(x).lon)!==z)}).sort((a,b)=>a.steps.length-b.steps.length)[0];
+  if(!d)d=D.find((x,k)=>!x.steps.length&&kindOf(k)!=='arr'&&!(baseOf(x)&&DEFL[zoneLL(baseOf(x).lat,baseOf(x).lon)]&&zoneLL(baseOf(x).lat,baseOf(x).lon)!==z));
+  if(!d)return null;let lg='';const need=needLodge(p.id,d);
+  if(need){need.forEach(x=>{const k=dIdx(x);if(x.base&&!x.base.only&&D[k+1]&&!D[k+1].base){const{rng,...a}=x.base;D[k+1].base={...a,only:false}}x.base=defBase(z)});lg=DEFL[z].n}
+  d.steps.push({id:p.id,d:null,lock:true});d.mod=true;return [d,lg]}
+/* programme existant avec une journée mélangée : bandeau et correction annulable */
+function mixMain(d){const Z=dayZones(d);if(Z.size<2)return null;if(DEFL[d.exc]&&!d.base)return d.exc;const b=baseOf(d),bz=b?zoneLL(b.lat,b.lon):'G';if(DEFL[bz]&&Z.has(bz))return bz;
+  const n={};d.steps.forEach(s=>{const z=isleZ(byId(s.id));n[z]=(n[z]||0)+1});return Object.keys(n).sort((a,c)=>n[c]-n[a]||(a==='G'?1:-1))[0]}
+function mixBox(d){const m=mixMain(d);if(!m)return '';const off=d.steps.filter(s=>isleZ(byId(s.id))!==m&&!isDone(s.id));
+  return `<div class="note warn mixw"><b>Une seule île par journée.</b> Ce jour mélange ${[...dayZones(d)].map(z=>z==='G'?'la Guadeloupe « continentale »':{M:'Marie-Galante',S:'les Saintes',D:'La Désirade'}[z]).join(' et ')} : impossible dans la même journée. ${off.length?`<span class="row" style="margin-top:6px"><button class="btn go" id="mixfix">Corriger</button></span><small class="mute" style="display:block;margin-top:4px">Garde ${m==='G'?'la Guadeloupe « continentale »':{M:'Marie-Galante',S:'les Saintes',D:'La Désirade'}[m]} et déplace ${off.map(s=>esc(byId(s.id).nom)).join(', ')} vers un jour de ${off.length>1?'leur':'son'} île, sinon dans « Pas encore au programme ». Annulable.</small>`:''}</div>`}
+function bindMix(d){const b=$('mixfix');if(!b)return;b.onclick=()=>{const old=JSON.stringify(plan),m=mixMain(d),off=d.steps.filter(s=>isleZ(byId(s.id))!==m&&!isDone(s.id));let mv=0,rm=0;
+  d.steps=d.steps.filter(s=>!off.includes(s));
+  off.forEach(s=>{const z=isleZ(byId(s.id)),o=plan.days.filter(x=>x!==d&&dayZones(x).size===1&&dayZones(x).has(z)).sort((a,c)=>a.steps.length-c.steps.length)[0];if(o){o.steps.push({...s,lock:true});o.mod=true;mv++}else rm++});
+  let lg='';if(DEFL[m]&&d.steps.length){const tmp=d.steps.splice(0,d.steps.length),need=needLodge(tmp[0].id,d);d.steps=tmp;
+    if(need){need.forEach(x=>{const k=dIdx(x),D=plan.days;if(x.base&&!x.base.only&&D[k+1]&&!D[k+1].base){const{rng,...a}=x.base;D[k+1].base={...a,only:false}}x.base=defBase(m)});lg=` Logement à réserver à ${DEFL[m].n} ajouté.`}}
+  d.mod=true;savePlan();undoPlan=old;remember(`Journée corrigée : ${mv?mv+' étape'+(mv>1?'s':'')+' déplacée'+(mv>1?'s':'')+' vers un jour de leur île':''}${mv&&rm?', ':''}${rm?rm+' remise'+(rm>1?'s':'')+' dans « Pas encore au programme »':''}.${lg}`);renderDay();renderFav();toast('Journée corrigée')}}
 
 /* ---------- « Préparer un nouveau voyage » : réinitialisation complète du carnet (22/12/2026) ----------
    Accès : bas du Profil, Pratique › Mon carnet, bandeau de l'Accueil une fois le séjour terminé.

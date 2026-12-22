@@ -107,6 +107,7 @@ function needLodge(id,d){const p=byId(id);if(!p||!DEFL[zone(p)])return null;cons
 function addTo(id,dayId){if(!progGate([id]))return;const d=plan.days.find(x=>x.id===dayId);if(!d)return;if(d.steps.some(s=>s.id===id))return toast('Déjà au '+dayLabel(d));
   const bz=baseOf(d)?zoneLL(baseOf(d).lat,baseOf(d).lon):(d.exc==='M'?'M':'G'),pz=zone(byId(id));
   if(bz!=='G'&&DEFL[pz]&&pz!==bz)return toast(`Ce jour-là, tu dors ${({M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'})[bz]} : choisis un autre jour`);
+  if(!isleOk(id,d))return isleAsk(id,d);
   const need=needLodge(id,d);if(need)return lodgeAsk(id,d,need);
   d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
 function lodgeAsk(id,d,need){const p=byId(id),z=zone(p),c=DEFL[z],sh=$('sheet'),de={M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'}[z];
@@ -120,3 +121,42 @@ function lodgeAsk(id,d,need){const p=byId(id),z=zone(p),c=DEFL[z],sh=$('sheet'),
     d.steps.push({id,d:null,lock:true});d.mod=true;replanFrom(Math.min(...need.map(dIdx)));undoPlan=old;
     remember(`${p.nom} ajouté au ${dayLabel(d).toLowerCase()}, avec un logement à réserver à ${c.n}.`);sh.close();renderDay();renderFav();toast(`Logement à réserver à ${c.n} ajouté`)};
   if(!sh.open)sh.showModal()}
+
+/* ---------- une île par journée (demande de l'utilisateur, 22/12/2026) ----------
+   Un jour à Marie-Galante, aux Saintes ou à La Désirade ne contient que des lieux de cette île (ni autre île, ni Grande-Terre ou Basse-Terre).
+   Petite-Terre n'est pas concernée (combinable). */
+const isleZ=p=>{const z=p?zone(p):'G';return DEFL[z]?z:'G'};
+const ISLDE={M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade',G:'en Guadeloupe « continentale » (Grande-Terre ou Basse-Terre)'};
+function dayZones(d,skip){const Z=new Set(d.steps.filter(s=>s.id!==skip).map(s=>isleZ(byId(s.id))));if(DEFL[d.exc]&&!d.base)Z.add(d.exc);return Z}
+function isleOk(id,d){if(!d)return false;const z=isleZ(byId(id)),Z=dayZones(d,id);return !Z.size||(Z.size===1&&Z.has(z))}
+function isleMsg(id,d){const Z=[...dayZones(d,id)].filter(z=>z!==isleZ(byId(id)));return `Le ${dayLabel(d).toLowerCase()} est prévu ${ISLDE[Z[0]]||ISLDE.G} : une seule île par journée. Choisis un autre jour.`}
+/* ajout à la main sur un jour prévu ailleurs : proposer de consacrer ce jour à l'île (les étapes non faites retournent dans « Pas encore au programme ») */
+function isleAsk(id,d){const p=byId(id),z=isleZ(p),sh=$('sheet'),off=d.steps.filter(s=>isleZ(byId(s.id))!==z);
+  if(off.some(s=>isDone(s.id))||(z!=='G'&&DEFL[d.exc]&&d.exc!==z&&!d.base))return toast(isleMsg(id,d));
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Une île par journée</h2></div>
+   <p>${esc(isleMsg(id,d).replace(' Choisis un autre jour.',''))}</p>
+   <p>Je peux consacrer ce jour ${ISLDE[z]} : ${off.length} étape${off.length>1?'s':''} (${off.map(s=>esc(byId(s.id).nom)).join(', ')}) retourne${off.length>1?'nt':''} dans « Pas encore au programme ». Tu peux aussi choisir un autre jour.</p>
+   <div class="row" style="margin-top:8px"><button class="btn go" id="isyes">Consacrer ce jour ${ISLDE[z].split(' (')[0]}</button><button class="btn" id="isno">Choisir un autre jour</button></div></div>`;
+  $('isno').onclick=()=>sh.close();
+  $('isyes').onclick=()=>{const old=JSON.stringify(plan);d.steps=d.steps.filter(s=>isleZ(byId(s.id))===z);if(z==='G'&&DEFL[d.exc])delete d.exc;d.mod=true;savePlan();sh.close();
+    const need=needLodge(id,d);if(need){lodgeAsk(id,d,need);undoPlan=old;return}
+    d.steps.push({id,d:null,lock:true});undoPlan=old;remember(`${p.nom} ajouté : le ${dayLabel(d).toLowerCase()} est consacré ${ISLDE[z].split(' (')[0]}.`);savePlan();renderDay();renderFav();toast(p.nom+' ajouté au '+dayLabel(d))};
+  if(!sh.open)sh.showModal()}
+/* coup de foudre : jour déjà sur l'île, sinon jour vide (hors arrivée), avec le logement par défaut si la règle l'exige */
+function islePlace(p){const z=isleZ(p),D=plan.days;
+  let d=D.filter(x=>{const Z=dayZones(x);return Z.size===1&&Z.has(z)&&!(baseOf(x)&&DEFL[zoneLL(baseOf(x).lat,baseOf(x).lon)]&&zoneLL(baseOf(x).lat,baseOf(x).lon)!==z)}).sort((a,b)=>a.steps.length-b.steps.length)[0];
+  if(!d)d=D.find((x,k)=>!x.steps.length&&kindOf(k)!=='arr'&&!(baseOf(x)&&DEFL[zoneLL(baseOf(x).lat,baseOf(x).lon)]&&zoneLL(baseOf(x).lat,baseOf(x).lon)!==z));
+  if(!d)return null;let lg='';const need=needLodge(p.id,d);
+  if(need){need.forEach(x=>{const k=dIdx(x);if(x.base&&!x.base.only&&D[k+1]&&!D[k+1].base){const{rng,...a}=x.base;D[k+1].base={...a,only:false}}x.base=defBase(z)});lg=DEFL[z].n}
+  d.steps.push({id:p.id,d:null,lock:true});d.mod=true;return [d,lg]}
+/* programme existant avec une journée mélangée : bandeau et correction annulable */
+function mixMain(d){const Z=dayZones(d);if(Z.size<2)return null;if(DEFL[d.exc]&&!d.base)return d.exc;const b=baseOf(d),bz=b?zoneLL(b.lat,b.lon):'G';if(DEFL[bz]&&Z.has(bz))return bz;
+  const n={};d.steps.forEach(s=>{const z=isleZ(byId(s.id));n[z]=(n[z]||0)+1});return Object.keys(n).sort((a,c)=>n[c]-n[a]||(a==='G'?1:-1))[0]}
+function mixBox(d){const m=mixMain(d);if(!m)return '';const off=d.steps.filter(s=>isleZ(byId(s.id))!==m&&!isDone(s.id));
+  return `<div class="note warn mixw"><b>Une seule île par journée.</b> Ce jour mélange ${[...dayZones(d)].map(z=>z==='G'?'la Guadeloupe « continentale »':{M:'Marie-Galante',S:'les Saintes',D:'La Désirade'}[z]).join(' et ')} : impossible dans la même journée. ${off.length?`<span class="row" style="margin-top:6px"><button class="btn go" id="mixfix">Corriger</button></span><small class="mute" style="display:block;margin-top:4px">Garde ${m==='G'?'la Guadeloupe « continentale »':{M:'Marie-Galante',S:'les Saintes',D:'La Désirade'}[m]} et déplace ${off.map(s=>esc(byId(s.id).nom)).join(', ')} vers un jour de ${off.length>1?'leur':'son'} île, sinon dans « Pas encore au programme ». Annulable.</small>`:''}</div>`}
+function bindMix(d){const b=$('mixfix');if(!b)return;b.onclick=()=>{const old=JSON.stringify(plan),m=mixMain(d),off=d.steps.filter(s=>isleZ(byId(s.id))!==m&&!isDone(s.id));let mv=0,rm=0;
+  d.steps=d.steps.filter(s=>!off.includes(s));
+  off.forEach(s=>{const z=isleZ(byId(s.id)),o=plan.days.filter(x=>x!==d&&dayZones(x).size===1&&dayZones(x).has(z)).sort((a,c)=>a.steps.length-c.steps.length)[0];if(o){o.steps.push({...s,lock:true});o.mod=true;mv++}else rm++});
+  let lg='';if(DEFL[m]&&d.steps.length){const tmp=d.steps.splice(0,d.steps.length),need=needLodge(tmp[0].id,d);d.steps=tmp;
+    if(need){need.forEach(x=>{const k=dIdx(x),D=plan.days;if(x.base&&!x.base.only&&D[k+1]&&!D[k+1].base){const{rng,...a}=x.base;D[k+1].base={...a,only:false}}x.base=defBase(m)});lg=` Logement à réserver à ${DEFL[m].n} ajouté.`}}
+  d.mod=true;savePlan();undoPlan=old;remember(`Journée corrigée : ${mv?mv+' étape'+(mv>1?'s':'')+' déplacée'+(mv>1?'s':'')+' vers un jour de leur île':''}${mv&&rm?', ':''}${rm?rm+' remise'+(rm>1?'s':'')+' dans « Pas encore au programme »':''}.${lg}`);renderDay();renderFav();toast('Journée corrigée')}}

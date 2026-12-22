@@ -305,12 +305,14 @@ function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMed
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
 function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
-    const B=plan.days.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
+    if(isleZ(p)!=='G'){const r=islePlace(p);out.push(r?[p,r[0],0,r[1]]:[p,null,2]);continue}
+    const OK=plan.days.filter(d=>isleOk(id,d));const B=OK.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
     if(B.length){const m=Math.min(...B.map(x=>km(x.b,p)));d=B.filter(x=>km(x.b,p)<=m+3).sort((a,b)=>a.d.steps.length-b.d.steps.length)[0].d}
-    else d=plan.days.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
+    else d=OK.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
+    if(!d){out.push([p,null,2]);continue}
     d.steps.push({id,d:null,lock:true});d.mod=true;out.push([p,d,0])}
   savePlan();renderDay();const n=out.filter(x=>!x[2]).length;toast(n?n+' lieu'+(n>1?'x':'')+' ajouté'+(n>1?'s':'')+' au programme':'Déjà tous au programme');
-  return `<ul class="lxdpl">${out.map(([p,d,a])=>`<li><b>${esc(dayLabel(d))}</b> ${esc(p.nom)}${a?' <small>(déjà prévu)</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
+  return `<ul class="lxdpl">${out.map(([p,d,a,lg])=>`<li><b>${d?esc(dayLabel(d)):'À placer'}</b> ${esc(p.nom)}${a===1?' <small>(déjà prévu)</small>':a===2?' <small>(aucun jour libre pour cette île : une île par journée)</small>':''}${lg?' <small>(logement à réserver à '+esc(lg)+')</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
 function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;
   c.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId);c.classList.add('drag')});
   c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;

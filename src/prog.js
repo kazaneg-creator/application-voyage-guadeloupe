@@ -91,7 +91,7 @@ renderDay=function(){
   const B=baseOf(d);$('bchg').innerHTML=`${B?lgThumb(lgIsle(B.lat,B.lon),'pgth'):pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
   $('dstart').value=d.start||'08:30';$('ddate').value=plan.date||'';$('ddate').closest('.pgs').classList.toggle('need',!plan.date);
   /* journée libre (aucune étape) : message « Programme recalculé » masqué et carte du jour repliée (demande de l'utilisateur, 21/12/2026) */
-  $('dbase').innerHTML=staleBox()+(d.steps.length?undoBox():'');bindBase(d);bindStale();
+  $('dbase').innerHTML=staleBox()+mixBox(d)+(d.steps.length?undoBox():'');bindBase(d);bindStale();bindMix(d);
   {const m=document.querySelector('#v-programme .pgmap');if(m&&pgMapDay!==d.id+':'+!d.steps.length){pgMapDay=d.id+':'+!d.steps.length;m.open=d.steps.length>0}}
   /* bilan et alertes */
   const lastP=L[L.length-1],eve=lastP&&(['resto','soiree'].includes(lastP.cat)||/nocturne/i.test(lastP.nom)),lim=(eve?21.5:19.5)*60,acts=T.L.filter(x=>!EVE(x.p)&&x.p.cat!=='gouter'&&x.p.cat!=='marche').length;
@@ -143,7 +143,7 @@ renderDay=function(){
     if(a==='up'){[st[k-1],st[k]]=[st[k],st[k-1]];st[k-1].lock=true}if(a==='down'){[st[k+1],st[k]]=[st[k],st[k+1]];st[k+1].lock=true}
     if(a==='minus'||a==='plus'){const cur=st[k].d??durMin(byId(st[k].id).duree);st[k].d=Math.max(15,cur+(a==='plus'?30:-30))}
     if(a==='del'){const r=st.splice(k,1)[0];toast(byId(r.id).nom+' retiré du '+dayLabel(d))}
-    if(a==='move'){if(!b.value)return;const r=st.splice(k,1)[0],o=plan.days.find(x=>x.id===b.value);r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
+    if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value);if(!isleOk(st[k].id,o)){toast(isleMsg(st[k].id,o));renderDay();return}const r=st.splice(k,1)[0];r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
     d.mod=true;savePlan();renderDay();renderFav()})})});
   {const o=$('dlist').querySelector('.stc[data-k="'+openStep+'"] details');if(o)o.open=true;openStep=-1}
   /* plans B et idées pour compléter */
