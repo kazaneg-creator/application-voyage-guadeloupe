@@ -402,3 +402,11 @@
 .lxbc.dd.tag[aria-expanded=true]:not(.on){color:#3b2f1e;outline:2px dashed var(--tc);transform:rotate(0)}
 .lxbc.dd.tag:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.lxbc.dd.tag{transition:none}}
+/* petits téléphones : les 3 étiquettes tiennent sur la largeur (« Mes lieux » était coupé) (22/12/2026) */
+@media (max-width:419px){
+ .lxfbar{gap:6px}
+ .lxbc.dd.tag{flex:1 1 auto;min-width:0;justify-content:center;gap:4px;padding:0 7px 0 17px;font-size:18px;white-space:nowrap}
+ .lxbc.dd.tag::before{left:6px;width:6px;height:6px;margin-top:-3px}
+ .lxbc.dd.tag .ti{width:17px;height:17px}
+ .lxbc.dd.tag svg:last-child:not(.ti){display:none}
+}
