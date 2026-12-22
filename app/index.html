@@ -1153,11 +1153,12 @@ dialog.fiche[open]{display:flex}
 .pth{margin:2px 0 18px}
 .pttl{margin:0;font:700 clamp(36px,9vw,52px)/1 Caveat,cursive;color:var(--ink)}
 .ptsub{margin:6px 0 12px;color:var(--mute);font-size:15px}
-.ptnav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ptnav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:520px) and (max-width:719px){.ptnav{grid-template-columns:repeat(6,1fr);gap:6px}}
 .ptnav a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:72px;padding:9px 2px 8px;border-radius:16px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);text-decoration:none;font:600 11.5px/1.15 Inter,sans-serif;text-align:center}
 .ptnav svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--c);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ptnav a:hover,.ptnav a:focus-visible{border-color:var(--c)}.ptnav a:active{transform:scale(.96)}
-@media (min-width:720px){.ptnav{display:flex;gap:8px}.ptnav a{flex-direction:row;min-height:44px;padding:8px 16px;border-radius:99px;font-size:13.5px}.ptnav svg{width:20px;height:20px}}
+@media (min-width:720px){.ptnav{display:flex;flex-wrap:nowrap;gap:8px}.ptnav a{flex-direction:row;min-height:44px;padding:8px 16px;border-radius:99px;font-size:13.5px}.ptnav svg{width:20px;height:20px}}
 #v-plus section[id^=pt-]{scroll-margin-top:80px}
 .pti{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c,#075E68) 14%,transparent);color:var(--c,#075E68)}
 .pti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
