@@ -202,3 +202,7 @@ body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 /* panneau des calques au-dessus du bouton « Tout » */
 .cctl:has(#clay:not([hidden])),.cctl:has(#cmenu:not([hidden])){z-index:9}
 .cdmid i{flex:none}
+/* puce ‹ 1/20 › (22/12/2026) : retirée sur écran tactile (on glisse la carte), gardée et plus lisible à la souris ; le numéro reste lu par les lecteurs d'écran */
+.cdn{z-index:6;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);border:1px solid rgba(11,79,87,.15)}
+@media (hover:none) and (pointer:coarse){.cdn{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;box-shadow:none}.cdn button{display:none}}
+:root[data-theme=dark] .cdn{background:#14302f;color:#e8f2ef}:root[data-theme=dark] .cdn button{color:#e8f2ef}
