@@ -44,7 +44,7 @@ function fMini(p){if(!p.lat)return '';const isl=CISL.filter(x=>x[1]===cIsle(p)).
   const w=(x1-x0)*1.25+20,h=Math.max((y1-y0)*1.25+20,w*.55),cx=(x0+x1)/2,cy=(y0+y1)/2,vb=[cx-Math.max(w,h/.55)/2,cy-h/2,Math.max(w,h/.55),h],s=vb[2]/300;
   const H=uniqBases()[0],lg=H?leg(home(H),p):null,isle=cIsle(p);
   return `<button type="button" class="fmap" id="fmap" aria-label="Voir ${esc(p.nom)} sur la carte"><svg viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" class="cfsvg" style="background:${fondBg()}" aria-hidden="true"><defs><filter id="fmE"><feTurbulence type="fractalNoise" baseFrequency="${(.06/s).toFixed(3)}" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="${3*s}"/></filter></defs>
-   ${fondImg()}
+   ${fondImg(vb)}
    <g transform="translate(${px} ${py}) scale(${s})"><circle r="16" fill="#d93a5b" opacity=".2"/><path d="M0 0C-4-7-11-10-11-19A11 11 0 1 1 11-19C11-10 4-7 0 0Z" fill="#d93a5b" stroke="#fff" stroke-width="2"/><circle cy="-19" r="4" fill="#fff"/></g></svg>
    <span class="fmt"><b>${esc(isle)}</b><span>${esc(p.lieu&&p.lieu!==isle?p.lieu:'')}</span>${lg?`<span class="fmr">${lg.t==='bateau'?'Traversée en bateau depuis ton logement':'≈ '+dur(lg.min)+' de route depuis ton logement'}</span>`:'<span class="fmr">Voir sur la carte ›</span>'}</span></button>`}
 function fGood(p){const h=hoursOf(p),k=HK[h.k],r=rainOf(p),ct=CT[p.id],tl=t=>t.replace(/\s/g,''),notes=sheetNotes(p);

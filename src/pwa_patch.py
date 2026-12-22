@@ -64,7 +64,8 @@ addEventListener('offline',()=>toast('Hors connexion : l\'application continue d
 addEventListener('online',()=>toast('Connexion retrouvée'));
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version installée : elle s\'affichera à la prochaine ouverture')})}}).catch(()=>{}));
 '''
-rep('/* ---------- fiche ---------- */', JS + '\n/* ---------- fiche ---------- */')
+JSHD = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pwa_hd.js')).read()
+rep('/* ---------- fiche ---------- */', JS + JSHD + '\n/* ---------- fiche ---------- */')
 
 # ---- GPX : vrai fichier ----
 rep("  navigator.clipboard?.writeText(x).then(()=>toast('GPX copié : colle-le dans un fichier .gpx'),()=>showText(x)) ?? showText(x);",
@@ -76,7 +77,8 @@ rep('<!--pwa-install-->', '''<section class="ptinst"><span class="pti ptlogo"><i
     <p>Une fois installée, l'application s'ouvre depuis l'écran d'accueil et fonctionne <b>sans connexion</b> : programme, fiches, carte simplifiée, horaires et images. La carte détaillée garde les zones déjà consultées.</p>
     <button class="btn go" id="instbtn">Installer l'application</button>
     <ul><li><b>iPhone (Safari) :</b> bouton Partager, puis « Sur l'écran d'accueil ».</li><li><b>Android (Chrome) :</b> menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</li></ul>
-    <p style="font-size:13px;margin-top:6px">Conseil : ouvre une fois la carte détaillée sur les zones du séjour avec le wifi de l'hébergement, pour les garder hors connexion.</p></section>''')
+    <p style="font-size:13px;margin-top:6px">Conseil : ouvre une fois la carte détaillée sur les zones du séjour avec le wifi de l'hébergement, pour les garder hors connexion.</p>
+    <div class="pthd"><button class="btn" id="hdbtn" type="button">Télécharger les cartes HD (environ 2,5 Mo)</button><p id="hdst" role="status" style="font-size:13px;margin:6px 0 0">Les fonds de carte de base sont déjà disponibles hors connexion. Les vues très zoomées (tuiles HD) se gardent dès qu'elles ont été affichées une fois ; ce bouton les récupère toutes avant le départ.</p></div></section>''')
 open(F, 'w').write(S)
 
 # ---- manifeste ----
@@ -93,12 +95,14 @@ for root, _, fs in os.walk(D):
     for f in fs:
         rel = os.path.relpath(os.path.join(root, f), D)
         if rel in ('sw.js', 'LISEZ-MOI.md') or rel.endswith('LICENSE'): continue
+        if rel.replace(os.sep, '/').startswith('img/fond/hd/'): continue  # tuiles HD gardées au fil de l'eau (choix de l'utilisateur, 22/12/2026)
         files.append('./' + rel.replace(os.sep, '/'))
 files.sort()
 h = hashlib.sha1(b''.join(open(os.path.join(D, f[2:]), 'rb').read() for f in files)).hexdigest()[:8]
 SW = f'''/* Service worker de « Gwada, carnet de route » : hors-ligne. Version calculée sur le contenu : {h} */
 const VERSION = 'gwada-{h}';
 const TILES = 'gwada-tuiles';
+const HD = 'gwada-cartes-hd';
 const MAX_TILES = 2500;   // tuiles consultées gardées hors ligne (environ 40 Mo)
 const CORE = {json.dumps(['./'] + files, ensure_ascii=False)};
 
@@ -107,7 +111,7 @@ self.addEventListener('install', e => {{
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, {{ cache: 'reload' }})))).then(() => self.skipWaiting()));
 }});
 self.addEventListener('activate', e => {{
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== TILES).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== TILES && k !== HD).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 }});
 async function trim() {{
   const c = await caches.open(TILES); const k = await c.keys();
@@ -116,6 +120,15 @@ async function trim() {{
 self.addEventListener('fetch', e => {{
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.includes('/img/fond/hd/')) {{
+    // tuiles HD des fonds IGN : gardées dès qu'elles ont été vues (cache qui survit aux mises à jour)
+    e.respondWith(caches.open(HD).then(async c => {{
+      const hit = await c.match(req, {{ ignoreSearch: true }}); if (hit) return hit;
+      try {{ const res = await fetch(req); if (res.ok) c.put(req, res.clone()); return res; }}
+      catch (err) {{ return new Response('', {{ status: 504 }}); }}
+    }}));
+    return;
+  }}
   if (url.hostname === 'tile.openstreetmap.org') {{
     // tuiles : uniquement celles que l'utilisateur affiche (pas de téléchargement massif, règle OSM)
     e.respondWith(caches.open(TILES).then(async c => {{

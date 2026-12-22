@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guadeloupe · Comparer les fonds de carte</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f8f2;color:#123e40;font:14px/1.45 system-ui,sans-serif;margin:0 auto;width:min(94vw,max(690px,119vh - 246px),1280px);padding:19px 0}
+header,section,footer,nav,.identity{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:normal clamp(27px,3vw,39px)/1.1 Georgia,serif;margin:3px 0 0;letter-spacing:-.03em}.identity>svg{width:47px}small{display:block;color:#03696b;text-transform:uppercase;font-size:10px;font-weight:700;letter-spacing:.18em}
+header{margin-bottom:18px}button{color:inherit;background:transparent;border:0;border-radius:8px;font:inherit;cursor:pointer;padding:9px 13px;font-weight:600}button[aria-pressed=true]{color:white;background:#066767}button:hover:not([aria-pressed=true]){background:#d6e5df}button:focus-visible,input:focus-visible{outline:2px solid #e27543;outline-offset:3px}
+nav{border-radius:11px;padding:4px;gap:2px;background:#e6ede7}
+main{width:100%;position:relative;overflow:hidden;border-radius:10px;aspect-ratio:6/5;background:#cee7ed;--split:50%;box-shadow:0 3px 15px #29453c14}
+main img,#grid{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;user-select:none;display:block}
+#paper{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#cursor{position:absolute;left:var(--split);top:0;width:2px;background:white;height:100%;transform:translateX(-1px);box-shadow:0 0 3px #16282666}
+#cursor svg{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;width:36px;height:36px;padding:8px;box-shadow:0 1px 5px #163a3144}
+#slide{position:absolute;width:100%;height:100%;inset:0;opacity:0;cursor:ew-resize;margin:0;appearance:none;touch-action:pan-y}#slide::-webkit-slider-thumb{appearance:none;width:1px;height:1px}#slide::-moz-range-thumb{width:1px;height:1px}main:focus-within{outline:2px solid #00686c;outline-offset:4px}
+#grid{display:none}#grid.show{display:block}section{padding:10px 0;flex-wrap:wrap}#toggle{border:1px solid #adc6bf;padding:6px 12px;font-size:13px}output{color:#205657;font-variant-numeric:tabular-nums;font-size:13px}footer{border-top:1px solid #cedcd5;padding-top:10px;color:#527173;font-size:12px}a{color:#006568}
+@media(max-width:820px){header{flex-direction:column;align-items:stretch;gap:15px}.identity{justify-content:flex-start}.identity>svg{width:38px}nav button{flex:1;padding:9px 3px;font-size:13px}section{gap:7px}output{font-size:11px}footer{align-items:flex-start;flex-wrap:wrap;gap:6px}#cursor svg{width:27px;height:27px;padding:5px}}
+</style></head>
+<body><header><div class="identity"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32a24 24 0 0 1 48 0C37 21 24 42 8 32Z" fill="#ef8150"/><path d="M4 38c21 10 34-13 56-3M8 46c17 10 29-11 48-4M15 54c14 6 22-7 34-4" stroke="#006f71" fill="none" stroke-linecap="round" stroke-width="3.6"/></svg><div><small>Gwada, carnet de route</small><h1>La Guadeloupe vue du ciel</h1></div></div>
+<nav aria-label="Mode d’affichage"><button data-v="100">Aquarelle</button><button data-v="50">Comparer</button><button data-v="0">Photo</button></nav></header>
+<main><img src="WebP/Guadeloupe_Photo_aerienne_6000x5000.webp" alt="Mosaïque aérienne de la Guadeloupe, avec relief ombré et mer en dégradé."><img id="paper" src="WebP/Guadeloupe_Aquarelle_6000x5000.webp" alt="Illustration de l’archipel à l’aquarelle, des forêts de Basse-Terre aux lagons de Grande-Terre."><svg id="grid" viewBox="0 0 6000 5000" aria-hidden="true"></svg>
+<div id="cursor"><svg viewBox="0 0 24 24" fill="none" stroke="#175f61" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></div>
+<input id="slide" aria-label="Part de la carte en aquarelle" type="range" min="0" max="100" step="0.1" value="50"></main>
+<section><button id="toggle" aria-pressed="false">Quadrillage 0,1°</button><output id="pos">Faites glisser le curseur pour comparer.</output></section>
+<footer><span>6 000 × 5 000 px · WGS 84 · Données et photographies © IGN · Texture aquarelle générée par IA</span><a href="Credits_et_calage.txt">Crédits et calage</a></footer>
+<script>
+const main=document.querySelector('main'),find=s=>document.getElementById(s),range=find('slide'),ctrl=find('cursor'),g=find('grid'),toggle=find('toggle'),modes=[...document.querySelectorAll('nav button')];
+function place(k){range.value=k;main.style.setProperty('--split',k+'%');ctrl.hidden=k<=0||k>=100;modes.forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.v===(k<=0?0:k>=100?100:50)));range.setAttribute('aria-valuetext',Math.round(k)+' % aquarelle')}
+range.oninput=()=>place(+range.value);modes.forEach(b=>b.onclick=()=>place(+b.dataset.v));place(50)
+const v=s=>s.toFixed(1).replace('.',',');
+let line='',caption='';
+for(let q=1;q<10;q++){let x=q*3000/9.5;line+='M'+x+' 0v2500';caption+='<text x="'+(x+10)+'" y="58">'+v(61.9-.1*q)+'° O</text>'}
+for(let q=1;q<8;q++){let y=(q-.4)*2500/7.6;line+='M0 '+y+'h3000';caption+='<text x="15" y="'+(y-14)+'">'+v(16.56-(q-.4)*.1)+'° N</text>'}
+g.innerHTML='<g transform="scale(2)"><path d="'+line+'" stroke="#003d48" stroke-width="6" opacity=".44"/><path d="'+line+'" stroke="white" stroke-width="3.7" opacity=".8"/><g fill="white" stroke="#174954" stroke-width="6" paint-order="stroke" font-size="37" font-family="system-ui">'+caption+'</g></g>';
+toggle.onclick=()=>toggle.setAttribute('aria-pressed',g.classList.toggle('show'));
+function f(a){return a.toFixed(5).replace('.',',')}
+main.onpointermove=e=>{let b=main.getBoundingClientRect(),u=(e.clientX-b.left)/b.width,w=(e.clientY-b.top)/b.height;if(u>=0&&u<=1&&w>=0&&w<=1)find('pos').textContent=f(61.9-.95*u)+'° O  ·  '+f(16.56-.76*w)+'° N'}
+</script></body></html>

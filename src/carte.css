@@ -175,3 +175,7 @@ body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 :root[data-fond=photo] .ctop{background:linear-gradient(180deg,rgba(8,40,58,.55),rgba(8,40,58,0))}
 :root[data-fond=photo] .ctitle span{color:#fff}:root[data-fond=photo] .ctitle small{color:#d9ecef}
 :root[data-fond=aqua] .ctop{background:linear-gradient(180deg,rgba(250,244,228,.75),rgba(250,244,228,0))}
+.cfhd{animation:cfhd .45s ease}@keyframes cfhd{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cfhd{animation:none}}
+.cfhd{animation:cfhd .45s ease}@keyframes cfhd{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cfhd{animation:none}}

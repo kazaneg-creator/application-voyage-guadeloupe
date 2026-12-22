@@ -25,15 +25,24 @@ let cFav=store.get('cfav',false),cFanT=0;
 /* fond de carte illustré fourni par l'utilisateur (cahier des charges : 3000 × 2500 px, cadrage 61,90° O → 60,95° O et 16,56° N → 15,80° N) */
 var CBG='';
 /* fonds de carte IGN (22/12/2026) : photo aérienne par défaut, aquarelle en option, choix mémorisé et appliqué à toutes les cartes */
-var CFOND=store.get('cfond','photo'),CFONDS={photo:['img/fond/photo.webp','#155276'],aqua:['img/fond/aquarelle.webp','#73afc7']},CZMIN=.1;
+var CFOND=store.get('cfond','photo'),CFONDS={photo:['img/fond/photo.webp','#155276'],aqua:['img/fond/aquarelle.webp','#73afc7']},CZMIN=.05;
+/* tuiles HD (6000 × 5000 découpé en 4 × 4) : chargées seulement quand on zoome et pour la zone visible */
+const FHDN=4,FHDZ=.42;
+function fondKey(){return CFOND==='aqua'?'aqua':'photo'}
+function fondTiles(vb){if(!vb||vb[2]>FULL[2]*FHDZ)return [];const tw=FULL[2]/FHDN,th=FULL[3]/FHDN,L=[];
+  for(let r=Math.max(0,Math.floor(vb[1]/th));r<=Math.min(FHDN-1,Math.floor((vb[1]+vb[3])/th));r++)for(let c=Math.max(0,Math.floor(vb[0]/tw));c<=Math.min(FHDN-1,Math.floor((vb[0]+vb[2])/tw));c++)L.push([r,c]);return L}
+function fondTile(r,c){const tw=FULL[2]/FHDN,th=FULL[3]/FHDN;return `<image class="cfhd" data-t="${r}_${c}" href="img/fond/hd/${fondKey()}_${r}_${c}.webp" x="${(c*tw).toFixed(2)}" y="${(r*th).toFixed(2)}" width="${(tw+.15).toFixed(2)}" height="${(th+.15).toFixed(2)}" preserveAspectRatio="none" pointer-events="none"/>`}
+function fondHD(vb){return fondTiles(vb).map(([r,c])=>fondTile(r,c)).join('')}
+let cHDt=0;function cHD(){clearTimeout(cHDt);cHDt=setTimeout(()=>{const g=document.querySelector('#bigmap .cfhdg');if(!g||!cv)return;const have=new Set([...g.children].map(i=>i.dataset.t));
+  fondTiles(cv).forEach(([r,c])=>{if(!have.has(r+'_'+c))g.insertAdjacentHTML('beforeend',fondTile(r,c))})},160)}
 function fondSrc(){return (CFONDS[CFOND]||CFONDS.photo)[0]}
 function fondBg(){return (CFONDS[CFOND]||CFONDS.photo)[1]}
 /* bords de l'image fondus dans la couleur de la mer, pour ne pas voir de cadre */
-function fondImg(){const W=FULL[2],H=FULL[3],c=fondBg(),e=W*.06,st=`<stop class="cfstop" offset="0" stop-color="${c}"/><stop class="cfstop" offset="1" stop-color="${c}" stop-opacity="0"/>`;
+function fondImg(vb){const W=FULL[2],H=FULL[3],c=fondBg(),e=W*.06,st=`<stop class="cfstop" offset="0" stop-color="${c}"/><stop class="cfstop" offset="1" stop-color="${c}" stop-opacity="0"/>`;
   return `<defs><linearGradient id="cfgT" x1="0" y1="0" x2="0" y2="1">${st}</linearGradient><linearGradient id="cfgB" x1="0" y1="1" x2="0" y2="0">${st}</linearGradient><linearGradient id="cfgL" x1="0" y1="0" x2="1" y2="0">${st}</linearGradient><linearGradient id="cfgR" x1="1" y1="0" x2="0" y2="0">${st}</linearGradient></defs>
-   <image class="cfondi" href="${fondSrc()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none"/>
+   <image class="cfondi" href="${fondSrc()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none"/><g class="cfhdg">${vb?fondHD(vb):''}</g>
    <g pointer-events="none"><rect x="0" y="0" width="${W}" height="${e}" fill="url(#cfgT)"/><rect x="0" y="${H-e}" width="${W}" height="${e}" fill="url(#cfgB)"/><rect x="0" y="0" width="${e}" height="${H}" fill="url(#cfgL)"/><rect x="${W-e}" y="0" width="${e}" height="${H}" fill="url(#cfgR)"/></g>`}
-function fondSet(k){CFOND=k;store.set('cfond',k);document.querySelectorAll('image.cfondi').forEach(i=>i.setAttribute('href',fondSrc()));document.querySelectorAll('svg.cfsvg').forEach(v=>v.style.background=fondBg());document.querySelectorAll('.cfstop').forEach(x=>x.setAttribute('stop-color',fondBg()));document.documentElement.dataset.fond=k;
+function fondSet(k){CFOND=k;store.set('cfond',k);document.querySelectorAll('image.cfhd').forEach(i=>i.setAttribute('href',`img/fond/hd/${fondKey()}_${i.dataset.t}.webp`));document.querySelectorAll('image.cfondi').forEach(i=>i.setAttribute('href',fondSrc()));document.querySelectorAll('svg.cfsvg').forEach(v=>v.style.background=fondBg());document.querySelectorAll('.cfstop').forEach(x=>x.setAttribute('stop-color',fondBg()));document.documentElement.dataset.fond=k;
   document.querySelectorAll('[data-fond]').forEach(b=>b.setAttribute('aria-checked',b.dataset.fond===k))}
 document.documentElement.dataset.fond=CFOND;
 let cv=null,cSel=null,cBal=-1,cDay='all',cIsl=null,cIslL=null,cNear=null,cSup=0,cZ=0;
@@ -179,7 +188,7 @@ function cGo(p){const s=cSafe(),k=cv[2]/s.r.width,[x,y]=pj(p.lon,p.lat);let w=cv
 function cFit(pts,tight){const s=cSafe();let x0,x1,y0,y1;if(!pts||!pts.length)pts=GP.flat().map(([lon,lat])=>({lon,lat}));{const xs=pts.map(p=>pj(p.lon,p.lat));x0=Math.min(...xs.map(a=>a[0]));x1=Math.max(...xs.map(a=>a[0]));y0=Math.min(...xs.map(a=>a[1]));y1=Math.max(...xs.map(a=>a[1]))}
   const pad=tight?1.25:1.12,mw=Math.max(x1-x0,FULL[2]*.08)*pad,mh=Math.max(y1-y0,FULL[2]*.06)*pad,aw=s.r.width,ah=Math.max(120,s.r.height-s.top-s.bot),k=Math.max(mw/aw,mh/ah),w=aw*k,h=s.r.height*k;
   cAnim([(x0+x1)/2-w/2,(y0+y1)/2-(s.top+ah/2)*k,w,h])}
-function cSet(){const mn=FULL[2]*CZMIN;if(cv&&cv[2]<mn){const f=mn/cv[2],cx=cv[0]+cv[2]/2,cy=cv[1]+cv[3]/2;cv=[cx-cv[2]*f/2,cy-cv[3]*f/2,cv[2]*f,cv[3]*f]}const svg=$('bigmap').querySelector('svg');if(svg)svg.setAttribute('viewBox',cv.map(v=>v.toFixed(2)).join(' '))}
+function cSet(){const mn=FULL[2]*CZMIN;if(cv&&cv[2]<mn){const f=mn/cv[2],cx=cv[0]+cv[2]/2,cy=cv[1]+cv[3]/2;cv=[cx-cv[2]*f/2,cy-cv[3]*f/2,cv[2]*f,cv[3]*f]}const svg=$('bigmap').querySelector('svg');if(svg)svg.setAttribute('viewBox',cv.map(v=>v.toFixed(2)).join(' '));cHD()}
 function cZoom(f,px,py){const svg=$('bigmap').querySelector('svg'),r=svg.getBoundingClientRect(),k=cv[2]/r.width,cx=cv[0]+(px??r.width/2)*k,cy=cv[1]+(py??r.height/2)*k,w=Math.min(Math.max(cv[2]*f,FULL[2]*.03),FULL[2]*1.6),h=w*r.height/r.width;
   cv=[cx-(cx-cv[0])*w/cv[2],cy-(cy-cv[1])*h/cv[3],w,h];cSet();clearTimeout(cZoom.t);cZoom.t=setTimeout(cPins,60)}
 /* ---------- calques, thèmes, filtres ---------- */
