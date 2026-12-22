@@ -5,7 +5,7 @@ const LXFARL=['≤ 5 km','≤ 10 km','≤ 20 km','≤ 35 km','≤ 60 km','Peu im
 const LXDEF0={x:null,y:null,far:5,bud:5,dur:3,ic:[],isl:[],com:'',t:[],nt:[],q:'',av:0,s:''};
 const lxD0=()=>JSON.parse(JSON.stringify(LXDEF0));
 let LX=Object.assign(lxD0(),store.get('lx',{}));LX.t=[];LX.nt=[];LX.q='';/* « Dis-moi ton envie » supprimé (21/12/2026) */
-LX.ic=LX.ic.filter(k=>!['gratuit','abri','ouvert'].includes(k));LX.far=5;LX.bud=5;LX.dur=3;/* boutons Gratuit, À l'abri, Ouvert maintenant et curseurs retirés (22/12/2026) */
+LX.ic=LX.ic.filter(k=>!['gratuit','abri','ouvert'].includes(k));if(LX.av){LX.av=0;LX.x=0;LX.y=.8}/* raccourcis Mer/Terre/Aventure/Farniente retirés : la photo suit la boussole (22/12/2026) */LX.far=5;LX.bud=5;LX.dur=3;/* boutons Gratuit, À l'abri, Ouvert maintenant et curseurs retirés (22/12/2026) */
 let lxPass=new Set(store.get('lxpass',[])),lxNowK=0,lxMore=false,lxDk=null;
 const lxSave=()=>store.set('lx',LX);
 const LXSV={
@@ -105,7 +105,6 @@ function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>
     if(ic.includes('afaire')&&isDone(p.id))continue;
     if(ic.includes('coeur')&&p.note!==5)continue;
     if(!lxIslOk(p))continue;
-    if(LX.av&&lxAx(p).fa<.45)continue;
     if(cc&&(!p.lat||km(cc,p)>8))continue;
     const b=LXBUD[LX.bud];if(b!==Infinity){if(!priceOk(p)){unk++;continue}if(price(p)>b)continue}
     const dm=LXDUR[LX.dur];if(dm!==Infinity&&durMin(p.duree)>dm)continue;
@@ -139,7 +138,7 @@ function lxDialTxt(){if(LX.x==null)return 'Touche le cadran pour donner ton envi
 let lxDT=0;
 function lxSetPuck(x,y,live){const r=Math.hypot(x,y);if(r>.95){x*=.95/r;y*=.95/r}LX.x=+x.toFixed(2);LX.y=+y.toFixed(2);
   const g=$('lxpuck');if(g){const [px,py]=lxPt(LX.x,LX.y);g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)})`);g.classList.remove('idle');$('lxdr').textContent=lxDialTxt()}
-  if(live){const t=Date.now();if(t-lxDT>140){lxDT=t;lxResults(true)}}else{lxSave();lxRender()}}
+  if(live){lxShort();const t=Date.now();if(t-lxDT>140){lxDT=t;lxResults(true);lxShort()}}else{lxSave();lxRender()}}
 function lxDialBind(){const sv=$('lxdsvg'),g=$('lxpuck');let drag=false;
   const at=e=>{const m=sv.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [(q.x-150)/118,(150-q.y)/118]};
   sv.addEventListener('pointerdown',e=>{drag=true;sv.setPointerCapture(e.pointerId);const [x,y]=at(e);lxSetPuck(x,y,true)});
@@ -160,25 +159,47 @@ function lxSliders(){const H=lxHome(),row=(k,lab,L,v,note,dis)=>`<label class="l
     i.oninput=()=>{const v=+i.value;i.nextElementSibling.textContent=L[v];i.setAttribute('aria-valuetext',L[v]);i.style.setProperty('--v',(v/(L.length-1)*100).toFixed(0)+'%');LX[i.dataset.k]=v;lxResults(true)};
     i.onchange=()=>{lxSave();lxRender()}})}
 /* barre de puces (21/12/2026) : Envie ▾ (boussole), 4 types, filtres simples, Plus ▾ (curseurs). « Mes favoris » est dans l'onglet Profil. */
-const LXBAR=['mer','rando','gout','cult','afaire'];/* Gratuit, À l'abri, Ouvert maintenant, Coups de cœur de Marc et Plus retirés (22/12/2026) */
+const LXBAR=['fav','mer','rando','gout','cult','afaire'];/* « Mes favoris » ajouté (22/12/2026) *//* Gratuit, À l'abri, Ouvert maintenant, Coups de cœur de Marc et Plus retirés (22/12/2026) */
 let lxDrw='';
-function lxBar(){const ne=LX.x!=null||LX.av;
+function lxBar(){const ne=LX.x!=null,nf=fav.size;
   const dd=(k,l,on,o)=>`<button type="button" class="lxbc dd${on?' on':''}" data-drw="${k}" aria-expanded="${o}" aria-controls="lx${k}">${l}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
-  $('lxfbar').innerHTML=dd('env',ne?esc(LX.av?'Aventure':lxDialTxt()):'Envie',ne,lxDrw==='env')
-   +LXBAR.map(k=>`<button type="button" class="lxbc${CG[k]?' th':''}" data-ic="${k}" aria-pressed="${LX.ic.includes(k)}" style="${CG[k]?'--c:'+CG[k][1]:''}">${lxSvg(k)}<span>${lxIcL(k)}</span></button>`).join('')
+  $('lxfbar').innerHTML=dd('env',ne?esc(lxAmbOf().t):'Envie',ne,lxDrw==='env')
+   +LXBAR.map(k=>`<button type="button" class="lxbc${CG[k]?' th':''}" data-ic="${k}" aria-pressed="${LX.ic.includes(k)}" style="${CG[k]?'--c:'+CG[k][1]:''}">${lxSvg(k)}<span>${lxIcL(k)}${k==='fav'&&nf?' · '+nf:''}</span></button>`).join('')
   ;$('lxenv').hidden=lxDrw!=='env'}
-const LXSH=[['mer','Mer',-.7,0],['terre','Terre',.7,0],['av','Aventure',0,.8],['far','Farniente',0,-.7]];
-function lxShort(){const cur=LX.av?'av':LX.x==null?'':(LXSH.find(x=>x[0]!=='av'&&Math.abs(x[2]-LX.x)<.05&&Math.abs(x[3]-LX.y)<.05)||[''])[0];
-  $('lxshort').innerHTML=`<p class="lxshh">Choisis une envie, ou touche le cadran pour la doser.</p><div class="lxshl">${LXSH.map(([k,l])=>k==='av'
-   ?`<button type="button" class="lxsh av${cur===k?' on':''}" data-sh="${k}" aria-pressed="${cur===k}"><img src="img/lx-aventure.jpg" alt="" loading="lazy" decoding="async"><b>${l}</b><small>canyons, sentiers, kayak, plongée</small><i class="lxai" title="Image générée par IA">IA</i></button>`
-   :`<button type="button" class="lxsh${cur===k?' on':''}" data-sh="${k}" aria-pressed="${cur===k}"><b>${l}</b></button>`).join('')}</div>`}
+/* photo d'ambiance au-dessus de la boussole : 8 zones + centre (choix de l'utilisateur, 22/12/2026).
+   Images de la banque de l'app (générées par IA ou transmises par l'utilisateur), crédit affiché. */
+const LXAMB={
+ c:['Un peu de tout','îlets, cascades, marchés, plages','img/62.jpg'],
+ e:['Terre','patrimoine, distilleries, jardins','img/118.jpg'],
+ ne:['Terre et aventure','cascades, volcan, randonnées','img/46.jpg'],
+ n:['Aventure','canyons, sentiers, kayak, plongée','img/lx-aventure.jpg'],
+ nw:['Mer et aventure','plongée, kayak de mer, baleines','img/61.jpg'],
+ w:['Mer','îlets, lagons, sorties en bateau','img/26.jpg'],
+ sw:['Mer et farniente','plages, lagons, cocotiers','img/146.jpg'],
+ s:['Farniente','terrasses, balançoires, couchers de soleil','img/145.jpg'],
+ se:['Terre et farniente','marchés, saveurs, rhumeries','img/31.jpg']};
+function lxCred(src){const id=+((src.match(/img\/(\d+)\.jpg/)||[])[1]||0),c=id&&IMG[id]?IMG[id][0][2]||'':'Image générée par IA';return c}
+function lxAmbKey(){if(LX.x==null||Math.hypot(LX.x,LX.y)<.18)return 'c';const a=Math.atan2(LX.y,LX.x)*180/Math.PI;return ['e','ne','n','nw','w','sw','s','se'][Math.round(((a+360)%360)/45)%8]}
+function lxAmbOf(){const k=lxAmbKey(),[t,d,src]=LXAMB[k];return {k,t,d,src}}
+let lxAmbK='';
+function lxShort(force){const el=$('lxshort');if(!el)return;const a=lxAmbOf(),set=LX.x!=null,n=set?lxList().R.filter(x=>x.cd!=null&&x.cd<.42).length:0,cr=lxCred(a.src),cta=set?(n>1?`Voir les ${n} lieux qui collent ›`:n?'Voir le lieu qui colle ›':'Voir les lieux les plus proches ›'):'Glisse l\'aiguille, la photo suit ton envie';
+  if(force||a.k!==lxAmbK||!el.firstChild){lxAmbK=a.k;
+   el.innerHTML=`<button type="button" class="lxamb" id="lxamb" data-amb aria-label="${esc(a.t)} : ${esc(a.d)}. ${set?cta:'Glisse l\'aiguille de la boussole pour choisir ton envie'}"><img src="${a.src}" alt="" decoding="async"><span class="lxambt"><b class="lxhand">${esc(a.t)}</b><small>${esc(a.d)}</small></span><span class="lxambc" id="lxambc">${cta}</span><i class="lxai" title="${esc(cr)}">${/IA/.test(cr)?'IA':'Photo'}</i></button>`}
+  else{const c=$('lxambc');if(c)c.textContent=cta}}
+/* préchargement discret des 9 images à la première ouverture du tiroir */
+let lxAmbPre=0;function lxAmbLoad(){if(lxAmbPre)return;lxAmbPre=1;Object.values(LXAMB).forEach(a=>{const i=new Image();i.src=a[2]})}
+/* ---------- en-tête photo vivant (22/12/2026) ---------- */
+const LXHERO={'Grande-Terre':'img/22.jpg','Basse-Terre':'img/51.jpg','Les Saintes':'img/7.jpg','Marie-Galante':'img/119.jpg','La Désirade':'img/129.jpg'};
+function lxHero(){const el=$('lxhbg');if(!el)return;const d=lxDay(),isl=typeof lgHeroIsle==='function'?lgHeroIsle(d):'Grande-Terre',src=LXHERO[isl]||LXHERO['Grande-Terre'],B=lxHome(),tid=todayId();
+  const V=P.filter(p=>!p.na&&!hideReason(p)),nI=new Set(V.filter(p=>p.lat).map(p=>lgIsle(p.lat,p.lon))).size,nP=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id))).size,cr=lxCred(src);
+  el.innerHTML=`<img src="${src}" alt="" decoding="async"><div class="lxhtx"><p class="lxk">${esc(isl)}${B?' · autour de '+esc(B.nom):''}</p><h1 class="lxt">${tid?'Où aller aujourd\'hui&nbsp;?':'Tes envies en Guadeloupe'}</h1><p class="lxhs">${V.length} lieux · ${nI} îles · ${nP} au programme</p></div><i class="lxhcr">${esc(cr)}</i>`}
 /* ---------- polaroïds ---------- */
 function lxPol(x){const p=x.p,rot=(rnd(p.id*13+1)()*6-3).toFixed(1),dn=isDone(p.id);
   return `<figure class="pol${dn?' pdone':''}" style="--r:${rot}deg"><button class="polb" type="button" data-lxo="${p.id}" aria-label="Découvrir : ${esc(p.nom)}"><span class="poli">${thumb(p)}${lxAi(p)}</span>
    <figcaption><b class="lxhand">${esc(p.nom)}</b><small>${esc(p.lieu)} · ${esc(p.duree||'durée ?')}${x.k!=null?' · '+Math.round(x.k)+' km':''}</small><small class="ppct">Pour toi ${match(p)} %</small></figcaption></button>
    ${favBtn(p)}${p.note===5?'<span class="pstamp">Coup de cœur</span>':''}${dn?'<span class="pstamp pdn">Fait</span>':''}</figure>`}
 function lxChips(){const C=[];if(LX.s)C.push(['s','« '+LX.s+' »']);LX.ic.forEach(k=>C.push(['ic:'+k,lxIcL(k)]));LX.isl.forEach(i=>C.push(['isl:'+i,i]));
-  if(LX.com)C.push(['com','Autour de '+LX.com+' (8 km)']);if(LX.av)C.push(['av','Aventure']);else if(LX.x!=null)C.push(['dial',lxDialTxt()]);
+  if(LX.com)C.push(['com','Autour de '+LX.com+' (8 km)']);if(LX.x!=null)C.push(['dial',lxAmbOf().t]);
   if(LX.far<5&&lxHome())C.push(['far',LXFARL[LX.far]+' du logement']);if(LX.bud<5)C.push(['bud',LXBUDL[LX.bud]]);if(LX.dur<3)C.push(['dur',LXDURL[LX.dur]]);
   LX.t.forEach(w=>C.push(['t:'+w,'« '+w+' »']));
   $('lxund').innerHTML=(C.length?`<span class="lxul">Filtres :</span>${C.map(([k,l])=>`<button type="button" class="lxch" data-rm="${esc(k)}" aria-label="Retirer : ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}`:'')
@@ -304,7 +325,7 @@ function lxRender(){
   if(typeof lcat!=='undefined'&&lcat)lcat='';
   if(typeof favOnly!=='undefined'&&favOnly){favOnly=false;if(typeof lxFavSheet==='function')setTimeout(lxFavSheet,0)}
   if($('sort').value==='note'){lxResetFrom();LX.ic=['coeur'];$('sort').value=pluie?'pluie':'pref';lxSave();lxTab('exp',1)}
-  lxNow();lxNowSwipe();lxAlt();const R=lxResults();lxDial(R);lxBar();lxShort();lxChips();
+  lxHero();lxNow();lxNowSwipe();lxAlt();const R=lxResults();lxDial(R);lxBar();lxShort();lxChips();
   const u=$('lxunpass');if(u){u.hidden=!lxPass.size;u.textContent=`Remettre les ${lxPass.size} cartes passées`}
   const q=$('lxq');if(q&&document.activeElement!==q)q.value=LX.s||'';if(LX.s){$('lxsr').hidden=false;$('lxsrb').setAttribute('aria-expanded','true')}}
 renderList=function(){lxRender()};
@@ -316,8 +337,8 @@ renderBan=function(){};
     const ar=e.target.closest('[data-ar]');if(ar){if(ar.dataset.ar==='me'){if(lxGeo&&lxAround!=='me'){lxGeoMsg='';lxSetAround('me')}else lxAskGeo()}else{lxGeoMsg='';lxSetAround('home')}return}
     const tb=e.target.closest('[data-lxt]');if(tb){lxTab(tb.dataset.lxt,1);return}
     if(e.target.closest('#lxsrb')){const sr=$('lxsr'),o=sr.hidden;sr.hidden=!o;$('lxsrb').setAttribute('aria-expanded',o);if(o){lxTab('exp',1);$('lxq').focus()}else if(LX.s){LX.s='';$('lxq').value='';lxSave();lxRender()}return}
-    const dw=e.target.closest('[data-drw]');if(dw){lxDrw=lxDrw===dw.dataset.drw?'':dw.dataset.drw;lxBar();return}
-    const sh=e.target.closest('[data-sh]');if(sh){const o=LXSH.find(x=>x[0]===sh.dataset.sh),was=sh.getAttribute('aria-pressed')==='true';LX.av=0;if(was){LX.x=LX.y=null;lxSave();lxRender()}else{if(o[0]==='av')LX.av=1;lxSetPuck(o[2],o[3],false)}return}
+    const dw=e.target.closest('[data-drw]');if(dw){lxDrw=lxDrw===dw.dataset.drw?'':dw.dataset.drw;if(lxDrw==='env')lxAmbLoad();lxBar();return}
+    if(e.target.closest('[data-amb]')){if(LX.x==null){const d=$('lxpuck');if(d)d.focus();return}lxDrw='';lxBar();const h=$('lxcount');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}
     if(e.target.closest('#lxdgo')){$('lxdeck').close();return}
     const ic=e.target.closest('[data-ic]');if(ic){const k=ic.dataset.ic;LX.ic=LX.ic.includes(k)?LX.ic.filter(x=>x!==k):LX.ic.concat(k);lxMore=false;lxSave();lxRender();V.querySelector(`[data-ic="${k}"]`).focus();return}
     const il=e.target.closest('.lxil');if(il){lxTogIsl(il.dataset.i);return}
