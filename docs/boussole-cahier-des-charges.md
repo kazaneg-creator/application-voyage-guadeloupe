@@ -28,6 +28,8 @@ L'image doit faire **comprendre en un coup d'œil** ces quatre directions et les
 | Aiguille déplaçable | ❌ | ✅ |
 | Phrase sous le cadran, boutons « Surprends-moi » et « Recentrer » | ❌ | ✅ (hors image) |
 
+**Décision du 22/12/2026** : les 4 boutons cardinaux restent dessinés par l'appli. L'image laisse leur emplacement vide (voir § 3).
+
 **Aucun texte dans l'image** : l'application l'écrit elle-même, pour qu'il reste net, lisible en mode sombre et accessible.
 
 ## 3. Format et cadrage
