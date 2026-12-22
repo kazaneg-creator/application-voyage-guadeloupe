@@ -541,4 +541,11 @@ rep("function timeline(d,H){if(H===undefined)H=homeFor(d);", "function timeline(
 rep("const pv=k?L[k-1].p:H;if(pv){x.leg=leg(pv,x.p);", "const pv=k?L[k-1].p:H;if(pv){x.leg=k?leg(pv,x.p):legPort(pv,x.p);")
 rep("if(H&&L.length){back=leg(L[L.length-1].p,H);", "if(He&&L.length){back=legPort(L[L.length-1].p,He,1);")
 rep("return {L,end:t,actEnd,visit,road,boat,H,back}}", "return {L,end:t,actEnd,visit,road,boat,H,He,back}}")
+# ---- en-tête « carte postale » (22/12/2026) ----
+import re as _re
+_m=_re.search(r'<header>\n <div class="top">.*?</header>',S,_re.S);assert _m
+_btn=_re.search(r'<button class="rainbtn" id="rain" aria-pressed="false">(<svg.*?</svg>)',_m.group(0),_re.S).group(1)
+S=S[:_m.start()]+'<header class="hpc">\n <span class="hpcr">Image générée par IA</span>\n <div class="top"><div class="hpct"><span class="hpck">Carnet de route</span><h1>Bienvenue en Gwada !</h1><p id="hmsg">5 îles à découvrir</p><span hidden><span id="nadr"></span><span id="nbjh">15</span></span></div><button class="rainbtn" id="rain" aria-pressed="false" aria-label="Il pleut : lieux à l\'abri en premier" title="Il pleut">'+_btn+'</button></div>\n <div class="madras" aria-hidden="true"></div>\n</header>'+S[_m.end():]
+rep("/* ---------- routage ---------- */", open(SP + 'entete.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'entete.css').read() + "</style>")
 open(F, 'w').write(S); print('reset ok')

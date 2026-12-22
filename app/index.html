@@ -1333,11 +1333,27 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
 .rzst{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:center;min-height:44px;margin-top:2px;padding:0 16px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:rgba(10,20,25,.35);color:#fff;font:600 14.5px Inter,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
 .rzst svg{width:18px;height:18px}.rzst:hover{background:rgba(194,51,79,.85);border-color:transparent}.rzst:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .rzban{flex-wrap:wrap}.rzban p{min-width:170px}
+/* en-tête carte postale (22/12/2026) */
+header.hpc{position:relative;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 0;background:#0b4f57 url(img/148.jpg) center 60%/cover;color:#fff;overflow:hidden}
+header.hpc::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,40,46,.1) 0,rgba(7,40,46,.35) 45%,rgba(7,40,46,.8) 100%);pointer-events:none}
+header.hpc .top{position:relative;align-items:flex-end;width:100%;padding-bottom:24px}
+.hpct{flex:1;min-width:0}
+.hpck{display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font:600 12px Inter,sans-serif;letter-spacing:.02em;margin-bottom:6px}
+header.hpc h1{margin:0;font:700 clamp(34px,8vw,46px)/1 Caveat,cursive;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+header.hpc p{margin:4px 0 0;font:500 14px Inter,sans-serif;color:#f3faf9;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.hpcr{position:absolute;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.42);color:#fff;font:500 10.5px Inter,sans-serif}
+header.hpc .rainbtn{flex:none;width:46px;height:46px;min-height:0;padding:0;justify-content:center;border-radius:50%;border:0;background:rgba(255,255,255,.93);color:var(--sea);box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+header.hpc .rainbtn[aria-pressed=true]{background:var(--sea);color:#fff;box-shadow:0 0 0 2px #fff}
+header.hpc .madras{position:absolute;left:0;right:0;bottom:0;height:12px;margin:0;box-shadow:none;
+background:repeating-linear-gradient(90deg,rgba(242,183,5,.85) 0 10px,transparent 10px 22px,rgba(15,143,90,.75) 22px 27px,transparent 27px 34px,rgba(255,255,255,.55) 34px 36px,transparent 36px 48px),repeating-linear-gradient(0deg,rgba(242,183,5,.7) 0 10px,transparent 10px 22px,rgba(15,143,90,.65) 22px 27px,transparent 27px 34px,rgba(255,255,255,.45) 34px 36px,transparent 36px 48px),#d93a5b;
+-webkit-mask:radial-gradient(8px at 8px 0,transparent 98%,#000) 0 4px/16px 100% repeat-x;mask:radial-gradient(8px at 8px 0,transparent 98%,#000) 0 4px/16px 100% repeat-x}
+@media (min-width:900px){header.hpc{min-height:170px}header.hpc .top{max-width:1240px;margin:0 auto}}
 </style>
 </head>
 <body>
-<header>
- <div class="top"><div style="flex:1"><h1>Gwada, carnet de route</h1><p><span id="nadr">68 adresses choisies par Marc</span> · <span id="nbjh">15</span> jours · Grande-Terre, Basse-Terre, Les Saintes, Marie-Galante, La Désirade</p></div><button class="rainbtn" id="rain" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 0 4 0"/><path d="M7 3.5v.5M17 3.5v.5"/></svg><span>Il pleut</span></button></div>
+<header class="hpc">
+ <span class="hpcr">Image générée par IA</span>
+ <div class="top"><div class="hpct"><span class="hpck">Carnet de route</span><h1>Bienvenue en Gwada !</h1><p id="hmsg">5 îles à découvrir</p><span hidden><span id="nadr"></span><span id="nbjh">15</span></span></div><button class="rainbtn" id="rain" aria-pressed="false" aria-label="Il pleut : lieux à l'abri en premier" title="Il pleut"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 0 4 0"/><path d="M7 3.5v.5M17 3.5v.5"/></svg></button></div>
  <div class="madras" aria-hidden="true"></div>
 </header>
 <nav class="tabs" aria-label="Sections">
@@ -3873,6 +3889,15 @@ rzBind($('v-plus'));
 /* onglet Profil = portrait de voyageur (revealView) : accès sous « Modifier mon profil » */
 {const _rv=revealView;revealView=function(){_rv.apply(this,arguments);const f=$('pwz')&&$('pwz').querySelector('.stfoot');if(!f||f.querySelector('.rzst'))return;
   f.insertAdjacentHTML('beforeend',`<button type="button" class="rzst" data-rzopen>${RZICO}<span>Préparer un nouveau voyage</span></button>`);rzBind(f)}}
+
+/* ---------- en-tête « carte postale » (choix de l'utilisateur, 22/12/2026) ----------
+   Ligne sous le titre selon la date d'arrivée : avant le voyage « Départ dans X jours », pendant « Jour X sur N », sinon « N jours, 5 îles ». */
+function hdMsg(){const el=document.getElementById('hmsg');if(!el||typeof plan==='undefined')return;const N=plan.days.length;let m=`${N} jour${N>1?'s':''}, 5 îles à découvrir`;
+  if(plan.date){const t0=new Date(plan.date+'T12:00:00'),n=new Date();n.setHours(12,0,0,0);const k=Math.round((t0-n)/864e5);
+    if(k>1)m=`Départ dans ${k} jours · ${N} jours, 5 îles`;else if(k===1)m=`Départ demain · ${N} jours, 5 îles`;else if(-k<N)m=`Jour ${1-k} sur ${N} · bon voyage !`}
+  if(el.textContent!==m)el.textContent=m}
+hdMsg();addEventListener('hashchange',hdMsg);document.addEventListener('visibilitychange',hdMsg);
+{const nb=document.getElementById('nbjh');if(nb)new MutationObserver(hdMsg).observe(nb,{childList:true,characterData:true,subtree:true})}
 
 /* ---------- routage ---------- */
 const VIEWS=['accueil','profil','carte','programme','lieux','plus'];let drawn={};
