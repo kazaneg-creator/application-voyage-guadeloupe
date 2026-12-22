@@ -513,6 +513,29 @@ body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.cfhd{animation:none}}
 .cfhd{animation:cfhd .45s ease}@keyframes cfhd{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cfhd{animation:none}}
+/* balades : pastille ‹ balade › et carte « balade » en tête de pile (22/12/2026) */
+.cbsel .cdmid{min-width:0;max-width:calc(100vw - 150px)}
+.cbsel .cdmid span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cbsel .cdmid small{flex:none;font:600 12px Inter,sans-serif;color:#5d6b6e}
+.cbgrid{position:absolute;left:0;bottom:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:min(60vh,430px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:18px;background:rgba(255,253,246,.98);box-shadow:0 8px 28px rgba(40,30,10,.25);z-index:6}
+.cbgrid button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:0;border-radius:12px;background:none;text-align:left;color:#1d2b36;cursor:pointer}
+.cbgrid button i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--dc)}
+.cbgrid button b{display:block;font:700 14px Inter,sans-serif;line-height:1.25}
+.cbgrid button small{display:block;font:500 12px Inter,sans-serif;color:#5d6b6e}
+.cbgrid button[aria-pressed=true]{background:color-mix(in srgb,var(--dc) 16%,#fff)}
+.cbgrid button:focus-visible{outline:2px solid #0b4f57;outline-offset:1px}
+.ccard.cbcard{cursor:default}
+.cbcard .cim{position:relative}
+.cbtag{position:absolute;left:4px;bottom:4px;font:700 10.5px Inter,sans-serif;font-style:normal;color:#fff;background:#d93a5b;padding:2px 6px;border-radius:99px}
+.cbcard .ctx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cbt{font-size:12.5px;line-height:1.3;color:#3b4a4d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cbadd{align-self:flex-start;margin-top:auto;min-height:30px;padding:0 12px;border:0;border-radius:99px;background:#d93a5b;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
+.cbadd:focus-visible{outline:2px solid #0b4f57;outline-offset:2px}
+:root[data-theme=dark] .cbgrid{background:rgba(20,44,48,.97)}:root[data-theme=dark] .cbgrid button{color:#e8f2ef}:root[data-theme=dark] .cbgrid button small,:root[data-theme=dark] .cbsel .cdmid small{color:#b8c8c6}
+:root[data-theme=dark] .cbgrid button[aria-pressed=true]{background:color-mix(in srgb,var(--dc) 30%,#14302f)}:root[data-theme=dark] .cbt{color:#c9d6d4}
+/* panneau des calques au-dessus du bouton « Tout » */
+.cctl:has(#clay:not([hidden])),.cctl:has(#cmenu:not([hidden])){z-index:9}
+.cdmid i{flex:none}
 /* ---- fiche d'un lieu ---- */
 dialog.fiche{height:100dvh;max-height:100dvh;width:100%;max-width:100%;margin:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
 dialog.fiche[open]{display:flex}
@@ -2541,46 +2564,53 @@ function cBottom(){const b=$('cbot');if(!b)return;
   if(cFoc)return cFocBot();
   if(cIsl)return cPost();
   let head='',body='';
-  if(CL.bal&&cBal<0){head=`<div class="chd"><b>Balades thématiques</b><span>8 idées de journées avec les lieux du carnet</span></div>`;
-    body=`<div class="ccar">${BALADES.map((x,i)=>{const p=byId(x.s[0]);return `<button type="button" class="ccard bal" data-bal="${i}"><span class="cim" style="background-image:url(${p?cImg(p):''})"></span><span class="ctx"><small style="color:${CG[x.g][1]}">${esc(x.i)} · ${x.s.length} étapes</small><b>${esc(x.n)}</b></span></button>`}).join('')}</div>`}
-  else{const L=cList();
+  if(CL.bal&&cBal<0)cBal=cBalDef();
+  {const L=cList();
     if(cIslL)head=`<div class="chd bal"><button type="button" class="cback" id="cislx" aria-label="Retour à la carte postale">‹</button><span><b>${esc(cIslL)}</b><span>${L.length} lieu${L.length>1?'x':''} sur l'île</span></span>${ISLES.includes(cIslL)?'<button type="button" class="btn sea cadd" id="cislv">En liste</button>':''}</div>`;
-    else if(CL.bal&&cBal>=0){const x=BALADES[cBal];head=`<div class="chd bal"><button type="button" class="cback" id="cbalx" aria-label="Toutes les balades">‹</button><span><b>${esc(x.n)}</b><span>${esc(x.t)}</span></span><button type="button" class="btn go cadd" id="cbadd">Ajouter</button></div>`}
     else if(CL.near&&cNear)head=`<div class="chd"><b>Autour ${cNear.src==='gps'?'de toi':'de ton logement'}</b><span>Les ${L.length} lieux les plus proches, à vol d'oiseau</span></div>`;
 
-    body=L.length?`<div class="cdeckw"><div class="cdeck" id="ccar" role="group" aria-roledescription="pile" aria-label="Lieux, glisse pour passer au suivant">${L.map(cCard).join('')}</div><div class="cdn"><button type="button" id="cdp" aria-label="Lieu précédent">‹</button><span id="cdc" aria-live="polite"></span><button type="button" id="cdnx" aria-label="Lieu suivant">›</button></div></div>`:'<p class="cempty">Aucun lieu avec ces filtres. Active un autre thème.</p>'}
+    body=L.length?`<div class="cdeckw"><div class="cdeck" id="ccar" role="group" aria-roledescription="pile" aria-label="Lieux, glisse pour passer au suivant">${!cIslL&&CL.bal&&cBal>=0?cBalCard(cBal):''}${L.map(cCard).join('')}</div><div class="cdn"><button type="button" id="cdp" aria-label="Lieu précédent">‹</button><span id="cdc" aria-live="polite"></span><button type="button" id="cdnx" aria-label="Lieu suivant">›</button></div></div>`:'<p class="cempty">Aucun lieu avec ces filtres. Active un autre thème.</p>'}
   /* sélecteur de jour compact ‹ J8 · 2 étapes › (22/12/2026) */
   const days=CL.prog?(()=>{const K=['all',...plan.days.map(d=>d.id)],k=Math.max(0,K.indexOf(cDay)),di=plan.days.findIndex(d=>d.id===cDay),d=plan.days[di],tid=todayId(),
     n=d?d.steps.filter(x=>byId(x.id)?.lat).length:plan.days.reduce((a,x)=>a+x.steps.length,0),col=d?DAYC[di%DAYC.length]:'#0b4f57',
     lab=d?`J${di+1} · ${n?n+' étape'+(n>1?'s':''):'journée libre'}`:'Tous les jours';
     return `<div class="cdsel" style="--dc:${col}"><button type="button" class="cdar" data-dstep="-1" aria-label="Jour précédent"${k===0?' disabled':''}>‹</button><button type="button" class="cdmid" id="cdmid" aria-expanded="false" aria-controls="cdgrid"><i></i><span>${lab}</span>${d&&d.id===tid?'<em>aujourd\'hui</em>':''}</button><button type="button" class="cdar" data-dstep="1" aria-label="Jour suivant"${k===K.length-1?' disabled':''}>›</button>
      <div class="cdgrid" id="cdgrid" hidden role="group" aria-label="Choisir un jour"><button type="button" class="cdall" data-day="all" aria-pressed="${cDay==='all'}">Tous les jours</button>${plan.days.map((x,i)=>`<button type="button" data-day="${x.id}" aria-pressed="${cDay===x.id}" class="${x.steps.length?'':'vide'}${x.id===tid?' auj':''}" style="--dc:${DAYC[i%DAYC.length]}" aria-label="Jour ${i+1}${x.steps.length?', '+x.steps.length+' étapes':', journée libre'}${x.id===tid?', aujourd\'hui':''}">J${i+1}</button>`).join('')}</div></div>`})():'';
+  /* pastille ‹ balade › (22/12/2026), sur le modèle du sélecteur de jour */
+  const bals=CL.bal&&cBal>=0&&!cIslL?(()=>{const x=BALADES[cBal],col=CG[x.g][1];
+    return `<div class="cdsel cbsel" style="--dc:${col}"><button type="button" class="cdar" data-bstep="-1" aria-label="Balade précédente"${cBal===0?' disabled':''}>‹</button><button type="button" class="cdmid" id="cbmid" aria-expanded="false" aria-controls="cbgrid"><i></i><span>${esc(x.n)}</span><small>${x.s.length} étapes</small></button><button type="button" class="cdar" data-bstep="1" aria-label="Balade suivante"${cBal===BALADES.length-1?' disabled':''}>›</button>
+     <div class="cbgrid" id="cbgrid" hidden role="group" aria-label="Choisir une balade">${BALADES.map((y,i)=>`<button type="button" data-bal="${i}" aria-pressed="${i===cBal}" style="--dc:${CG[y.g][1]}"><i></i><span><b>${esc(y.n)}</b><small>${esc(y.i)} · ${y.s.length} étapes</small></span></button>`).join('')}</div></div>`})():'';
   const near=CL.near?`<div class="cnear"><span>Autour de</span><button type="button" data-near="gps" aria-pressed="${cNear?.src==='gps'}">Ma position</button><button type="button" data-near="home" aria-pressed="${cNear?.src==='home'}"${uniqBases().length?'':' disabled'}>Mon logement</button></div>`:'';
-  b.innerHTML=days+near+head+body;
+  b.innerHTML=days+bals+near+head+body;
   b.querySelectorAll('[data-day]').forEach(x=>x.onclick=()=>cDaySet(x.dataset.day));
   b.querySelectorAll('[data-dstep]').forEach(x=>x.onclick=()=>{const K=['all',...plan.days.map(d=>d.id)],k=K.indexOf(cDay)+ +x.dataset.dstep;if(K[k])cDaySet(K[k])});
   const cm=$('cdmid');if(cm){const g=$('cdgrid');cm.onclick=e=>{e.stopPropagation();g.hidden=!g.hidden;cm.setAttribute('aria-expanded',!g.hidden);if(!g.hidden)(g.querySelector('[aria-pressed=true]')||g.querySelector('button')).focus()};
     g.onkeydown=e=>{if(e.key==='Escape'){g.hidden=true;cm.setAttribute('aria-expanded','false');cm.focus()}}}
   b.querySelectorAll('[data-near]').forEach(x=>x.onclick=()=>cNearSet(x.dataset.near));
-  b.querySelectorAll('[data-bal]').forEach(x=>x.onclick=()=>{cBal=+x.dataset.bal;cSel=null;cRoutes();cBottom();cPins();cFit(BALADES[cBal].s.map(byId).filter(p=>p&&p.lat))});
-  $('cbalx')&&($('cbalx').onclick=()=>{cBal=-1;cSel=null;cRoutes();cBottom();cPins();cFit(null)});
+  b.querySelectorAll('[data-bal]').forEach(x=>x.onclick=()=>cBalSet(+x.dataset.bal));
+  b.querySelectorAll('[data-bstep]').forEach(x=>x.onclick=()=>{const k=cBal+ +x.dataset.bstep;if(BALADES[k])cBalSet(k)});
+  const bm=$('cbmid');if(bm){const g=$('cbgrid');bm.onclick=e=>{e.stopPropagation();g.hidden=!g.hidden;bm.setAttribute('aria-expanded',!g.hidden);if(!g.hidden)(g.querySelector('[aria-pressed=true]')||g.querySelector('button')).focus()};
+    g.onkeydown=e=>{if(e.key==='Escape'){g.hidden=true;bm.setAttribute('aria-expanded','false');bm.focus()}}}
   $('cbadd')&&($('cbadd').onclick=()=>cBalAdd(cBal));
   $('cislx')&&($('cislx').onclick=()=>{cIsl=cIslL;cIslL=null;cSel=null;cBottom();cPins()});
   $('cislv')&&($('cislv').onclick=()=>{lisl=cIslL;lcat='';favOnly=false;$('q').value='';renderList();location.hash='lieux';scrollTo(0,0)});
   const car=$('ccar');if(car){cDeck();const ids=[...car.querySelectorAll('.ccard[data-id]')].map(c=>+c.dataset.id),go=d=>{const k=Math.max(0,Math.min(ids.length-1,cDeckI+d));if(k!==cDeckI||cSel==null)cPick(ids[k],1)};
-    car.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=()=>{if(car._sw)return;if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)});
+    car.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=e=>{if(car._sw)return;if(c.dataset.id==='0'){if(e.target.closest('.cbadd'))cBalAdd(cBal);else if(cSel!==0)cPick(0,1);return}if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)});
     $('cdp').onclick=()=>go(-1);$('cdnx').onclick=()=>go(1);
     car.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}};
     let x0=null;car.addEventListener('pointerdown',e=>{x0=e.clientX;car._sw=0});car.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){car._sw=1;setTimeout(()=>car._sw=0,50);go(dx<0?1:-1)}});car.addEventListener('pointercancel',()=>x0=null)}
 }
 let cDeckI=0;
+function cBalDef(){const v=+sessionStorage.getItem('gwada.cbal');return v>=0&&v<BALADES.length?v:0}
+function cBalSet(k){cBal=k;sessionStorage.setItem('gwada.cbal',k);cSel=null;cDeckI=0;cRoutes();cBottom();cPins();cFit(BALADES[k].s.map(byId).filter(p=>p&&p.lat))}
+function cBalCard(i){const x=BALADES[i],p=byId(x.s[0]);return `<div class="ccard cbcard" data-id="0" role="group" aria-label="Balade : ${esc(x.n)}"><span class="cim" style="background-image:url(${p?cImg(p):''})"><i class="cbtag">Balade</i></span><span class="ctx"><small style="color:${CG[x.g][1]}">${esc(x.i)} · ${x.s.length} étapes</small><span class="cbt">${esc(x.t)}</span><button type="button" class="cbadd">+ Ajouter au programme</button></span></div>`}
 function cDeck(){const car=$('ccar');if(!car||!car.classList.contains('cdeck'))return;const C=[...car.querySelectorAll('.ccard[data-id]')],k=C.findIndex(c=>+c.dataset.id===cSel);if(k>=0)cDeckI=k;else if(cDeckI>=C.length)cDeckI=0;
   C.forEach((c,i)=>{const d=i-cDeckI;c.dataset.d=d<0?'g':d>3?'h':d;c.tabIndex=d===0?0:-1;c.setAttribute('aria-hidden',d<0||d>2?'true':'false')});
   const n=$('cdc');if(n)n.textContent=(cDeckI+1)+' / '+C.length;const a=$('cdp'),b=$('cdnx');if(a)a.disabled=cDeckI===0;if(b)b.disabled=cDeckI===C.length-1}
 function cDaySet(k){cDay=k;sessionStorage.setItem('gwada.cday',k);cSel=null;cRoutes();cBottom();cPins();if(cDay!=='all'){const d=plan.days.find(y=>y.id===cDay);cFit([home(baseOf(d)),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat))}else cFit(null)}
 /* jour affiché à l'activation du calque : aujourd'hui pendant le séjour, sinon tous les jours ; puis le dernier choix de la session */
 function cDayDef(){const v=sessionStorage.getItem('gwada.cday');return v&&(v==='all'||plan.days.some(d=>d.id===v))?v:(todayId()||'all')}
-function cPick(id,scroll){cSel=id;const p=byId(id);$('bigmap').querySelectorAll('.ccard').forEach(c=>c.classList.toggle('on',+c.dataset.id===id));cPins();if(p)cGo(p);
+function cPick(id,scroll){cSel=id;if(id===0&&CL.bal&&cBal>=0){$('bigmap').querySelectorAll('.ccard').forEach(c=>c.classList.toggle('on',c.dataset.id==='0'));cPins();cDeck();cFit(BALADES[cBal].s.map(byId).filter(p=>p&&p.lat));return}const p=byId(id);$('bigmap').querySelectorAll('.ccard').forEach(c=>c.classList.toggle('on',+c.dataset.id===id));cPins();if(p)cGo(p);
   if($('ccar')&&$('ccar').classList.contains('cdeck')){cDeck();return}
   if(scroll){const c=$('cbot').querySelector(`.ccard[data-id="${id}"]`);if(c){cSup=1;c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});setTimeout(()=>cSup=0,600)}}}
 /* ---------- carte postale d'une île ---------- */
@@ -2636,8 +2666,8 @@ function cLayers(){const m=$('clay');if(!m.hidden){m.hidden=true;$('clb').setAtt
   m.innerHTML=`<p class="clt">Calques</p>${CLD.map(([k,l,d])=>`<label class="csw"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" data-l="${k}" ${CL[k]?'checked':''}><i></i></label>`).join('')}<p class="cnote">Liaisons en bateau : tracés indicatifs, horaires et durées [À VÉRIFIER]. Positions des lieux : 49 précises, 13 probables, 5 approximatives (voir chaque fiche).</p>`;
   m.hidden=false;$('clb').setAttribute('aria-expanded','true');
   m.querySelectorAll('[data-l]').forEach(i=>i.onchange=()=>{const k=i.dataset.l;CL[k]=i.checked;cSave();cIsl=cIslL=null;cSel=null;
-    if(k==='bal'&&!CL.bal)cBal=-1;if(k==='prog'&&!CL.prog)cDay='all';if(k==='prog'&&CL.prog)cDay=cDayDef();if(k==='near'){if(CL.near&&!cNear&&uniqBases().length)cNearSet('home',1);if(!CL.near)cNear=null}
-    $('cmb').classList.toggle('act',CL.prog||CL.bal||CL.near);cAmb();cRoutes();cBottom();cPins();if(k==='bal'&&!CL.bal||k==='near'&&!CL.near)cFit(null)})}
+    if(k==='bal'){cBal=CL.bal?cBalDef():-1;cDeckI=0}if(k==='prog'&&!CL.prog)cDay='all';if(k==='prog'&&CL.prog)cDay=cDayDef();if(k==='near'){if(CL.near&&!cNear&&uniqBases().length)cNearSet('home',1);if(!CL.near)cNear=null}
+    $('cmb').classList.toggle('act',CL.prog||CL.bal||CL.near);cAmb();cRoutes();cBottom();cPins();if(k==='bal'&&!CL.bal||k==='near'&&!CL.near)cFit(null);if(k==='bal'&&CL.bal)cFit(BALADES[cBal].s.map(byId).filter(p=>p&&p.lat))})}
 function cNearSet(src,quiet){if(src==='home'){const h=uniqBases()[0];if(!h)return toast('Indique d\'abord un logement dans le programme');cNear={lat:h.lat,lon:h.lon,src:'home'};cAfterNear();return}
   if(!navigator.geolocation)return toast('Localisation indisponible sur cet appareil');toast('Recherche de ta position…');
   navigator.geolocation.getCurrentPosition(g=>{const a=g.coords.latitude,b=g.coords.longitude;if(!(a>15.8&&a<16.56&&b>-61.9&&b<-60.95))return toast('Ta position est hors de la Guadeloupe');cNear={lat:a,lon:b,src:'gps'};cAfterNear()},()=>toast('Position refusée ou introuvable'),{enableHighAccuracy:true,timeout:15000})}

@@ -179,3 +179,26 @@ body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){.cfhd{animation:none}}
 .cfhd{animation:cfhd .45s ease}@keyframes cfhd{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.cfhd{animation:none}}
+/* balades : pastille ‹ balade › et carte « balade » en tête de pile (22/12/2026) */
+.cbsel .cdmid{min-width:0;max-width:calc(100vw - 150px)}
+.cbsel .cdmid span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cbsel .cdmid small{flex:none;font:600 12px Inter,sans-serif;color:#5d6b6e}
+.cbgrid{position:absolute;left:0;bottom:calc(100% + 8px);width:min(330px,calc(100vw - 32px));max-height:min(60vh,430px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:18px;background:rgba(255,253,246,.98);box-shadow:0 8px 28px rgba(40,30,10,.25);z-index:6}
+.cbgrid button{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:0;border-radius:12px;background:none;text-align:left;color:#1d2b36;cursor:pointer}
+.cbgrid button i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--dc)}
+.cbgrid button b{display:block;font:700 14px Inter,sans-serif;line-height:1.25}
+.cbgrid button small{display:block;font:500 12px Inter,sans-serif;color:#5d6b6e}
+.cbgrid button[aria-pressed=true]{background:color-mix(in srgb,var(--dc) 16%,#fff)}
+.cbgrid button:focus-visible{outline:2px solid #0b4f57;outline-offset:1px}
+.ccard.cbcard{cursor:default}
+.cbcard .cim{position:relative}
+.cbtag{position:absolute;left:4px;bottom:4px;font:700 10.5px Inter,sans-serif;font-style:normal;color:#fff;background:#d93a5b;padding:2px 6px;border-radius:99px}
+.cbcard .ctx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cbt{font-size:12.5px;line-height:1.3;color:#3b4a4d;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cbadd{align-self:flex-start;margin-top:auto;min-height:30px;padding:0 12px;border:0;border-radius:99px;background:#d93a5b;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
+.cbadd:focus-visible{outline:2px solid #0b4f57;outline-offset:2px}
+:root[data-theme=dark] .cbgrid{background:rgba(20,44,48,.97)}:root[data-theme=dark] .cbgrid button{color:#e8f2ef}:root[data-theme=dark] .cbgrid button small,:root[data-theme=dark] .cbsel .cdmid small{color:#b8c8c6}
+:root[data-theme=dark] .cbgrid button[aria-pressed=true]{background:color-mix(in srgb,var(--dc) 30%,#14302f)}:root[data-theme=dark] .cbt{color:#c9d6d4}
+/* panneau des calques au-dessus du bouton « Tout » */
+.cctl:has(#clay:not([hidden])),.cctl:has(#cmenu:not([hidden])){z-index:9}
+.cdmid i{flex:none}
