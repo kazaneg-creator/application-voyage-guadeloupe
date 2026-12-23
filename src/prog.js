@@ -164,11 +164,10 @@ renderDay=function(){
   const left=P.filter(p=>!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)),mg=left.some(p=>zone(p)==='M')&&!L.some(p=>zone(p)==='M');
   const sug=ctr?left.filter(p=>p.lat&&zone(p)===(ctr.z||zone(ctr))).map(p=>[p,km(ctr,p)]).sort((a,b)=>pgRank(a[0],a[1])-pgRank(b[0],b[1])||(!!IMG[b[0].id]-!!IMG[a[0].id])||a[1]-b[1]).slice(0,8):[];
   const MG=CISL.find(c=>c[1]==='Marie-Galante');
-  $('dleft').innerHTML=(sug.length||mg?`<h3 class="pgh">${pgi('plus')}Envie d'ajouter ?</h3><p class="pghs">Des lieux pas encore au programme, près de ce jour.</p>`:'')+
-   (mg&&MG?`<div class="note pginv" style="--x:url(${MG[2]})"><span><b>Marie-Galante t'attend</b>Le tableau de Marc conseille 2 nuits sur place, à Grand-Bourg ou Saint-Louis. Indique-le sur le premier des 2 jours : un programme type est proposé, avec charrette à bœufs, Gueule Grand Gouffre, distillerie Bielle, moulins et bokits chez Jeannette.</span><button type="button" class="btn go" id="dmg">Indiquer un logement</button></div>`:'')+
+  $('dleft').innerHTML=(sug.length?`<h3 class="pgh">${pgi('plus')}Envie d'ajouter ?</h3><p class="pghs">Des lieux pas encore au programme, près de ce jour.</p>`:'')+
    (sug.length?pgCar(sug.map(([p,k])=>[p,(k<1?'à côté':'≈ '+Math.round(k*1.35)+' km')+' · '+match(p)+' % pour toi']),'',1):'')+
    (left.length?`<button type="button" class="pglink" id="dallleft">Tout ce qui n'est pas au programme (${left.length}) ›</button>`:'');
-  const ml=$('dmg');if(ml)ml.onclick=()=>baseSheet();const al=$('dallleft');if(al)al.onclick=()=>pgListSheet(`Pas encore au programme (${left.length})`,left.sort((a,b)=>pgRank(a)-pgRank(b)||match(b)-match(a)),'Trop loin des logements, plus de place dans les journées, ou retirées par toi. Ouvre une fiche pour l\'ajouter à un jour.');
+  const al=$('dallleft');if(al)al.onclick=()=>pgListSheet(`Pas encore au programme (${left.length})`,left.sort((a,b)=>pgRank(a)-pgRank(b)||match(b)-match(a)),'Trop loin des logements, plus de place dans les journées, ou retirées par toi. Ouvre une fiche pour l\'ajouter à un jour.');
   ['planb','dleft'].forEach(id=>$(id).querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.sug)));
   ['planb','dleft'].forEach(id=>$(id).querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addTo(+b.dataset.add,d.id)));
   /* outils */

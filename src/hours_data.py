@@ -329,3 +329,15 @@ SUG += [
   "pres": "Plage de sable blanc d'environ 150 m, protégée par la barrière de corail : lagon calme, bien pour les enfants et le snorkeling. Ombre des raisiniers et cocotiers ; restaurants de plage (Labord'Beach, Le Zion) sur place.",
   "h": _PLG, "r": [{"v": 4.6, "n": 123, "s": "Google (cité par Wanderlog)", "u": _WL + "10325206"}]},
 ]
+
+# 23/12/2026 : la plage du bourg de Sainte-Anne en journée (demande de l'utilisateur). Le tableau de Marc ne la donne qu'en nocturne (id 41) :
+# mêmes coordonnées, lien et durée que cette fiche ; aucune note ni avis inventés.
+SUG += [
+ {"id": 155, "nom": "Plage du bourg de Sainte-Anne", "cat": "plage", "ile": "Grande-Terre", "lieu": "Sainte-Anne", "lat": 16.22257, "lon": -61.38024, "gc": "p",
+  "src": "Plage municipale (Kontiki), mêmes coordonnées que la fiche nocturne du tableau de Marc", "tarif": "Gratuit", "duree": "3h", "diff": "",
+  "just": "Ajoutée à la demande de l'utilisateur le 23/12/2026, en journée. Le tableau de Marc la cite en nocturne (dans son top 3 des plages). Lien vérifié le 22/12/2026.",
+  "url": "https://www.antillesexception.com/destination-caraibe/vacances-guadeloupe/plages-guadeloupe/Plage-de-Sainte-Anne", "st": "Blog / média tiers",
+  "pres": "La plage du bourg de Sainte-Anne, cette fois en journée, pour la baignade. Marc la classe dans son top 3 des plages : assez touristique, voile possible, parking payant (environ 2 € selon Marc [À VÉRIFIER]). Elle est aussi proposée le soir dans le tableau de Marc.",
+  "h": {"t": "Accès libre (plage)", "k": "l", "d": None}},
+]
+NOTES_NONE.update({155: "Pas de note propre : le tableau de Marc note la fiche nocturne de la même plage."})

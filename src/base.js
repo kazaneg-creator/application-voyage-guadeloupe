@@ -53,6 +53,8 @@ function orderFrom(H,ids){
   while(imp&&guard++<50){imp=false;for(let i=a;i<b-1;i++)for(let j=i+1;j<b;j++){const s=seq.slice(0,i).concat(seq.slice(i,j+1).reverse(),seq.slice(j+1)),c=cost(s);if(c<best-0.5){best=c;seq.splice(0,seq.length,...s);imp=true}}}
   return seq.map(p=>p.id)}
 
+/* même lieu en journée et en nocturne : pas les deux le même jour (23/12/2026) */
+const TWIN={41:155,155:41};
 /* remplit une journée : score « Pour vous » moins le temps de route, rayon et route plafonnés selon le rythme, variété, horaires, calendrier */
 function fillDay(d,pool,tg){
   const i=dIdx(d),N=plan.days.length,kind=typeof tg==='string'?tg:kindOf(i)==='arr'?'arr':'',H=hubOf(d);
@@ -95,7 +97,7 @@ function fillDay(d,pool,tg){
   for(let n=0;n<10;n++){
     const cats={};ids.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
     const pts=ids.map(byId).filter(q=>q&&q.lat),near=p=>Math.min(x0(p),...pts.map(q=>tmin(q,p)));
-    const ranked=cand.filter(x=>!ids.includes(x.p.id)&&!(LIM[x.p.cat]&&(cats[x.p.cat]||0)>=LIM[x.p.cat])).map(x=>{const dm=pts.length?near(x.p):x.t;return {...x,dm,v:match(x.p)-dm-Math.max(0,dm-40)-12*(cats[x.p.cat]||0)+cal(x.p)-(rep2&&x.p.cat===rep2&&!EVE(x.p)?30:0)-(used.has(x.p.id)?20:0)}}).filter(x=>!pts.length||x.dm<=45).sort((a,b)=>b.v-a.v);
+    const ranked=cand.filter(x=>!ids.includes(x.p.id)&&!(TWIN[x.p.id]&&ids.includes(TWIN[x.p.id]))&&!(LIM[x.p.cat]&&(cats[x.p.cat]||0)>=LIM[x.p.cat])).map(x=>{const dm=pts.length?near(x.p):x.t;return {...x,dm,v:match(x.p)-dm-Math.max(0,dm-40)-12*(cats[x.p.cat]||0)+cal(x.p)-(rep2&&x.p.cat===rep2&&!EVE(x.p)?30:0)-(used.has(x.p.id)?20:0)}}).filter(x=>!pts.length||x.dm<=45).sort((a,b)=>b.v-a.v);
     let added=false;
     for(const x of ranked){const r=test([...ids,x.p.id]);if(r){ids.push(x.p.id);best=r;added=true;break}}
     if(!added)break}
