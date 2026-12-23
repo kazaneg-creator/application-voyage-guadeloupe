@@ -548,4 +548,7 @@ _btn=_re.search(r'<button class="rainbtn" id="rain" aria-pressed="false">(<svg.*
 S=S[:_m.start()]+'<header class="hpc">\n <span class="hpcr">Image générée par IA</span>\n <div class="top"><div class="hpct"><span class="hpck">Carnet de route</span><h1>Bienvenue en Gwada !</h1><p id="hmsg">5 îles à découvrir</p><span hidden><span id="nadr"></span><span id="nbjh">15</span></span></div><button class="rainbtn" id="rain" aria-pressed="false" aria-label="Il pleut : lieux à l\'abri en premier" title="Il pleut">'+_btn+'</button></div>\n <div class="madras" aria-hidden="true"></div>\n</header>'+S[_m.end():]
 rep("/* ---------- routage ---------- */", open(SP + 'entete.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'entete.css').read() + "</style>")
+# ---- « N min de route » affiché : compte aussi la route jusqu'à l'embarcadère (23/12/2026) ; T.road (planning) ne change pas ----
+rep("return {L,end:t,actEnd,visit,road,boat,H,He,back}}", "const drive=road+(L[0]&&L[0].leg&&L[0].leg.t==='bateau'&&L[0].leg.road?L[0].leg.road.min:0)+(back&&back.t==='bateau'&&back.road?back.road.min:0);\n  return {L,end:t,actEnd,visit,road,drive,boat,H,He,back}}")
+rep("<div><b>${dur(T.road)}</b>de route${T.boat?' + bateau':''}</div>", "<div><b>${dur(T.drive)}</b>de route${T.boat?' + bateau':''}</div>")
 open(F, 'w').write(S); print('reset ok')
