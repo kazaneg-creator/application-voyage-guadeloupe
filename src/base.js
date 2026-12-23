@@ -69,12 +69,17 @@ function fillDay(d,pool,tg){
   else if(kind==='last'){mx=1;maxSt=1;rad=30;lim=13*60;catOk=p=>LIGHT.includes(p.cat)&&!late(p)&&(durMin(p.duree)<=120||p.cat==='plage')} /* jour du départ (22/12/2026) : 1 activité légère le matin, ≤ 2 h, finie avant 13 h retour compris, ≤ 30 min du dernier logement */
   const vmax=({calme:330,equilibre:420,intense:600}[ry]||420)*(typeof tg==='number'?Math.max(.35,Math.min(1,tg/mx0)):1),emax=kids==='moins6'?0:ry==='intense'?2:1;
   const LIM={resto:1,soiree:1,gouter:1,marche:1,plage:2},rmax=ROADMAX();
-  const HT=d.exc&&homeFor(d)?homeFor(d):H,test=ids=>{const tmp={start:d.start,steps:orderFrom(H,ids).map(id=>({id,d:oldD(id)}))},T=timeline(tmp,HT);
+  const HT=d.exc&&homeFor(d)?homeFor(d):H;
+  /* vrai trajet du jour (23/12/2026) : départ du logement de la veille ou du jour, arrivée au logement du soir, avec route jusqu'au port et traversée */
+  const se=kind==='arr'?null:dayEnds(d),Hs=se&&se[0]||HT,He=se&&se[1]||HT,l0=Hs&&H&&Hs.z!==H.z?legPort(Hs,H):null,pr=l0&&l0.port&&l0.road?l0.road.min:0;
+  if(pr&&(!d.mod||d.auto)){const [a,b]=d.start.split(':').map(Number),m=Math.max(390,Math.floor((a*60+b-pr)/5)*5);d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')} /* départ avancé selon la route jusqu'au port, jamais avant 6h30 */
+  const test=ids=>{const tmp={start:d.start,steps:orderFrom(H,ids).map(id=>({id,d:oldD(id)}))},T=timeline(tmp,Hs,He);
     const day=T.L.filter(x=>!EVE(x.p)),dayEnd=day.length?day[day.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
     if(dayEnd>18.5*60||T.actEnd>(eve?21.5:19.5)*60)return null;
     if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;
     if(lim!=null&&(HT.virt?T.actEnd:T.end)>lim)return null;
     if((d.exc==='S'||d.exc==='D')&&T.actEnd>17*60)return null; /* excursion en bateau : retour avant les derniers départs [À VÉRIFIER] */
+    if(T.back&&T.back.port&&(T.actEnd>17*60||T.end>20.5*60)&&ids.length>keep.length)return null; /* aller-retour en bateau dans la journée : fin sur l'île à 17h [À VÉRIFIER], retour au logement à 20h30 au plus tard (choix de l'utilisateur) */
     if(T.road>rmax&&ids.length>keep.length)return null;
     if(day.filter(x=>x.p.cat!=='gouter'&&x.p.cat!=='marche').length>mx||day.reduce((a,x)=>a+x.du,0)>vmax||T.L.filter(x=>EVE(x.p)).length>emax)return null;
     if(T.L.length>Math.max(maxSt,keep.length))return null;

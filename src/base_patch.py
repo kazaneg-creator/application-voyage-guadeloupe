@@ -551,4 +551,7 @@ rep("</style>", open(SP + 'entete.css').read() + "</style>")
 # ---- « N min de route » affiché : compte aussi la route jusqu'à l'embarcadère (23/12/2026) ; T.road (planning) ne change pas ----
 rep("return {L,end:t,actEnd,visit,road,boat,H,He,back}}", "const drive=road+(L[0]&&L[0].leg&&L[0].leg.t==='bateau'&&L[0].leg.road?L[0].leg.road.min:0)+(back&&back.t==='bateau'&&back.road?back.road.min:0);\n  return {L,end:t,actEnd,visit,road,drive,boat,H,He,back}}")
 rep("<div><b>${dur(T.road)}</b>de route${T.boat?' + bateau':''}</div>", "<div><b>${dur(T.drive)}</b>de route${T.boat?' + bateau':''}</div>")
+# ---- timeline : point d'arrivée du soir optionnel (23/12/2026) ----
+rep("function timeline(d,H){", "function timeline(d,H,He2){")
+rep("}else He=H;let lunch=0;", "}else He=He2!==undefined?He2:H;let lunch=0;")
 open(F, 'w').write(S); print('reset ok')
