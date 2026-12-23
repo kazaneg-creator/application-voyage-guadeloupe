@@ -118,3 +118,7 @@
 /* aller et retour (22/12/2026) */
 .pgdep.need{background:#fff;color:#1d2b36;border:1.5px dashed #9aa5a8}.pgdep.need span{flex:1;display:flex;flex-direction:column}.pgdep.need small{color:#5b6b72;font-size:12.5px}.pgdep.need .btn{flex:none}
 .leg.back{font-size:13px;color:#5b6b72;border-style:dashed}.leg.back b{color:#1d2b36;font-weight:600}
+/* badges ♥ favori / ★ coup de cœur de Marc sur les suggestions (23/12/2026) */
+.pgbdg{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;line-height:1;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}
+.pgbdg.fav{background:#d93a5b}.pgbdg.marc{background:#f2b705;color:#3a2a00}
+.pgbdg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

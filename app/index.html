@@ -756,6 +756,10 @@ dialog.fiche[open]{display:flex}
 /* aller et retour (22/12/2026) */
 .pgdep.need{background:#fff;color:#1d2b36;border:1.5px dashed #9aa5a8}.pgdep.need span{flex:1;display:flex;flex-direction:column}.pgdep.need small{color:#5b6b72;font-size:12.5px}.pgdep.need .btn{flex:none}
 .leg.back{font-size:13px;color:#5b6b72;border-style:dashed}.leg.back b{color:#1d2b36;font-weight:600}
+/* badges ♥ favori / ★ coup de cœur de Marc sur les suggestions (23/12/2026) */
+.pgbdg{position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;line-height:1;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);pointer-events:none}
+.pgbdg.fav{background:#d93a5b}.pgbdg.marc{background:#f2b705;color:#3a2a00}
+.pgbdg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ---------- Lieux : carnet ---------- */
 #v-lieux{--paper:#fbf6ea;--paper2:#f3e9d2;--ink2:#3b3226;--tape:rgba(242,183,5,.55);max-width:980px;margin:0 auto}:where(:root[data-theme=dark]) /* ---------- Lieux : carnet ---------- */
 #v-lieux{--paper:#1d2427;--paper2:#263034;--ink2:#efe6d4;--tape:rgba(242,183,5,.4)}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) /* ---------- Lieux : carnet ---------- */
@@ -2827,7 +2831,13 @@ function cBalAdd(i){const x=BALADES[i],sh=$('sheet');if(!progGate(x.s))return;
   sh.innerHTML=`<div class="body"><div class="dh"><h2 id="sname">Ajouter la balade</h2><button class="btn" id="rclose">Fermer</button></div><p style="margin-top:0"><b>${esc(x.n)}</b> · ${x.s.length} étapes. Choisis le jour : les étapes s'ajoutent à la fin de ce jour, tu pourras les réordonner dans le programme.</p>
    <div class="opts">${plan.days.map(d=>`<button type="button" class="opt" data-d="${d.id}"><b>${dayLabel(d)}</b><span>${d.steps.length} étape${d.steps.length>1?'s':''} déjà prévue${d.steps.length>1?'s':''}</span></button>`).join('')}</div></div>`;
   $('rclose').onclick=()=>sh.close();
-  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);const bad=x.s.find(id=>!isleOk(id,d));if(bad){toast(isleMsg(bad,d));return}x.s.forEach(id=>{if(!d.steps.some(s=>s.id===id))d.steps.push({id,d:null})});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${x.s.length} étapes`)});
+  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);const bad=x.s.find(id=>!isleOk(id,d));if(bad){toast(isleMsg(bad,d));return}const other=id=>plan.days.find(y=>y!==d&&y.steps.some(s=>s.id===id)),dup=x.s.filter(other);
+    const put=mv=>{let n=0;x.s.forEach(id=>{const o=other(id);if(o){if(!mv||isDone(id))return;plan.days.forEach(y=>{if(y!==d&&y.steps.some(s=>s.id===id)){y.steps=y.steps.filter(s=>s.id!==id);y.mod=true}})}if(!d.steps.some(s=>s.id===id)){d.steps.push({id,d:null});n++}});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${n} étape${n>1?'s':''}`+(dup.length&&!mv?` (${dup.length} déjà prévue${dup.length>1?'s':''} un autre jour)`:''))};
+    if(!dup.length)return put(0);
+    /* un lieu n'apparaît qu'une fois dans le programme (23/12/2026) */
+    sh.querySelector('.body').innerHTML=`<div class="dh"><h2 id="sname">Déjà au programme</h2></div><p>${dup.length>1?'Ces étapes de la balade sont':'Cette étape de la balade est'} déjà prévue${dup.length>1?'s':''} un autre jour :</p><ul>${dup.map(id=>`<li><b>${esc(byId(id).nom)}</b> · ${esc(dayLabel(other(id)).toLowerCase())}${isDone(id)?' (déjà fait, reste à sa place)':''}</li>`).join('')}</ul>
+     <div class="row" style="margin-top:8px"><button class="btn go" id="bmv">Les déplacer au ${esc(dayLabel(d).toLowerCase())}</button><button class="btn" id="bkeep">Les laisser où elles sont</button></div>`;
+    $('bmv').onclick=()=>put(1);$('bkeep').onclick=()=>put(0)});
   if(!sh.open)sh.showModal()}
 /* ---------- montage ---------- */
 function cDims(){const v=$('v-carte'),n=document.querySelector('nav.tabs');if(!v||!n)return;const r=n.getBoundingClientRect(),bottom=r.top>innerHeight/2;
@@ -2971,7 +2981,7 @@ function fBar(p){const dj=daysOf(p.id),isF=fav.has(p.id),dn=isDone(p.id);
    <div class="fdm" id="fdm" role="menu" hidden></div></div>`}
 function fDayMenu(ids,anchor){const m=$('fdm');if(!m.hidden){m.hidden=true;return}
   m.innerHTML=`<p>Ajouter au programme</p>${plan.days.map(d=>{const has=ids.every(id=>d.steps.some(s=>s.id===id));return `<button type="button" role="menuitem" data-fd="${d.id}"${has?' aria-checked="true"':''}><b>${dayLabel(d)}</b><span>${has?'déjà prévu':d.steps.length+' étape'+(d.steps.length>1?'s':'')}</span></button>`}).join('')}`;
-  m.hidden=false;m.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{ids.forEach(id=>addTo(id,b.dataset.fd));m.hidden=true;openSheet(fList[fIdx],1)})}
+  m.hidden=false;m.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{let ask=0;ids.forEach(id=>{if(!ask&&addTo(id,b.dataset.fd)==='ask')ask=1});m.hidden=true;if(!ask)openSheet(fList[fIdx],1)})}
 openSheet=function(id,keep){
   const p=P.find(x=>x.id===id);if(!p)return;const d=$('sheet');
   if(!keep||!fList.includes(id)){fList=fListFrom(id)}fIdx=fList.indexOf(id);
@@ -3002,7 +3012,7 @@ openSheet=function(id,keep){
   $('fv').onclick=()=>{fav.has(id)?fav.delete(id):fav.add(id);store.set('fav',[...fav]);renderFav();renderList();toast(fav.has(id)?'Ajouté aux favoris':'Retiré des favoris');openSheet(id,1)};
   $('sdone').addEventListener('click',e=>{e.stopPropagation();toggleDone(id,null);toast(isDone(id)?'Bravo, c\'est fait !':'Marqué comme pas encore fait');openSheet(id,1)});
   d.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>{fList=[id,...[...d.querySelectorAll('[data-fo]')].map(x=>+x.dataset.fo)];openSheet(+b.dataset.fo,1)});
-  d.querySelectorAll('[data-fadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const q=+b.dataset.fadd,dj=daysOf(id)[0];if(dj){addTo(q,dj);openSheet(id,1)}else fDayMenu([q])});
+  d.querySelectorAll('[data-fadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const q=+b.dataset.fadd,dj=daysOf(id)[0];if(dj){if(addTo(q,dj)!=='ask')openSheet(id,1)}else fDayMenu([q])});
   sc.onscroll=()=>{$('fmini').classList.toggle('on',sc.scrollTop>200)};
   /* balayage vers la fiche voisine */
   let sx=null,sy=0;sc.addEventListener('touchstart',e=>{if(e.target.closest('.fph,.fcb,.hsw'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -3111,7 +3121,10 @@ function pgMap(T){const pts=T.L.map(x=>x.p).filter(p=>p.lat),all=(T.H?[T.H]:[]).
    ${T.L.map((x,k)=>{if(!x.p.lat)return '';const [px,py]=pj(x.p.lon,x.p.lat),c=isDone(x.p.id)?'#9aa5a8':CG[grpOf(x.p.cat)][1];return `<g class="pgpin" data-k="${k}" transform="translate(${px} ${py}) scale(${s})" tabindex="0" role="button" aria-label="Étape ${k+1} : ${esc(x.p.nom)}"><path d="M0 0C-4-7-13-11-13-21A13 13 0 1 1 13-21C13-11 4-7 0 0Z" fill="${c}" stroke="#fff" stroke-width="2.4"/><text y="-21" text-anchor="middle" dominant-baseline="central">${k+1}</text></g>`}).join('')}</svg>`}
 function pgToMap(id){cFocOpen(id)}
 /* carrousel de suggestions */
-function pgCar(list,sub,add){return `<div class="pgcar">${list.map(([p,t])=>`<div class="pgsg"><button type="button" class="pgsgi" data-sug="${p.id}" style="background-image:url(${cImg(p)})" aria-label="Ouvrir la fiche : ${esc(p.nom)}"></button>${add?`<button type="button" class="pgplus" data-add="${p.id}" aria-label="Ajouter ${esc(p.nom)} à ce jour">${pgi('plus')}</button>`:''}<b>${esc(p.nom)}</b><span>${esc(t)}</span></div>`).join('')}</div>`}
+/* ordre des suggestions (23/12/2026) : favoris (♥, dont ceux gardés au Coup de foudre) à moins de 35 km, puis coups de cœur de Marc (note 5), puis les autres */
+const pgRank=(p,k)=>fav.has(p.id)&&(k==null||k<=35)?0:p.note===5?1:2;
+const pgBadge=p=>fav.has(p.id)?'<i class="pgbdg fav" title="Favori">♥<span class="sr"> favori</span></i>':p.note===5?'<i class="pgbdg marc" title="Coup de cœur de Marc">★<span class="sr"> coup de cœur de Marc</span></i>':'';
+function pgCar(list,sub,add){return `<div class="pgcar">${list.map(([p,t])=>`<div class="pgsg"><button type="button" class="pgsgi" data-sug="${p.id}" style="background-image:url(${cImg(p)})" aria-label="Ouvrir la fiche : ${esc(p.nom)}${fav.has(p.id)?', favori':p.note===5?', coup de cœur de Marc':''}"></button>${pgBadge(p)}${add?`<button type="button" class="pgplus" data-add="${p.id}" aria-label="Ajouter ${esc(p.nom)} à ce jour">${pgi('plus')}</button>`:''}<b>${esc(p.nom)}</b><span>${esc(t)}</span></div>`).join('')}</div>`}
 function pgSwap(d,k){const st=d.steps,cur=byId(st[k].id),inPlan=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id))),g=grpOf(cur.cat),sh=$('sheet');
   const L=P.filter(p=>p.lat&&!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)&&zone(p)===zone(cur)).map(p=>[p,km(cur,p)]).sort((a,b)=>(grpOf(b[0].cat)===g)-(grpOf(a[0].cat)===g)||a[1]-b[1]).slice(0,12);
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Remplacer « ${esc(cur.nom)} »</h2><button class="btn" id="swx">Fermer</button></div><p class="mute" style="margin:0;font-size:14px">Des lieux proches, pas encore au programme, en commençant par le même thème.</p>
@@ -3225,13 +3238,13 @@ renderDay=function(){
     const bad=L.filter(p=>['eviter','reporter'].includes(rainOf(p))).length;
     $('planb').innerHTML=`<h3 class="pgh">${pgi('rain')}Plans B sous la pluie${!pluie?' <small>(saison des pluies)</small>':''}</h3><p class="pghs">${bad?bad+' étape'+(bad>1?'s':'')+' du jour à reporter ou à éviter sous la pluie. ':'Les étapes du jour restent faisables. '}Lieux couverts à moins de 35 km :</p>${B2.length?pgCar(B2.map(([p,k])=>[p,Math.round(k)+' km · '+RAINTXT[rainOf(p)][0]]),'',1):'<p class="empty">Pas de lieu couvert proche dans le carnet.</p>'}`}else $('planb').innerHTML='';
   const left=P.filter(p=>!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)),mg=left.some(p=>zone(p)==='M')&&!L.some(p=>zone(p)==='M');
-  const sug=ctr?left.filter(p=>p.lat&&zone(p)===(ctr.z||zone(ctr))).map(p=>[p,km(ctr,p)]).sort((a,b)=>(!!IMG[b[0].id]-!!IMG[a[0].id])||a[1]-b[1]).slice(0,8):[];
+  const sug=ctr?left.filter(p=>p.lat&&zone(p)===(ctr.z||zone(ctr))).map(p=>[p,km(ctr,p)]).sort((a,b)=>pgRank(a[0],a[1])-pgRank(b[0],b[1])||(!!IMG[b[0].id]-!!IMG[a[0].id])||a[1]-b[1]).slice(0,8):[];
   const MG=CISL.find(c=>c[1]==='Marie-Galante');
   $('dleft').innerHTML=(sug.length||mg?`<h3 class="pgh">${pgi('plus')}Envie d'ajouter ?</h3><p class="pghs">Des lieux pas encore au programme, près de ce jour.</p>`:'')+
    (mg&&MG?`<div class="note pginv" style="--x:url(${MG[2]})"><span><b>Marie-Galante t'attend</b>Le tableau de Marc conseille 2 nuits sur place, à Grand-Bourg ou Saint-Louis. Indique-le sur le premier des 2 jours : un programme type est proposé, avec charrette à bœufs, Gueule Grand Gouffre, distillerie Bielle, moulins et bokits chez Jeannette.</span><button type="button" class="btn go" id="dmg">Indiquer un logement</button></div>`:'')+
    (sug.length?pgCar(sug.map(([p,k])=>[p,(k<1?'à côté':'≈ '+Math.round(k*1.35)+' km')+' · '+match(p)+' % pour toi']),'',1):'')+
    (left.length?`<button type="button" class="pglink" id="dallleft">Tout ce qui n'est pas au programme (${left.length}) ›</button>`:'');
-  const ml=$('dmg');if(ml)ml.onclick=()=>baseSheet();const al=$('dallleft');if(al)al.onclick=()=>pgListSheet(`Pas encore au programme (${left.length})`,left.sort((a,b)=>match(b)-match(a)),'Trop loin des logements, plus de place dans les journées, ou retirées par toi. Ouvre une fiche pour l\'ajouter à un jour.');
+  const ml=$('dmg');if(ml)ml.onclick=()=>baseSheet();const al=$('dallleft');if(al)al.onclick=()=>pgListSheet(`Pas encore au programme (${left.length})`,left.sort((a,b)=>pgRank(a)-pgRank(b)||match(b)-match(a)),'Trop loin des logements, plus de place dans les journées, ou retirées par toi. Ouvre une fiche pour l\'ajouter à un jour.');
   ['planb','dleft'].forEach(id=>$(id).querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.sug)));
   ['planb','dleft'].forEach(id=>$(id).querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addTo(+b.dataset.add,d.id)));
   /* outils */
@@ -3865,9 +3878,21 @@ function needLodge(id,d){const p=byId(id);if(!p||!DEFL[zone(p)])return null;cons
 function addTo(id,dayId){if(!progGate([id]))return;const d=plan.days.find(x=>x.id===dayId);if(!d)return;if(d.steps.some(s=>s.id===id))return toast('Déjà au '+dayLabel(d));
   const bz=baseOf(d)?zoneLL(baseOf(d).lat,baseOf(d).lon):(d.exc==='M'?'M':'G'),pz=zone(byId(id));
   if(bz!=='G'&&DEFL[pz]&&pz!==bz)return toast(`Ce jour-là, tu dors ${({M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'})[bz]} : choisis un autre jour`);
-  if(!isleOk(id,d))return isleAsk(id,d);
-  const need=needLodge(id,d);if(need)return lodgeAsk(id,d,need);
+  {const inD=plan.days.find(x=>x!==d&&x.steps.some(s=>s.id===id));if(inD){if(isDone(id)){toast(`${byId(id).nom} : déjà fait au ${dayLabel(inD)}`);return}moveAsk(id,inD,d);return 'ask'}}
+  if(!isleOk(id,d))return isleAsk(id,d)==='ask'?'ask':undefined;
+  const need=needLodge(id,d);if(need){lodgeAsk(id,d,need);return 'ask'}
   d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
+/* un lieu n'apparaît qu'une fois dans le programme (demande de l'utilisateur, 23/12/2026) : déjà prévu un autre jour → proposer de le déplacer */
+function moveAsk(id,from,to){const p=byId(id),sh=$('sheet');
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Déjà au programme</h2></div>
+   <p><b>${esc(p.nom)}</b> est déjà prévu au ${esc(dayLabel(from).toLowerCase())}. Un lieu n'apparaît qu'une fois dans ton programme.</p>
+   <div class="row" style="margin-top:8px"><button class="btn go" id="mvyes">Le déplacer au ${esc(dayLabel(to).toLowerCase())}</button><button class="btn" id="mvno">Annuler</button></div></div>`;
+  $('mvno').onclick=()=>sh.close();
+  $('mvyes').onclick=()=>{const old=JSON.stringify(plan),k=from.steps.findIndex(s=>s.id===id);from.steps.splice(k,1);from.mod=true;sh.close();
+    const back=()=>{if(!plan.days.some(x=>x.steps.some(s=>s.id===id))){plan=JSON.parse(old);savePlan();renderDay();renderFav()}};
+    const r=addTo(id,to.id);const chk=()=>setTimeout(()=>{if(sh.open)sh.addEventListener('close',chk,{once:true});else back()},0); /* fenêtres enchaînées (île, logement) : on attend la dernière */
+    if(r==='ask'&&sh.open)sh.addEventListener('close',chk,{once:true});else{back();if(to.steps.some(s=>s.id===id)){undoPlan=old;remember(`${p.nom} déplacé du ${dayLabel(from).toLowerCase()} au ${dayLabel(to).toLowerCase()}.`);renderDay()}}};
+  if(!sh.open)sh.showModal()}
 function lodgeAsk(id,d,need){const p=byId(id),z=zone(p),c=DEFL[z],sh=$('sheet'),de={M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'}[z];
   const why=z==='M'?`Règle du carnet : pas d'activité ${de} sans logement sur l'île, pour profiter de l'île sans refaire la traversée dans la journée.`:`Avec ce lieu, ton programme compte ${need.length>1||!lodgedOn(d,z)?plan.days.filter(x=>x===d||onIsle(x,z)).length:2} jours ${de} : à partir de 2 jours, mieux vaut dormir sur l'île plutôt que de refaire la traversée.`;
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Dormir ${de}</h2></div>
@@ -3899,7 +3924,7 @@ function isleAsk(id,d){const p=byId(id),z=isleZ(p),sh=$('sheet'),off=d.steps.fil
   $('isyes').onclick=()=>{const old=JSON.stringify(plan);d.steps=d.steps.filter(s=>isleZ(byId(s.id))===z);if(z==='G'&&DEFL[d.exc])delete d.exc;d.mod=true;savePlan();sh.close();
     const need=needLodge(id,d);if(need){lodgeAsk(id,d,need);undoPlan=old;return}
     d.steps.push({id,d:null,lock:true});undoPlan=old;remember(`${p.nom} ajouté : le ${dayLabel(d).toLowerCase()} est consacré ${ISLDE[z].split(' (')[0]}.`);savePlan();renderDay();renderFav();toast(p.nom+' ajouté au '+dayLabel(d))};
-  if(!sh.open)sh.showModal()}
+  if(!sh.open)sh.showModal();return 'ask'}
 /* coup de foudre : jour déjà sur l'île, sinon jour vide (hors arrivée), avec le logement par défaut si la règle l'exige */
 function islePlace(p){const z=isleZ(p),D=plan.days;
   let d=D.filter(x=>{const Z=dayZones(x);return Z.size===1&&Z.has(z)&&!(baseOf(x)&&DEFL[zoneLL(baseOf(x).lat,baseOf(x).lon)]&&zoneLL(baseOf(x).lat,baseOf(x).lon)!==z)}).sort((a,b)=>a.steps.length-b.steps.length)[0];

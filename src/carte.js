@@ -245,7 +245,13 @@ function cBalAdd(i){const x=BALADES[i],sh=$('sheet');if(!progGate(x.s))return;
   sh.innerHTML=`<div class="body"><div class="dh"><h2 id="sname">Ajouter la balade</h2><button class="btn" id="rclose">Fermer</button></div><p style="margin-top:0"><b>${esc(x.n)}</b> · ${x.s.length} étapes. Choisis le jour : les étapes s'ajoutent à la fin de ce jour, tu pourras les réordonner dans le programme.</p>
    <div class="opts">${plan.days.map(d=>`<button type="button" class="opt" data-d="${d.id}"><b>${dayLabel(d)}</b><span>${d.steps.length} étape${d.steps.length>1?'s':''} déjà prévue${d.steps.length>1?'s':''}</span></button>`).join('')}</div></div>`;
   $('rclose').onclick=()=>sh.close();
-  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);const bad=x.s.find(id=>!isleOk(id,d));if(bad){toast(isleMsg(bad,d));return}x.s.forEach(id=>{if(!d.steps.some(s=>s.id===id))d.steps.push({id,d:null})});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${x.s.length} étapes`)});
+  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=plan.days.find(y=>y.id===b.dataset.d);const bad=x.s.find(id=>!isleOk(id,d));if(bad){toast(isleMsg(bad,d));return}const other=id=>plan.days.find(y=>y!==d&&y.steps.some(s=>s.id===id)),dup=x.s.filter(other);
+    const put=mv=>{let n=0;x.s.forEach(id=>{const o=other(id);if(o){if(!mv||isDone(id))return;plan.days.forEach(y=>{if(y!==d&&y.steps.some(s=>s.id===id)){y.steps=y.steps.filter(s=>s.id!==id);y.mod=true}})}if(!d.steps.some(s=>s.id===id)){d.steps.push({id,d:null});n++}});d.mod=true;savePlan();renderDay();sh.close();toast(`Balade ajoutée au ${dayLabel(d)} : ${n} étape${n>1?'s':''}`+(dup.length&&!mv?` (${dup.length} déjà prévue${dup.length>1?'s':''} un autre jour)`:''))};
+    if(!dup.length)return put(0);
+    /* un lieu n'apparaît qu'une fois dans le programme (23/12/2026) */
+    sh.querySelector('.body').innerHTML=`<div class="dh"><h2 id="sname">Déjà au programme</h2></div><p>${dup.length>1?'Ces étapes de la balade sont':'Cette étape de la balade est'} déjà prévue${dup.length>1?'s':''} un autre jour :</p><ul>${dup.map(id=>`<li><b>${esc(byId(id).nom)}</b> · ${esc(dayLabel(other(id)).toLowerCase())}${isDone(id)?' (déjà fait, reste à sa place)':''}</li>`).join('')}</ul>
+     <div class="row" style="margin-top:8px"><button class="btn go" id="bmv">Les déplacer au ${esc(dayLabel(d).toLowerCase())}</button><button class="btn" id="bkeep">Les laisser où elles sont</button></div>`;
+    $('bmv').onclick=()=>put(1);$('bkeep').onclick=()=>put(0)});
   if(!sh.open)sh.showModal()}
 /* ---------- montage ---------- */
 function cDims(){const v=$('v-carte'),n=document.querySelector('nav.tabs');if(!v||!n)return;const r=n.getBoundingClientRect(),bottom=r.top>innerHeight/2;

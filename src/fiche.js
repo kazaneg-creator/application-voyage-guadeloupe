@@ -73,7 +73,7 @@ function fBar(p){const dj=daysOf(p.id),isF=fav.has(p.id),dn=isDone(p.id);
    <div class="fdm" id="fdm" role="menu" hidden></div></div>`}
 function fDayMenu(ids,anchor){const m=$('fdm');if(!m.hidden){m.hidden=true;return}
   m.innerHTML=`<p>Ajouter au programme</p>${plan.days.map(d=>{const has=ids.every(id=>d.steps.some(s=>s.id===id));return `<button type="button" role="menuitem" data-fd="${d.id}"${has?' aria-checked="true"':''}><b>${dayLabel(d)}</b><span>${has?'déjà prévu':d.steps.length+' étape'+(d.steps.length>1?'s':'')}</span></button>`}).join('')}`;
-  m.hidden=false;m.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{ids.forEach(id=>addTo(id,b.dataset.fd));m.hidden=true;openSheet(fList[fIdx],1)})}
+  m.hidden=false;m.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{let ask=0;ids.forEach(id=>{if(!ask&&addTo(id,b.dataset.fd)==='ask')ask=1});m.hidden=true;if(!ask)openSheet(fList[fIdx],1)})}
 openSheet=function(id,keep){
   const p=P.find(x=>x.id===id);if(!p)return;const d=$('sheet');
   if(!keep||!fList.includes(id)){fList=fListFrom(id)}fIdx=fList.indexOf(id);
@@ -104,7 +104,7 @@ openSheet=function(id,keep){
   $('fv').onclick=()=>{fav.has(id)?fav.delete(id):fav.add(id);store.set('fav',[...fav]);renderFav();renderList();toast(fav.has(id)?'Ajouté aux favoris':'Retiré des favoris');openSheet(id,1)};
   $('sdone').addEventListener('click',e=>{e.stopPropagation();toggleDone(id,null);toast(isDone(id)?'Bravo, c\'est fait !':'Marqué comme pas encore fait');openSheet(id,1)});
   d.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>{fList=[id,...[...d.querySelectorAll('[data-fo]')].map(x=>+x.dataset.fo)];openSheet(+b.dataset.fo,1)});
-  d.querySelectorAll('[data-fadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const q=+b.dataset.fadd,dj=daysOf(id)[0];if(dj){addTo(q,dj);openSheet(id,1)}else fDayMenu([q])});
+  d.querySelectorAll('[data-fadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const q=+b.dataset.fadd,dj=daysOf(id)[0];if(dj){if(addTo(q,dj)!=='ask')openSheet(id,1)}else fDayMenu([q])});
   sc.onscroll=()=>{$('fmini').classList.toggle('on',sc.scrollTop>200)};
   /* balayage vers la fiche voisine */
   let sx=null,sy=0;sc.addEventListener('touchstart',e=>{if(e.target.closest('.fph,.fcb,.hsw'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});

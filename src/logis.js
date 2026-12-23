@@ -107,9 +107,21 @@ function needLodge(id,d){const p=byId(id);if(!p||!DEFL[zone(p)])return null;cons
 function addTo(id,dayId){if(!progGate([id]))return;const d=plan.days.find(x=>x.id===dayId);if(!d)return;if(d.steps.some(s=>s.id===id))return toast('Déjà au '+dayLabel(d));
   const bz=baseOf(d)?zoneLL(baseOf(d).lat,baseOf(d).lon):(d.exc==='M'?'M':'G'),pz=zone(byId(id));
   if(bz!=='G'&&DEFL[pz]&&pz!==bz)return toast(`Ce jour-là, tu dors ${({M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'})[bz]} : choisis un autre jour`);
-  if(!isleOk(id,d))return isleAsk(id,d);
-  const need=needLodge(id,d);if(need)return lodgeAsk(id,d,need);
+  {const inD=plan.days.find(x=>x!==d&&x.steps.some(s=>s.id===id));if(inD){if(isDone(id)){toast(`${byId(id).nom} : déjà fait au ${dayLabel(inD)}`);return}moveAsk(id,inD,d);return 'ask'}}
+  if(!isleOk(id,d))return isleAsk(id,d)==='ask'?'ask':undefined;
+  const need=needLodge(id,d);if(need){lodgeAsk(id,d,need);return 'ask'}
   d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
+/* un lieu n'apparaît qu'une fois dans le programme (demande de l'utilisateur, 23/12/2026) : déjà prévu un autre jour → proposer de le déplacer */
+function moveAsk(id,from,to){const p=byId(id),sh=$('sheet');
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Déjà au programme</h2></div>
+   <p><b>${esc(p.nom)}</b> est déjà prévu au ${esc(dayLabel(from).toLowerCase())}. Un lieu n'apparaît qu'une fois dans ton programme.</p>
+   <div class="row" style="margin-top:8px"><button class="btn go" id="mvyes">Le déplacer au ${esc(dayLabel(to).toLowerCase())}</button><button class="btn" id="mvno">Annuler</button></div></div>`;
+  $('mvno').onclick=()=>sh.close();
+  $('mvyes').onclick=()=>{const old=JSON.stringify(plan),k=from.steps.findIndex(s=>s.id===id);from.steps.splice(k,1);from.mod=true;sh.close();
+    const back=()=>{if(!plan.days.some(x=>x.steps.some(s=>s.id===id))){plan=JSON.parse(old);savePlan();renderDay();renderFav()}};
+    const r=addTo(id,to.id);const chk=()=>setTimeout(()=>{if(sh.open)sh.addEventListener('close',chk,{once:true});else back()},0); /* fenêtres enchaînées (île, logement) : on attend la dernière */
+    if(r==='ask'&&sh.open)sh.addEventListener('close',chk,{once:true});else{back();if(to.steps.some(s=>s.id===id)){undoPlan=old;remember(`${p.nom} déplacé du ${dayLabel(from).toLowerCase()} au ${dayLabel(to).toLowerCase()}.`);renderDay()}}};
+  if(!sh.open)sh.showModal()}
 function lodgeAsk(id,d,need){const p=byId(id),z=zone(p),c=DEFL[z],sh=$('sheet'),de={M:'à Marie-Galante',S:'aux Saintes',D:'à La Désirade'}[z];
   const why=z==='M'?`Règle du carnet : pas d'activité ${de} sans logement sur l'île, pour profiter de l'île sans refaire la traversée dans la journée.`:`Avec ce lieu, ton programme compte ${need.length>1||!lodgedOn(d,z)?plan.days.filter(x=>x===d||onIsle(x,z)).length:2} jours ${de} : à partir de 2 jours, mieux vaut dormir sur l'île plutôt que de refaire la traversée.`;
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Dormir ${de}</h2></div>
@@ -141,7 +153,7 @@ function isleAsk(id,d){const p=byId(id),z=isleZ(p),sh=$('sheet'),off=d.steps.fil
   $('isyes').onclick=()=>{const old=JSON.stringify(plan);d.steps=d.steps.filter(s=>isleZ(byId(s.id))===z);if(z==='G'&&DEFL[d.exc])delete d.exc;d.mod=true;savePlan();sh.close();
     const need=needLodge(id,d);if(need){lodgeAsk(id,d,need);undoPlan=old;return}
     d.steps.push({id,d:null,lock:true});undoPlan=old;remember(`${p.nom} ajouté : le ${dayLabel(d).toLowerCase()} est consacré ${ISLDE[z].split(' (')[0]}.`);savePlan();renderDay();renderFav();toast(p.nom+' ajouté au '+dayLabel(d))};
-  if(!sh.open)sh.showModal()}
+  if(!sh.open)sh.showModal();return 'ask'}
 /* coup de foudre : jour déjà sur l'île, sinon jour vide (hors arrivée), avec le logement par défaut si la règle l'exige */
 function islePlace(p){const z=isleZ(p),D=plan.days;
   let d=D.filter(x=>{const Z=dayZones(x);return Z.size===1&&Z.has(z)&&!(baseOf(x)&&DEFL[zoneLL(baseOf(x).lat,baseOf(x).lon)]&&zoneLL(baseOf(x).lat,baseOf(x).lon)!==z)}).sort((a,b)=>a.steps.length-b.steps.length)[0];
