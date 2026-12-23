@@ -85,9 +85,14 @@ function cAmb(){const u=cU(),g=$('camb');if(!g)return;if(!CL.amb){g.innerHTML=''
    `<text class="csea" x="${pj(-61.112,16.173)[0]}" y="${pj(-61.112,16.173)[1]+14*u}" text-anchor="middle" style="font-size:${13*u}px">Petite-Terre</text><circle cx="${pj(-61.112,16.173)[0]}" cy="${pj(-61.112,16.173)[1]}" r="${3*u}" fill="#f4e6c4" stroke="#b8894a" stroke-width="${.8*u}"/>`+
    FERRY.map(([a,b,f])=>{const [x1,y1]=pj(a[1],a[0]),[x2,y2]=pj(b[1],b[0]),mx=(x1+x2)/2+(y2-y1)*.18,my=(y1+y2)/2-(x2-x1)*.18;return `<path d="M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#2c7f8c" stroke-width="${1.6*u}" stroke-dasharray="${5*u} ${4*u}" opacity="${f?.45:.7}" stroke-linecap="round"/><g transform="translate(${(x1+2*mx+x2)/4} ${(y1+2*my+y2)/4}) scale(${u})"><circle r="8" fill="#fff" opacity=".85"/><path d="M-5 1h10l-2 3h-6zM-1 0v-6l4 6" fill="#2c7f8c"/></g>`}).join('')+
    `<g transform="translate(${cx} ${cy}) scale(${u*1.2})" class="crose"><circle r="22" fill="#fff" opacity=".35"/><circle r="22" fill="none" stroke="#8a6d45" stroke-width=".7"/><path d="M0-30 4-4 0 0-4-4ZM0 30 4 4 0 0-4 4Z" fill="#8a6d45"/><path d="M-30 0-4 4 0 0-4-4ZM30 0 4 4 0 0 4-4Z" fill="#c9a26b"/><path d="M0-30 4-4 0 0Z" fill="#d93a5b"/><text y="-34" text-anchor="middle" style="font-size:11px">N</text></g>`}
+/* itinéraire du jour comme dans la carte du programme : départ du logement (ou de la veille), route jusqu'à l'embarcadère,
+   traversée, étapes, puis retour par le port vers le logement du soir (22/12/2026) */
+function cDayPts(d){const T=timeline(d),st=T.L.map(x=>x.p).filter(p=>p.lat),H=T.H,He=T.He||T.H;if(!st.length)return [];
+  const f0=T.L[0]&&T.L[0].leg&&T.L[0].leg.port;
+  return [H,f0&&H?f0:null,...st,T.back&&T.back.port&&He?T.back.port:null,T.back?He:null].filter(p=>p&&p.lat)}
 function cRoutes(){const u=cU(),g=$('crt');if(!g)return;let h='';
   const line=(pts,c,w,dash)=>pts.length>1?`<polyline points="${pts.map(p=>(Array.isArray(p)?pj(p[0],p[1]):pj(p.lon,p.lat)).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w*u}" stroke-linecap="round" stroke-linejoin="round" ${dash?`stroke-dasharray="${dash*u} ${dash*u}"`:''} opacity=".9"/>`:'';
-  if(CL.prog)plan.days.forEach((d,i)=>{if(cDay!=='all'&&cDay!==d.id)return;const H=home(baseOf(d)),pts=[H,...d.steps.map(s=>byId(s.id)),H].filter(p=>p&&p.lat);
+  if(CL.prog)plan.days.forEach((d,i)=>{if(cDay!=='all'&&cDay!==d.id)return;const pts=cDayPts(d);
     h+=rLegs(pts).map(l=>line(l.pts,DAYC[i%DAYC.length],cDay==='all'?2.4:4,l.boat?4:0)).join('')});
   if(CL.bal&&cBal>=0){const pts=BALADES[cBal].s.map(byId).filter(p=>p&&p.lat);h+=rLegs(pts).map(l=>line(l.pts,'#fff',l.boat?5:8)+line(l.pts,'#d93a5b',l.boat?3:4.2,l.boat?5:0)).join('')}
   if(CL.near&&cNear){const [x,y]=pj(cNear.lon,cNear.lat),k=pj(-61.5,16.2)[1]-pj(-61.5,16.2+1/111.32)[1];
@@ -290,7 +295,7 @@ function cFocusOn(id){const p=byId(id);if(!p||!p.lat||!$('bigmap').querySelector
 let cFoc=null,cFocSv=null;
 const cFocDay=()=>plan.days.find(d=>d.id===cFoc);
 function cFocHome(){const d=cFocDay();return d?home(baseOf(d)):null}
-function cFocPts(){const d=cFocDay();return d?[cFocHome(),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat):[]}
+function cFocPts(){const d=cFocDay();if(!d)return [];const q=cDayPts(d);return q.length?q:[cFocHome(),...d.steps.map(s=>byId(s.id))].filter(p=>p&&p.lat)}
 function cFocOpen(id){if(!cFoc)cFocSv={CL:{...CL},cDay,cBal};cFoc=id;Object.assign(CL,{prog:true,bal:false,near:false,amb:false});cBal=-1;cDay=id;cIsl=cIslL=null;cSel=null;
   document.body.classList.add('cfoc');if(location.hash!=='#carte')location.hash='carte';let n=0;const go=()=>{if($('bigmap').querySelector('svg'))cFocDraw();else if(n++<40)setTimeout(go,60)};setTimeout(go,60)}
 function cFocEnd(){if(!cFoc)return;pgKeep=Date.now();day=cFoc;store.set('day',day);try{renderDay()}catch(e){}Object.assign(CL,cFocSv.CL);cDay=cFocSv.cDay;cBal=cFocSv.cBal;cFoc=null;cSel=null;document.body.classList.remove('cfoc');$('cfh')?.remove();$('cfre')?.remove()}
