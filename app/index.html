@@ -1406,6 +1406,7 @@ body:is([data-v=lieux],[data-v=programme])>header.hpc .madras{height:3px;-webkit
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note.islneed{background:#3a1d1d;color:#f3dede}:root:not([data-theme=light]) .note.islneed b{color:#ff8a80}}
 .pghero+.note.islneed{margin:12px 0 4px}
 
+.leg.pt{flex-wrap:nowrap;align-items:flex-start}.leg.pt>span{flex:1}.leg.pt .fi{margin-top:2px}.leg.pt.arr{background:#eef7f6;background:#eef7f6;background:light-dark(#eef7f6,#14302e);border-radius:0 10px 10px 0;color:var(--ink)}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .leg.pt.arr{background:#14302e}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .leg.pt.arr{background:#14302e}}}
 </style>
 </head>
 <body>
@@ -1991,12 +1992,19 @@ let openStep=-1;
 /* ---------- aller vers l'étape 1 et retour (demande de l'utilisateur, 22/12/2026) ----------
    Ports d'embarquement : Overture Maps (release 2026-12-16.0). Compagnies, durées et horaires des bateaux : à vérifier. */
 const PORTS={S:[{nom:'Embarcadère de Trois-Rivières',lat:15.96827,lon:-61.64446}],D:[{nom:'Gare maritime de Saint-François',lat:16.25038,lon:-61.273}],
- M:[{nom:'Gare maritime de Pointe-à-Pitre (Bergevin)',lat:16.24123,lon:-61.54121},{nom:'Gare maritime de Saint-François',lat:16.25038,lon:-61.273}]};
+ M:[{nom:'Gare maritime de Pointe-à-Pitre (Bergevin)',lat:16.24123,lon:-61.54121}]}; /* Marie-Galante : départ de Pointe-à-Pitre uniquement (demande de l'utilisateur, 23/12/2026) */
 PORTS.S.concat(PORTS.D,PORTS.M).forEach(p=>{p.id=0;p.z='G';p.gc='v';p.cat='port'});
 /* trajet entre le logement et une île : route jusqu'au port le plus proche du logement, puis traversée (2 h avec l'attente, estimation déjà utilisée) */
+/* ports d'arrivée sur les îles et durées de traversée (demande de l'utilisateur, 23/12/2026) : coordonnées OpenStreetMap (Nominatim, 23/12/2026) ;
+   durées d'après des sites de réservation et guides [À VÉRIFIER], plus 30 min d'attente et d'embarquement à chaque départ */
+const PARR={M:{nom:'Gare maritime de Grand-Bourg (Marie-Galante)',lat:15.88119,lon:-61.31625},S:{nom:'Débarcadère de Terre-de-Haut (Les Saintes)',lat:15.86872,lon:-61.58353},D:{nom:'Port de Beauséjour (La Désirade)',lat:16.30258,lon:-61.07169}};
+Object.entries(PARR).forEach(([z,p])=>{p.id=0;p.z=z;p.gc='v';p.cat='port'});
+const PWAIT=30,PCROSS=(port,zi)=>zi==='M'?60:zi==='S'?25:zi==='D'?45:90;
 function legPort(a,b,back){const l=leg(a,b);if(l.t!=='bateau')return l;const H=back?b:a,I=back?a:b,zi=zone(I);
-  if(zone(H)!=='G'||!PORTS[zi])return l;const port=PORTS[zi].slice().sort((x,y)=>km(H,x)-km(H,y))[0],r=leg(H,port);
-  return {...l,min:l.min+r.min,port,road:r}}
+  if(zone(H)!=='G'||!PORTS[zi])return l;const port=PORTS[zi].slice().sort((x,y)=>km(H,x)-km(H,y))[0],r=leg(H,port),arr=PARR[zi],x=PCROSS(port,zi);
+  if(!arr)return {...l,min:l.min+r.min,port,road:r};
+  const r2=back?leg(I,arr):leg(arr,I);
+  return {...l,min:r.min+PWAIT+x+r2.min,port,road:r,arr,cross:x,wait:PWAIT,road2:r2}}
 /* journée qui commence ou finit sur une autre île que son logement : départ du logement de la veille, retour au logement suivant */
 function dayEnds(d){const i=dIdx(d),H=homeFor(d);if(!H)return null;const isl=z=>z&&z!=='G';let s=null,e=null;
   if(isl(H.z)&&i>0){const pb=homeFor(plan.days[i-1]);if(pb&&pb.z!==H.z&&!(plan.days[i-1].exc===H.z&&!plan.days[i-1].base))s=pb}
@@ -2012,7 +2020,7 @@ const MAXST={calme:2,equilibre:4,intense:7};
 function timeline(d,H,He2){let He;if(H===undefined){H=homeFor(d);He=H;const se=dayEnds(d);if(se){H=se[0]||H;He=se[1]||He}}else He=He2!==undefined?He2:H;let lunch=0;const L=d.steps.map(s=>({s,p:byId(s.id)})).filter(x=>x.p);let [h,m]=(d.start||'08:30').split(':').map(Number),t=h*60+m,visit=0,road=0,boat=0;
   L.forEach((x,k)=>{x.pause=0;if(k&&!lunch&&t>=750&&!EVE(x.p)){x.pause=KIDS()==='moins6'?120:prefs?.rythme==='intense'?60:90;t+=x.pause;lunch=1}const pv=k?L[k-1].p:H;if(pv){x.leg=k?leg(pv,x.p):legPort(pv,x.p);t+=x.leg.min;x.leg.t==='bateau'?(boat++,x.leg.emb&&(road+=x.leg.road.min)):road+=x.leg.min}{const h=hoursOf(x.p);let g=0;x.wait=0;if(h&&h.o!=null&&t<h.o&&h.o-t<=60)g=h.o;if(late(x.p))g=Math.max(g,lateAt(x.p));if(x.p.cat==='resto')g=Math.max(g,restoAt(t));else if(k===L.length-1&&x.p.cat==='soiree'&&t<19*60)g=Math.max(g,19*60);if(g>t){x.wait=g-t;t=g}}x.st=t;x.du=x.s.d??durMin(x.p.duree);t+=x.du;x.en=t;visit+=x.du;if(x.p.cat==='resto'&&x.st>=660&&x.st<=840)lunch=1});
   let back=null;const actEnd=t;if(He&&L.length){back=legPort(L[L.length-1].p,He,1);back.t==='bateau'?(boat++,back.emb&&(road+=back.road.min)):road+=back.min;t+=back.min}
-  const drive=road+(L[0]&&L[0].leg&&L[0].leg.t==='bateau'&&L[0].leg.road&&!L[0].leg.emb?L[0].leg.road.min:0)+(back&&back.t==='bateau'&&back.road&&!back.emb?back.road.min:0);
+  const drive=road+(L[0]&&L[0].leg&&L[0].leg.t==='bateau'&&L[0].leg.road&&!L[0].leg.emb?L[0].leg.road.min+(L[0].leg.road2?L[0].leg.road2.min:0):0)+(back&&back.t==='bateau'&&back.road&&!back.emb?back.road.min+(back.road2?back.road2.min:0):0);
   return {L,end:t,actEnd,visit,road,drive,boat,H,He,back}}
 function routeUrl(L,H){const pts=L.filter(x=>x.p.lat).map(x=>byCoord(x.p)?x.p.lat+','+x.p.lon:(x.p.q||x.p.nom)+', Guadeloupe');if(H&&pts.length){const h=H.lat.toFixed(5)+','+H.lon.toFixed(5);pts.unshift(h);pts.push(h)}if(pts.length<2)return '';
   const e=encodeURIComponent;return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+e(pts[0])+'&destination='+e(pts[pts.length-1])+(pts.length>2?'&waypoints='+pts.slice(1,-1).slice(0,8).map(e).join('%7C'):'')}
@@ -3209,7 +3217,7 @@ renderDay=function(){
     if(x.pause&&(!mom||mom[0]!=='midi')){mom=PGM[1];h+=`<div class="pgmom midi">${pgi('sun')}<b>Midi</b></div>`}
     if(x.pause)h+=`<div class="leg pause">${pgi('meal')}<span>Pause déjeuner · ${dur(x.pause)}</span></div>`;
     if(!mom||mom[0]!==m[0]){mom=m;h+=`<div class="pgmom ${m[0]}">${pgi(m[0]==='soir'?'moon':m[0]==='matin'?'rise':'sun')}<b>${m[1]}</b>${m[0]==='matin'?`<small>lever du soleil ${hm(sun.rise)}</small>`:''}</div>`}
-    if(x.leg)h+=legRow(x.leg,k?T.L[k-1].p:T.H,p,k,k||!T.H?'':'');
+    if(x.leg)h+=x.leg.arr?portRows(x.leg,k?T.L[k-1].p:T.H,p,x.st-x.wait-x.leg.min,false):legRow(x.leg,k?T.L[k-1].p:T.H,p,k,k||!T.H?'':'');
     if(x.wait)h+=`<div class="leg wait">${pgi('time')}<span>${x.wait>60?'Temps libre '+dur(x.wait)+' avant':'Attente '+dur(x.wait)+' avant l\'ouverture'}</span></div>`;
     const hgt=Math.round(Math.max(112,Math.min(250,78+x.du*.55)));
     h+=`<div class="step pgst${dn?' isdone':''}" data-k="${k}"><div class="when">${hm(x.st)}<span>${hm(x.en)}</span></div>
@@ -3223,7 +3231,9 @@ renderDay=function(){
       <select data-a="move" aria-label="Déplacer vers un autre jour"><option value="">Déplacer vers…</option>${plan.days.filter(o=>o.id!==d.id).map(o=>`<option value="${o.id}">${dayLabel(o)}</option>`).join('')}</select>
       <button type="button" class="pga" data-a="swap">${pgi('swap')}Remplacer</button><button type="button" class="pga del" data-a="del">${pgi('trash')}Retirer</button></div></details></div></div>`});
   if(T.L.length&&!sunDone&&T.end>sun.set)h+=sunRow();
-  if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
+  if(T.back&&T.L.length&&T.back.arr){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
+    h+=`<div class="leg back">${pgi('home')}<span>Retour ${nm}</span></div>`+portRows(b,lp,He,T.actEnd,true)+`<div class="leg back">${pgi('home')}<span><b>Arrivée ${nm} vers ${hm(T.end)}</b></span></div>`}
+  else if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
     h+=`<div class="leg back">${pgi(b.port?'boat':b.t==='pied'?'walk':'car')}<span>Retour ${nm} · ${b.port?'traversée'+(b.emb?' ('+esc(b.port.xt)+')':'')+' puis ≈ '+dur(b.road.min)+' de route depuis '+esc(b.port.nom):b.t==='bateau'?'traversée en bateau':b.t==='pied'?'à pied':'≈ '+dur(b.min)+' de route'} · <b>arrivée vers ${hm(T.end)}</b></span><a href="${legUrl(b.port||lp,He)}" target="_blank" rel="noopener">trajet</a></div>`}
   $('dlist').innerHTML=T.L.length?h:`<div class="pgempty">${pgi('steps')}<b>Aucune étape ce jour-là.</b><span>Ajoute une activité, pioche dans les idées plus bas, ou ouvre une fiche depuis Lieux.</span></div>`;
   $('dlist').querySelectorAll('.pgc').forEach(c=>{c.onclick=()=>openSheet(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(+c.dataset.id)}}});
@@ -4046,15 +4056,27 @@ const embOf=p=>p&&p.id?EMB[p.id]:null;
 /* pas d'itinéraire routier jusqu'à un îlet : la traversée est tracée en pointillés */
 {const _rp=rPath;rPath=function(a,b){if(embOf(a)||embOf(b))return null;return _rp(a,b)}}
 /* suite des points d'une journée : logement, embarcadères, étapes, retour */
-function dayPath(T){const out=[];if(T.H)out.push(T.H);T.L.forEach(x=>{if(!x.p.lat)return;if(x.leg&&x.leg.port&&out.length){out.push(x.leg.port);if(x.leg.port2)out.push(x.leg.port2)}out.push(x.p)});
-  const back=[];if(T.back&&(T.He||T.H)&&out.length){const lp=T.L.filter(x=>x.p.lat).pop();if(lp){back.push(lp.p);if(T.back.port)back.push(T.back.port);if(T.back.port2)back.push(T.back.port2);back.push(T.He||T.H)}}
+function dayPath(T){const out=[];if(T.H)out.push(T.H);T.L.forEach(x=>{if(!x.p.lat)return;if(x.leg&&x.leg.port&&out.length){out.push(x.leg.port);if(x.leg.port2)out.push(x.leg.port2);if(x.leg.arr)out.push(x.leg.arr)}out.push(x.p)});
+  const back=[];if(T.back&&(T.He||T.H)&&out.length){const lp=T.L.filter(x=>x.p.lat).pop();if(lp){back.push(lp.p);if(T.back.arr)back.push(T.back.arr);if(T.back.port)back.push(T.back.port);if(T.back.port2)back.push(T.back.port2);back.push(T.He||T.H)}}
   return {go:out,back}}
 /* lignes de la frise pour un îlet */
 function embRows(lg,a,b){const cr=(p,isl,dir)=>`<div class="leg">${pgi('boat')}<span>Traversée ${dir} ${esc(isl.nom)} · ${esc(p.xt)}</span></div>`,
   rd=(from,to,via)=>`<div class="leg">${pgi('car')}<span>≈ ${dur(lg.road.min)} de route · ${lg.road.km} km ${from===via?'depuis':'jusqu\'à'} : ${esc(via.nom)}</span><a href="${legUrl(from,to)}" target="_blank" rel="noopener">trajet</a></div>`;
-  if(lg.emb==='to')return rd(a,lg.port,lg.port)+cr(lg.port,b,'vers');
+  const ga=p=>p===EMBS.gos?`<div class="leg pt arr">${pgi('boat')}<span><b>Arrivée : ponton de l'îlet du Gosier</b>, puis à pied</span></div>`:''; /* ponton : OpenStreetMap (16.20032, -61.49184) */
+  if(lg.emb==='to')return rd(a,lg.port,lg.port)+cr(lg.port,b,'vers')+ga(lg.port);
   if(lg.emb==='from')return cr(lg.port,a,'depuis')+rd(lg.port,b,lg.port);
-  return cr(lg.port,a,'depuis')+rd(lg.port,lg.port2,lg.port)+cr(lg.port2,b,'vers')}
+  return cr(lg.port,a,'depuis')+rd(lg.port,lg.port2,lg.port)+cr(lg.port2,b,'vers')+ga(lg.port2)}
+
+/* frise : port de départ, traversée, arrivée au port de l'île, route sur l'île (23/12/2026) */
+function portRows(lg,a,b,t0,back){const isl={S:'Les Saintes',D:'La Désirade',M:'Marie-Galante'}[lg.arr.z]||"l'île";
+  const row=(ic,tx,u)=>`<div class="leg pt">${pgi(ic)}<span>${tx}</span>${u?`<a href="${u}" target="_blank" rel="noopener">trajet</a>`:''}</div>`;
+  const rd=(r,from,to,lab)=>row(r.t==='pied'?'walk':'car',(r.t==='pied'?'À pied, quelques minutes':'≈ '+dur(r.min)+' de route · '+r.km+' km')+' '+lab,legUrl(from,to));
+  const P1=back?lg.arr:lg.port,P2=back?lg.port:lg.arr,rA=back?lg.road2:lg.road,rB=back?lg.road:lg.road2,tDep=t0+rA.min+lg.wait,tArr=tDep+lg.cross;
+  return rd(rA,a,P1,"jusqu'à : "+esc(P1.nom))
+   +row('time',`Attente et embarquement ≈ ${lg.wait} min`)
+   +row('boat',`<b>${hm(tDep)}</b> Bateau ${back?'depuis':'vers'} ${isl} · traversée ≈ ${dur(lg.cross)} · horaires à vérifier [À VÉRIFIER]`)
+   +`<div class="leg pt arr">${pgi('boat')}<span><b>${hm(tArr)} Arrivée : ${esc(P2.nom)}</b></span></div>`
+   +rd(rB,P2,b,back?'jusqu\'au logement':'jusqu\'à l\'étape')}
 
 /* ---------- thème court de la journée sous la photo du Programme (demande de l'utilisateur, 23/12/2026) ----------
    Remplace « Ton programme », « Proposé selon ton logement », « Proposé par l'application », « Proposition de Marc »

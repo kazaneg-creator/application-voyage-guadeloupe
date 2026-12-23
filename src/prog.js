@@ -128,7 +128,7 @@ renderDay=function(){
     if(x.pause&&(!mom||mom[0]!=='midi')){mom=PGM[1];h+=`<div class="pgmom midi">${pgi('sun')}<b>Midi</b></div>`}
     if(x.pause)h+=`<div class="leg pause">${pgi('meal')}<span>Pause déjeuner · ${dur(x.pause)}</span></div>`;
     if(!mom||mom[0]!==m[0]){mom=m;h+=`<div class="pgmom ${m[0]}">${pgi(m[0]==='soir'?'moon':m[0]==='matin'?'rise':'sun')}<b>${m[1]}</b>${m[0]==='matin'?`<small>lever du soleil ${hm(sun.rise)}</small>`:''}</div>`}
-    if(x.leg)h+=legRow(x.leg,k?T.L[k-1].p:T.H,p,k,k||!T.H?'':'');
+    if(x.leg)h+=x.leg.arr?portRows(x.leg,k?T.L[k-1].p:T.H,p,x.st-x.wait-x.leg.min,false):legRow(x.leg,k?T.L[k-1].p:T.H,p,k,k||!T.H?'':'');
     if(x.wait)h+=`<div class="leg wait">${pgi('time')}<span>${x.wait>60?'Temps libre '+dur(x.wait)+' avant':'Attente '+dur(x.wait)+' avant l\'ouverture'}</span></div>`;
     const hgt=Math.round(Math.max(112,Math.min(250,78+x.du*.55)));
     h+=`<div class="step pgst${dn?' isdone':''}" data-k="${k}"><div class="when">${hm(x.st)}<span>${hm(x.en)}</span></div>
@@ -142,7 +142,9 @@ renderDay=function(){
       <select data-a="move" aria-label="Déplacer vers un autre jour"><option value="">Déplacer vers…</option>${plan.days.filter(o=>o.id!==d.id).map(o=>`<option value="${o.id}">${dayLabel(o)}</option>`).join('')}</select>
       <button type="button" class="pga" data-a="swap">${pgi('swap')}Remplacer</button><button type="button" class="pga del" data-a="del">${pgi('trash')}Retirer</button></div></details></div></div>`});
   if(T.L.length&&!sunDone&&T.end>sun.set)h+=sunRow();
-  if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
+  if(T.back&&T.L.length&&T.back.arr){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
+    h+=`<div class="leg back">${pgi('home')}<span>Retour ${nm}</span></div>`+portRows(b,lp,He,T.actEnd,true)+`<div class="leg back">${pgi('home')}<span><b>Arrivée ${nm} vers ${hm(T.end)}</b></span></div>`}
+  else if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
     h+=`<div class="leg back">${pgi(b.port?'boat':b.t==='pied'?'walk':'car')}<span>Retour ${nm} · ${b.port?'traversée'+(b.emb?' ('+esc(b.port.xt)+')':'')+' puis ≈ '+dur(b.road.min)+' de route depuis '+esc(b.port.nom):b.t==='bateau'?'traversée en bateau':b.t==='pied'?'à pied':'≈ '+dur(b.min)+' de route'} · <b>arrivée vers ${hm(T.end)}</b></span><a href="${legUrl(b.port||lp,He)}" target="_blank" rel="noopener">trajet</a></div>`}
   $('dlist').innerHTML=T.L.length?h:`<div class="pgempty">${pgi('steps')}<b>Aucune étape ce jour-là.</b><span>Ajoute une activité, pioche dans les idées plus bas, ou ouvre une fiche depuis Lieux.</span></div>`;
   $('dlist').querySelectorAll('.pgc').forEach(c=>{c.onclick=()=>openSheet(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(+c.dataset.id)}}});

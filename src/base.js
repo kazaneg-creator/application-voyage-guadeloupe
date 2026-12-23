@@ -289,12 +289,19 @@ let openStep=-1;
 /* ---------- aller vers l'étape 1 et retour (demande de l'utilisateur, 22/12/2026) ----------
    Ports d'embarquement : Overture Maps (release 2026-12-16.0). Compagnies, durées et horaires des bateaux : à vérifier. */
 const PORTS={S:[{nom:'Embarcadère de Trois-Rivières',lat:15.96827,lon:-61.64446}],D:[{nom:'Gare maritime de Saint-François',lat:16.25038,lon:-61.273}],
- M:[{nom:'Gare maritime de Pointe-à-Pitre (Bergevin)',lat:16.24123,lon:-61.54121},{nom:'Gare maritime de Saint-François',lat:16.25038,lon:-61.273}]};
+ M:[{nom:'Gare maritime de Pointe-à-Pitre (Bergevin)',lat:16.24123,lon:-61.54121}]}; /* Marie-Galante : départ de Pointe-à-Pitre uniquement (demande de l'utilisateur, 23/12/2026) */
 PORTS.S.concat(PORTS.D,PORTS.M).forEach(p=>{p.id=0;p.z='G';p.gc='v';p.cat='port'});
 /* trajet entre le logement et une île : route jusqu'au port le plus proche du logement, puis traversée (2 h avec l'attente, estimation déjà utilisée) */
+/* ports d'arrivée sur les îles et durées de traversée (demande de l'utilisateur, 23/12/2026) : coordonnées OpenStreetMap (Nominatim, 23/12/2026) ;
+   durées d'après des sites de réservation et guides [À VÉRIFIER], plus 30 min d'attente et d'embarquement à chaque départ */
+const PARR={M:{nom:'Gare maritime de Grand-Bourg (Marie-Galante)',lat:15.88119,lon:-61.31625},S:{nom:'Débarcadère de Terre-de-Haut (Les Saintes)',lat:15.86872,lon:-61.58353},D:{nom:'Port de Beauséjour (La Désirade)',lat:16.30258,lon:-61.07169}};
+Object.entries(PARR).forEach(([z,p])=>{p.id=0;p.z=z;p.gc='v';p.cat='port'});
+const PWAIT=30,PCROSS=(port,zi)=>zi==='M'?60:zi==='S'?25:zi==='D'?45:90;
 function legPort(a,b,back){const l=leg(a,b);if(l.t!=='bateau')return l;const H=back?b:a,I=back?a:b,zi=zone(I);
-  if(zone(H)!=='G'||!PORTS[zi])return l;const port=PORTS[zi].slice().sort((x,y)=>km(H,x)-km(H,y))[0],r=leg(H,port);
-  return {...l,min:l.min+r.min,port,road:r}}
+  if(zone(H)!=='G'||!PORTS[zi])return l;const port=PORTS[zi].slice().sort((x,y)=>km(H,x)-km(H,y))[0],r=leg(H,port),arr=PARR[zi],x=PCROSS(port,zi);
+  if(!arr)return {...l,min:l.min+r.min,port,road:r};
+  const r2=back?leg(I,arr):leg(arr,I);
+  return {...l,min:r.min+PWAIT+x+r2.min,port,road:r,arr,cross:x,wait:PWAIT,road2:r2}}
 /* journée qui commence ou finit sur une autre île que son logement : départ du logement de la veille, retour au logement suivant */
 function dayEnds(d){const i=dIdx(d),H=homeFor(d);if(!H)return null;const isl=z=>z&&z!=='G';let s=null,e=null;
   if(isl(H.z)&&i>0){const pb=homeFor(plan.days[i-1]);if(pb&&pb.z!==H.z&&!(plan.days[i-1].exc===H.z&&!plan.days[i-1].base))s=pb}
