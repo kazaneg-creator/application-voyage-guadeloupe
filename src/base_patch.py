@@ -561,4 +561,6 @@ rep("</style>", open(SP + 'islogis.css').read() + "\n</style>")
 rep("/* ---------- routage ---------- */", open(SP + 'ilets.js').read() + "\n/* ---------- routage ---------- */")
 rep("t+=x.leg.min;x.leg.t==='bateau'?boat++:road+=x.leg.min}", "t+=x.leg.min;x.leg.t==='bateau'?(boat++,x.leg.emb&&(road+=x.leg.road.min)):road+=x.leg.min}")
 rep("back.t==='bateau'?boat++:road+=back.min;", "back.t==='bateau'?(boat++,back.emb&&(road+=back.road.min)):road+=back.min;")
+# ---- thème court de la journée (23/12/2026) ----
+rep("/* ---------- routage ---------- */", open(SP + 'daytheme.js').read() + "\n/* ---------- routage ---------- */")
 open(F, 'w').write(S); print('reset ok')

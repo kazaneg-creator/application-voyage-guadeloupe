@@ -88,7 +88,7 @@ renderDay=function(){
   $('dprev').disabled=!i;$('dnext').disabled=i>=N-1;$('dtoday').hidden=!tid||tid===d.id;
   $('dtitle').textContent=isl.length?isl.map(x=>x===ILETS?'Îlets':x).join(' et '):'Jour libre';
   const HI=HISLES.find(h=>h[0]===isl[0]);$('damb').textContent=L.length?(HI?HI[2]:''):'Une journée à remplir à ton rythme.';
-  $('dsub').innerHTML=`<span class="tag">${d.mod?'Ton programme':d.auto?(baseOf(d)?'Proposé selon ton logement':'Proposé par l\'application'):'Proposition de Marc'}</span>${dayKind(d)}`;
+  $('dsub').innerHTML=`<span class="tag dtheme">${esc(dayTheme(d))}</span>`; /* thème du jour (23/12/2026) */
   /* liste des jours */
   $('days').innerHTML=plan.days.map(x=>{const LL=x.steps.map(s=>byId(s.id)).filter(Boolean),m=pgMain(LL),is=pgIsl(LL)[0];return `<button type="button" class="pgd${x.id===d.id?' on':''}" data-d="${x.id}" aria-pressed="${x.id===d.id}"><span class="pgdi" style="${m?`background-image:url(${cImg(m)})`:''}"></span><span><b>${dayLabel(x)}${x.id===tid?' · aujourd\'hui':''}</b><small>${plan.date?esc(dateOf(x))+' · ':''}${is?esc(is===ILETS?'Îlets':is):'jour libre'}</small><small>${LL.length} étape${LL.length>1?'s':''}${({arr:' · arrivée',last:' · départ',rest:' · repos',move:' · changement de logement'})[kindOf(dIdx(x))]||''}${x.exc?' · excursion':''}${x.mod?' · modifié':''}</small></span></button>`}).join('')+'<button type="button" class="pgd add" id="addday">+ Ajouter un jour</button>';
   $('days').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pgGo(b.dataset.d));$('addday').onclick=pgAddDay;

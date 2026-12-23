@@ -16,8 +16,7 @@ function mgApply(i){
     const f=byId(d.steps[0]?.id),h=f&&hoursOf(f),w=h&&h.w&&h.w[dowOf(d)],o=w?w[0]:h&&h.o,H=homeFor(d),se=dayEnds(d),Hs=se&&se[0],l0=Hs&&H&&f&&Hs.z!==H.z?legPort(Hs,f):null,m=l0&&l0.port?(o?Math.max(390,Math.ceil((o-l0.min)/5)*5):Math.max(390,Math.floor((510-(l0.road?l0.road.min:0))/5)*5)):o&&H?Math.max(510,Math.ceil((o-tmin(H,f))/5)*5):510; /* en venant de Guadeloupe : départ avancé selon la route jusqu'au port et la traversée, jamais avant 6h30 (23/12/2026) */d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');d.auto=true;d.mod=false;d.mgt=T[k].t});
   plan.sig=sigNow();savePlan();return days.length}
 {const _rp=replanFrom;replanFrom=function(i){plan.days.slice(i).forEach(d=>{delete d.mgt});const n=_rp(i);mgApply(i);return n}}
-{const _rd=renderDay;renderDay=function(){_rd.apply(this,arguments);const d=curDay(),s=$('dsub');
-  if(d&&d.mgt&&!d.mod&&s&&!s.querySelector('.mgt')){s.querySelectorAll('.tag').forEach(t=>{if(/léger/.test(t.textContent))t.remove()});s.insertAdjacentHTML('beforeend',` <span class="tag mgt">Programme type · ${esc(d.mgt)}</span>`)}}}
+/* étiquette « Programme type » : reprise par le thème du jour (daytheme.js, 23/12/2026) */
 {const _sb=setBase;setBase=function(d,b){_sb(d,b);if(mgDay(d)){const i=dIdx(d),nx=plan.days[i+2];
   undoMsg+=' Programme type de Marie-Galante sur '+(b.only||!plan.days[i+1]?'1 jour':'2 jours')+'.'+(!b.only&&nx&&baseDay(nx)===d?' Indique ton logement suivant au '+dayLabel(nx).toLowerCase()+' pour quitter l\'île.':'');renderDay()}}}
 /* horaires différents selon le jour (h.w = {jour: [ouverture, fermeture]}), par exemple le dimanche à la distillerie Bielle */
