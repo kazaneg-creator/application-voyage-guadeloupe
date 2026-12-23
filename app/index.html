@@ -1427,6 +1427,8 @@ body:is([data-v=lieux],[data-v=programme])>header.hpc .madras{height:3px;-webkit
 .mompb{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
 .pgmine{font-weight:700}
 .stcm{width:284px}.momb button{white-space:nowrap}
+.hodate{display:flex;gap:10px;align-items:flex-start}.hodate>svg{flex:none;width:22px;height:22px;margin-top:2px}.hodate span{display:block;margin:2px 0 8px}
+.pgmeta .pghu{font-weight:600}
 </style>
 </head>
 <body>
@@ -1734,7 +1736,7 @@ const home=b=>b?{id:0,nom:b.lab||b.n,lat:b.lat,lon:b.lon,z:zoneLL(b.lat,b.lon),g
 const tmin=(a,b)=>leg(a,b).min;
 const lateAt=p=>{const h=hoursOf(p);return h&&h.o!=null&&h.o>=15*60?h.o:/nocturne|de nuit/i.test(p.nom)?18*60:0};
 const late=p=>lateAt(p)>0;
-const EVE=p=>p.cat==='soiree'||p.cat==='resto'||late(p);
+const EVE=p=>(p.cat==='soiree'&&!dayBar(p))||p.cat==='resto'||late(p);
 const nrm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-'’]/g,' ');
 function todayId(){if(!plan.date)return null;const t0=new Date(plan.date+'T12:00:00'),n=new Date();n.setHours(12,0,0,0);const k=Math.round((n-t0)/864e5)+1;return plan.days.some(d=>d.id==='J'+k)?'J'+k:null}
 
@@ -1799,8 +1801,8 @@ function fillDay(d,pool,tg){
   /* vrai trajet du jour (23/12/2026) : départ du logement de la veille ou du jour, arrivée au logement du soir, avec route jusqu'au port et traversée */
   const se=kind==='arr'?null:dayEnds(d),Hs=se&&se[0]||HT,He=se&&se[1]||HT,l0=Hs&&H&&Hs.z!==H.z?legPort(Hs,H):null,pr=l0&&l0.port&&l0.road?l0.road.min:0;
   if(pr&&(!d.mod||d.auto)){const [a,b]=d.start.split(':').map(Number),m=Math.max(390,Math.floor((a*60+b-pr)/5)*5);d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')} /* départ avancé selon la route jusqu'au port, jamais avant 6h30 */
-  const seq=ids=>momOrder(orderFrom(H,ids).map(id=>({id,d:oldD(id),...pinOf(id)})),d.start,Hs,He),pinEnd=pins?timeline({start:d.start,steps:seq(keep)},Hs,He).actEnd:0;
-  const test=ids=>{const tmp={start:d.start,steps:seq(ids)},T=timeline(tmp,Hs,He);
+  const T0iss=(t,k)=>hoIss(timeline(t,Hs,He),dow).some(x=>!k.includes(x.p.id));const seq=ids=>momOrder(orderFrom(H,ids).map(id=>({id,d:oldD(id),...pinOf(id)})),d.start,Hs,He),pinEnd=pins?timeline({start:d.start,steps:seq(keep)},Hs,He).actEnd:0;
+  const test=ids=>{const tmp={id:d.id,start:d.start,steps:seq(ids)};if(T0iss(tmp,keep))tmp.steps=hoOrder(tmp,Hs,He);const T=timeline(tmp,Hs,He);
     const day=T.L.filter(x=>!EVE(x.p)),free=day.filter(x=>!x.s.mom),dayEnd=free.length?free[free.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
     if(dayEnd>18.5*60||T.actEnd>Math.max(pinEnd,(eve?21.5:19.5)*60))return null;
     if(pins&&T.L.some(x=>x.s.mom&&pgMom(x.st)[0]!==x.s.mom)&&ids.length>keep.length)return null;
@@ -1813,12 +1815,12 @@ function fillDay(d,pool,tg){
     if(T.road>rmax&&ids.length>keep.length)return null;
     if(day.filter(x=>x.p.cat!=='gouter'&&x.p.cat!=='marche').length>mx||day.reduce((a,x)=>a+x.du,0)>vmax||T.L.filter(x=>EVE(x.p)).length>emax)return null;
     if(T.L.length>Math.max(maxSt,keep.length))return null;
-    if(T.L.some(x=>!keep.includes(x.p.id)&&(i=>i&&!/trop tôt/.test(i))(hourIssue(x,dow))))return null;
+    if(T.L.some(x=>!keep.includes(x.p.id)&&hourIssue(x,dow)))return null;
     return tmp};
   const isl=N<=4&&!d.exc?ileAt(H):null,prev=plan.days[i-1],next=plan.days[i+1],noHard=hardRando(prev)||hardRando(next),pm=mainCat(prev),rep2=pm&&pm===mainCat(plan.days[i-2])?pm:'';
   const kidOk=p=>kids==='moins6'?!(p.cat==='rando'&&(durMin(p.duree)>60||/^(dif|mod)/i.test(p.diff||'')))&&p.cat!=='soiree':kids==='6-12'?!(p.cat==='rando'&&/^dif/i.test(p.diff||'')):true;
   const src=kind==='rest'||kind==='last'?new Set([...pool,...P.filter(p=>p.cat==='plage').map(p=>p.id)]):pool;
-  let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
+  let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&!hoShut(p,d)&&zone(p)===H.z&&isleOk(p.id,d)&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
   const cal=p=>{if(dow==null)return 0;const h=hoursOf(p);let v=0;if((p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)v+=8;if(dow===0&&p.cat==='plage')v-=10;return v};
   const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);if(kind==='last'){const fr=cand.filter(x=>!used.has(x.p.id));if(fr.length)cand=fr} /* dernier matin : un lieu pas encore vu si possible, sinon une dernière baignade */
   let ids=keep.slice(),best=test(ids)||{start:d.start,steps:pins?seq(ids):ids.map(id=>({id,d:oldD(id)}))};
@@ -2041,8 +2043,8 @@ const daysOf=id=>plan.days.filter(d=>d.steps.some(s=>s.id===id)).map(d=>d.id);
 const hm=m=>{m=Math.round(m);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
 const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 const MAXST={calme:2,equilibre:4,intense:7};
-function timeline(d,H,He2){let He;if(H===undefined){H=homeFor(d);He=H;const se=dayEnds(d);if(se){H=se[0]||H;He=se[1]||He}}else He=He2!==undefined?He2:H;let lunch=0;const L=d.steps.map(s=>({s,p:byId(s.id)})).filter(x=>x.p);let [h,m]=(d.start||'08:30').split(':').map(Number),t=h*60+m,visit=0,road=0,boat=0;
-  L.forEach((x,k)=>{x.pause=0;x.free=0;const mf=momFloor(x.s);if(k&&!lunch&&t>=750&&!EVE(x.p)&&(x.s.mom||x.s.km)!=='midi'){x.pause=KIDS()==='moins6'?120:prefs?.rythme==='intense'?60:90;t+=x.pause;lunch=1}const pv=k?L[k-1].p:H;if(pv){x.leg=k?leg(pv,x.p):legPort(pv,x.p);t+=x.leg.min;x.leg.t==='bateau'?(boat++,x.leg.emb&&(road+=x.leg.road.min)):road+=x.leg.min}const t0=t;if(mf>t){t=mf;if(t0<750&&t>=810)lunch=1}{const h=hoursOf(x.p);let g=0;x.wait=0;if(h&&h.o!=null&&t<h.o&&h.o-t<=60)g=h.o;if(late(x.p))g=Math.max(g,lateAt(x.p));if(x.p.cat==='resto')g=Math.max(g,restoAt(t));else if(k===L.length-1&&x.p.cat==='soiree'&&t<19*60)g=Math.max(g,19*60);if(x.s.force)g=0;if(g>t)t=g;if(!k&&mf>t0){x.free=mf-t0;x.wait=t-mf}else x.wait=t-t0}x.st=t;x.du=x.s.d??durMin(x.p.duree);t+=x.du;x.en=t;visit+=x.du;if(x.p.cat==='resto'&&x.st>=660&&x.st<=840)lunch=1});
+function timeline(d,H,He2){let He;if(H===undefined){H=homeFor(d);He=H;const se=dayEnds(d);if(se){H=se[0]||H;He=se[1]||He}}else He=He2!==undefined?He2:H;let lunch=0;const L=d.steps.map(s=>({s,p:byId(s.id)})).filter(x=>x.p);const hdt=hoDate(d),hdw=hdt?hdt.getDay():null;let [h,m]=(d.start||'08:30').split(':').map(Number),t=h*60+m,visit=0,road=0,boat=0;
+  L.forEach((x,k)=>{x.pause=0;x.free=0;const mf=momFloor(x.s);if(k&&!lunch&&t>=750&&!EVE(x.p)&&(x.s.mom||x.s.km)!=='midi'){x.pause=KIDS()==='moins6'?120:prefs?.rythme==='intense'?60:90;t+=x.pause;lunch=1}const pv=k?L[k-1].p:H;if(pv){x.leg=k?leg(pv,x.p):legPort(pv,x.p);t+=x.leg.min;x.leg.t==='bateau'?(boat++,x.leg.emb&&(road+=x.leg.road.min)):road+=x.leg.min}const t0=t;if(mf>t){t=mf;if(t0<750&&t>=810)lunch=1}{x.dt=hdt;let g=hoArr(x.p,t,hdw,hdt);x.wait=0;if(late(x.p))g=Math.max(g,lateAt(x.p));if(k===L.length-1&&x.p.cat==='soiree'&&!dayBar(x.p)&&t<19*60)g=Math.max(g,19*60);if(x.s.force)g=0;if(g>t)t=g;if(!k&&mf>t0){x.free=mf-t0;x.wait=t-mf}else x.wait=t-t0}x.st=t;x.du=x.s.d??durMin(x.p.duree);t+=x.du;x.en=t;visit+=x.du;if(x.p.cat==='resto'&&x.st>=660&&x.st<=840)lunch=1});
   let back=null;const actEnd=t;if(He&&L.length){back=legPort(L[L.length-1].p,He,1);back.t==='bateau'?(boat++,back.emb&&(road+=back.road.min)):road+=back.min;t+=back.min}
   const drive=road+(L[0]&&L[0].leg&&L[0].leg.t==='bateau'&&L[0].leg.road&&!L[0].leg.emb?L[0].leg.road.min+(L[0].leg.road2?L[0].leg.road2.min:0):0)+(back&&back.t==='bateau'&&back.road&&!back.emb?back.road.min+(back.road2?back.road2.min:0):0);
   return {L,end:t,actEnd,visit,road,drive,boat,H,He,back}}
@@ -2080,7 +2082,7 @@ function renderDay(){
   $('gpxday').onclick=()=>copyGPX(L,'Guadeloupe '+dayLabel(d));$('planb').innerHTML=planB(L);$('dleft').innerHTML=leftBox();bindOpen($('dleft'));bindOpen($('planb'));
   $('dreset').hidden=!(d.mod||d.auto);
 }
-$('ddate').addEventListener('change',e=>{plan.date=e.target.value||null;savePlan();renderDay()});
+$('ddate').addEventListener('change',e=>setDate(e.target.value));
 $('dstart').addEventListener('change',e=>{const d=curDay();d.start=e.target.value||'08:30';d.mod=true;savePlan();renderDay()});
 $('dopt').onclick=()=>{const d=curDay();d.steps.forEach(s=>{delete s.km});d.steps=momOrder(orderFrom(home(baseOf(d)),d.steps.map(s=>s.id)).map(id=>d.steps.find(s=>s.id===id)),d.start||'08:30',homeFor(d),homeFor(d));d.mod=true;savePlan();renderDay();toast('Ordre optimisé (au plus proche)')};
 $('dreset').onclick=()=>{const d=curDay(),o=null;if(hubOf(d))return resetDay(d);if(o){Object.assign(d,JSON.parse(JSON.stringify(o)));d.auto=false}else{plan.days=plan.days.filter(x=>x!==d)}savePlan();renderDay();renderFav();toast('Proposition rétablie')};
@@ -2245,7 +2247,7 @@ function sugBar(){return;const n=SUG.length-sugOk.size;$('sugbar').innerHTML=`<b
 /* ---------- fiche ---------- */
 function art(p){const c=CATS[p.cat][1];return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#063f46"/></linearGradient></defs><rect width="400" height="150" fill="url(#g)"/>${pluie?'<g opacity=".85"><ellipse cx="250" cy="40" rx="38" ry="16" fill="#dfe8ee"/><circle cx="236" cy="32" r="16" fill="#dfe8ee"/><circle cx="262" cy="28" r="19" fill="#dfe8ee"/><path d="M226 62l-5 14M246 62l-5 14M266 62l-5 14" stroke="#dfe8ee" stroke-width="3" stroke-linecap="round"/></g>':'<circle cx="250" cy="42" r="24" fill="#f2b705" opacity=".9"/>'}<path d="M0 110 Q60 70 120 95 T240 90 T400 80 V150 H0Z" fill="#000" opacity=".18"/><path d="M0 128 Q50 118 100 128 T200 128 T300 128 T400 126 V150 H0Z" fill="#fff" opacity=".15"/><g transform="translate(300 70) scale(3)" stroke="#fff" stroke-width="1.2" fill="none" opacity=".35">${ICON[p.cat]}</g></svg>`}
 function contactBox(p){const c=CT[p.id];if(!c)return '';const tl=t=>t.replace(/\s/g,'');return `<div class="ctc"><b>Contact</b>${c.tel?`<div class="row">${c.tel.map(t=>`<a class="btn" href="tel:${tl(t)}">📞 ${esc(t)}</a>`).join('')}</div>`:''}${c.web?`<a class="btn sea" href="${esc(c.web)}" target="_blank" rel="noopener">${c.k==='b'?'Réserver / prestataire':'Site officiel'}</a>`:''}<small class="mute">${c.n?esc(c.n)+' · ':''}Sources : recherche web du 19/12/2026 et Overture Maps (données ouvertes, décembre 2026). Numéros et site non testés :.</small></div>`}
-function hoursBox(p){const h=hoursOf(p),k=HK[h.k];return `<div class="hrs"><b>Horaires d'ouverture</b> <span class="rt rt-${k[1]}">${k[0]}</span><div>${esc(h.t)}</div>${h.s?`<small class="mute">Source : ${esc(h.s)} · recherche du 19/12/2026</small>`:''}${h.k!=='l'?'<small class="mute">À vérifier avant de partir : les horaires changent selon la saison et les jours fériés.</small>':''}</div>`}
+function hoursBox(p){const h=hoursOf(p),k=HK[h.k];return `<div class="hrs"><b>Horaires d'ouverture</b> <span class="rt rt-${k[1]}">${k[0]}</span><div>${esc(h.t)}</div>${h.s?`<small class="mute">Source : ${esc(h.s)} · recherche du ${h.sd||'19/12/2026'}</small>`:''}${h.k!=='l'?'<small class="mute">À vérifier avant de partir : les horaires changent selon la saison et les jours fériés.</small>':''}</div>`}
 function heroOf(p){const im=IMG[p.id];return im?`<img class="art" src="${im[0][0]}" alt="${esc(im[0][1])}"><span class="badge">${esc(im[0][2])}</span>${im.length>1?`<div class="hsw">${im.map((x,i)=>`<button type="button" data-hsw="${i}" data-pid="${p.id}" aria-label="Photo ${i+1} sur ${im.length}" aria-pressed="${!i}"><img src="${x[3]||x[0]}" alt=""></button>`).join('')}</div>`:''}`:illus(p)+'<span class="badge">Illustration</span>'}
 function openSheet(id){
   const p=P.find(x=>x.id===id);if(!p)return;const d=$('sheet');const isF=fav.has(id);
@@ -3163,8 +3165,8 @@ const pgRank=(p,k)=>fav.has(p.id)&&(k==null||k<=35)?0:p.note===5?1:2;
 const pgBadge=p=>fav.has(p.id)?'<i class="pgbdg fav" title="Favori">♥<span class="sr"> favori</span></i>':p.note===5?'<i class="pgbdg marc" title="Coup de cœur de Marc">★<span class="sr"> coup de cœur de Marc</span></i>':'';
 function pgCar(list,sub,add){return `<div class="pgcar">${list.map(([p,t])=>`<div class="pgsg"><button type="button" class="pgsgi" data-sug="${p.id}" style="background-image:url(${cImg(p)})" aria-label="Ouvrir la fiche : ${esc(p.nom)}${fav.has(p.id)?', favori':p.note===5?', coup de cœur de Marc':''}"></button>${pgBadge(p)}${add?`<button type="button" class="pgplus" data-add="${p.id}" aria-label="Ajouter ${esc(p.nom)} à ce jour">${pgi('plus')}</button>`:''}<b>${esc(p.nom)}</b><span>${esc(t)}</span></div>`).join('')}</div>`}
 function pgSwap(d,k){const st=d.steps,cur=byId(st[k].id),inPlan=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id))),g=grpOf(cur.cat),sh=$('sheet');
-  const L=P.filter(p=>p.lat&&!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)&&zone(p)===zone(cur)).map(p=>[p,km(cur,p)]).sort((a,b)=>(grpOf(b[0].cat)===g)-(grpOf(a[0].cat)===g)||a[1]-b[1]).slice(0,12);
-  sh.innerHTML=`<div class="body"><div class="dh"><h2>Remplacer « ${esc(cur.nom)} »</h2><button class="btn" id="swx">Fermer</button></div><p class="mute" style="margin:0;font-size:14px">Des lieux proches, pas encore au programme, en commençant par le même thème.</p>
+  const hoOk=p=>{const T=hoT(d,st.map((s,j)=>j===k?{id:p.id,d:null}:s)),x=T.L[k];return !(x&&hourIssue(x,dowOf(d)))},L=P.filter(p=>p.lat&&!inPlan.has(p.id)&&!isDone(p.id)&&!hideReason(p)&&zone(p)===zone(cur)&&hoOk(p)).map(p=>[p,km(cur,p)]).sort((a,b)=>(grpOf(b[0].cat)===g)-(grpOf(a[0].cat)===g)||a[1]-b[1]).slice(0,12);
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Remplacer « ${esc(cur.nom)} »</h2><button class="btn" id="swx">Fermer</button></div><p class="mute" style="margin:0;font-size:14px">Des lieux proches, pas encore au programme et ouverts à ce moment-là selon les horaires trouvés, en commençant par le même thème.</p>
    <div class="pgswl">${L.map(([p,dk])=>`<button type="button" class="pgsw" data-sw="${p.id}"><img src="${cImg(p)}" alt=""><span><b>${esc(p.nom)}</b><small>${CG[grpOf(p.cat)][0]} · ${dk<1?'à côté':'≈ '+Math.round(dk*1.35)+' km'} · ${match(p)} % pour toi</small></span></button>`).join('')||'<p class="empty">Pas d\'autre lieu proche disponible.</p>'}</div></div>`;
   $('swx').onclick=()=>sh.close();sh.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{st[k]={id:+b.dataset.sw,d:null,lock:true};d.mod=true;savePlan();sh.close();renderDay();renderFav();toast(cur.nom+' remplacé par '+byId(+b.dataset.sw).nom)});
   if(!sh.open)sh.showModal()}
@@ -3209,7 +3211,7 @@ renderDay=function(){
   const B=baseOf(d);$('bchg').innerHTML=`${B?lgThumb(lgIsle(B.lat,B.lon),'pgth'):pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
   $('dstart').value=d.start||'08:30';$('ddate').value=plan.date||'';$('ddate').closest('.pgs').classList.toggle('need',!plan.date);
   /* journée libre (aucune étape) : message « Programme recalculé » masqué et carte du jour repliée (demande de l'utilisateur, 21/12/2026) */
-  $('dbase').innerHTML=staleBox()+mixBox(d)+(d.steps.length?undoBox():'');bindBase(d);bindStale();bindMix(d);
+  $('dbase').innerHTML=hoDateBox()+staleBox()+mixBox(d)+(d.steps.length?undoBox():'');bindBase(d);bindStale();bindMix(d);{const b=$('hodate');if(b)b.onclick=()=>pedSheet('date')}
   {const m=document.querySelector('#v-programme .pgmap');if(m&&pgMapDay!==d.id+':'+!d.steps.length){pgMapDay=d.id+':'+!d.steps.length;m.open=d.steps.length>0}}
   /* bilan et alertes */
   const lastP=L[L.length-1],eve=lastP&&(['resto','soiree'].includes(lastP.cat)||/nocturne/i.test(lastP.nom)),lim=(eve?21.5:19.5)*60,acts=T.L.filter(x=>!EVE(x.p)&&x.p.cat!=='gouter'&&x.p.cat!=='marche').length;
@@ -3248,7 +3250,7 @@ renderDay=function(){
     h+=`<div class="step pgst${dn?' isdone':''}" data-k="${k}"><div class="when">${hm(x.st)}<span>${hm(x.en)}</span></div>
      <div class="pgc" data-id="${p.id}" role="button" tabindex="0" aria-label="${esc(p.nom)}, ouvrir la fiche" style="min-height:${hgt}px;--c:${CG[g][1]}"><span class="pgci" style="background-image:url(${cImg(p)})"></span>
       <span class="pgtop"><span class="pgcat">${picon(g)}${esc(CATS[p.cat][0])}</span>${dn?`<span class="pgok">${pgi('check')}Fait</span>`:''}</span>
-      <span class="pgbot">${x.hi||x.dark||rb?`<span class="pgal">${pgi('alert')}${esc(x.hi||(x.dark?'Fin après la nuit tombée':'À reporter sous la pluie'))}</span>`:''}<h3>${esc(p.nom)}</h3><span class="pgmeta"><span>${pgi('time')}${dur(x.du)}</span>${c.n>=0?`<span>${c.n?'€'.repeat(c.n):'Gratuit'}</span>`:''}<span>${esc(p.lieu||p.ile)}</span></span>${x.s.mom?`<span class="pgmeta"><span class="pgmine">${pgi('check')}Ton choix : ${esc(MOML[x.s.mom])}</span></span>`:''}${d.auto?`<span class="pgwhy">${esc(whyLine(p,d,x))}</span>`:''}</span></div>
+      <span class="pgbot">${x.hi||x.dark||rb?`<span class="pgal">${pgi('alert')}${esc(x.hi||(x.dark?'Fin après la nuit tombée':'À reporter sous la pluie'))}</span>`:''}<h3>${esc(p.nom)}</h3><span class="pgmeta"><span>${pgi('time')}${dur(x.du)}</span>${c.n>=0?`<span>${c.n?'€'.repeat(c.n):'Gratuit'}</span>`:''}<span>${esc(p.lieu||p.ile)}</span></span>${x.s.mom?`<span class="pgmeta"><span class="pgmine">${pgi('check')}Ton choix : ${esc(MOML[x.s.mom])}</span></span>`:''}${hoUnk(p)||(!plan.date&&hoDaysTxt(p))?`<span class="pgmeta"><span class="pghu">${pgi('time')}${hoUnk(p)?(CT[p.id]?.tel?.length?'Horaires non trouvés : appelle avant':'Horaires non trouvés : renseigne-toi avant'):esc(hoDaysTxt(p))}</span></span>`:''}${d.auto?`<span class="pgwhy">${esc(whyLine(p,d,x))}</span>`:''}</span></div>
      <div class="stc" data-k="${k}"><details class="stm"><summary class="pgmb" aria-label="Actions pour ${esc(p.nom)}">${pgi('more')}</summary><div class="stcm">
       ${p.lat?`<a class="pga" href="${dirUrl(p)}" target="_blank" rel="noopener">${pgi('go')}M'y rendre</a>`:''}
       <button type="button" class="pga done-b" data-a="done" aria-pressed="${dn}">${pgi('check')}${dn?'Fait (annuler)':'Marquer fait'}</button>
@@ -3269,11 +3271,11 @@ renderDay=function(){
   {const nb=$('pgneed');if(nb)nb.onclick=()=>baseSheet(dIdx(d))}
   $('dlist').querySelectorAll('details.stm').forEach(x=>x.addEventListener('toggle',()=>{if(x.open)$('dlist').querySelectorAll('details.stm[open]').forEach(o=>o!==x&&(o.open=false))}));
   $('dlist').querySelectorAll('.stc').forEach(c=>{const k=+c.dataset.k;c.querySelectorAll('[data-mom]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();momSet(d,k,b.dataset.mom)}));c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev=a==='move'?'change':'click';b.addEventListener(ev,e=>{e.stopPropagation();
-    const st=d.steps;openStep=a==='up'?k-1:a==='down'?k+1:(a==='minus'||a==='plus')?k:-1;if(a==='done'){toggleDone(st[k].id,d);return}if(a==='swap')return pgSwap(d,k);
-    if(a==='up'){[st[k-1],st[k]]=[st[k],st[k-1]];momSwap(st[k-1],st[k]);st[k-1].lock=true}if(a==='down'){[st[k+1],st[k]]=[st[k],st[k+1]];momSwap(st[k+1],st[k]);st[k+1].lock=true}
+    const st=d.steps;openStep=a==='up'?k-1:a==='down'?k+1:(a==='minus'||a==='plus')?k:-1;if(a==='done'){toggleDone(st[k].id,d);return}if(a==='swap')return pgSwap(d,k);const st0=st.map(s=>({...s}));
+    if(a==='up'){[st[k-1],st[k]]=[st[k],st[k-1]];momSwap(st[k-1],st[k]);st[k-1].lock=true}if(a==='down'){[st[k+1],st[k]]=[st[k],st[k+1]];momSwap(st[k+1],st[k]);st[k+1].lock=true}if((a==='up'||a==='down')&&hoSwapCheck(d,st0))return;
     if(a==='minus'||a==='plus'){const cur=st[k].d??durMin(byId(st[k].id).duree);st[k].d=Math.max(15,cur+(a==='plus'?30:-30))}
     if(a==='del'){const r=st.splice(k,1)[0];momClean(d);toast(byId(r.id).nom+' retiré du '+dayLabel(d))}
-    if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value);if(!isleOk(st[k].id,o)){toast(isleMsg(st[k].id,o));renderDay();return}const r=st.splice(k,1)[0];delete r.mom;delete r.km;delete r.force;momClean(d);r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
+    if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value);if(!isleOk(st[k].id,o)){toast(isleMsg(st[k].id,o));renderDay();return}const r={...st[k],lock:true};delete r.mom;delete r.km;delete r.force;hoPut(r,o,d);return}
     d.mod=true;savePlan();renderDay();renderFav()})})});
   {const o=$('dlist').querySelector('.stc[data-k="'+openStep+'"] details');if(o)o.open=true;openStep=-1}
   /* plans B et idées pour compléter */
@@ -3378,9 +3380,8 @@ const lxTarget=()=>{const v=store.get('lxday',null);return plan.days.some(d=>d.i
 /* 1 ouvert, -1 fermé, 0 inconnu — selon les horaires trouvés (souvent non vérifiés) */
 function lxOpen(p,now){const h=hoursOf(p),m=now.getHours()*60+now.getMinutes();if(!h)return 0;
   if(h.k==='l')return m>=360&&m<=1110?1:-1;
-  if(h.o==null||h.c==null)return 0;
-  if(h.d&&!h.d.includes(now.getDay()))return -1;
-  return m>=h.o&&m<h.c?1:-1}
+  if(hoClosed(p,now.getDay(),now))return -1;if(h.o==null||h.c==null)return 0;
+  return hoSlots(p,now.getDay(),now).some(([a,b])=>m>=a&&m<b)?1:-1}
 const lxMom=h=>h<6?['Cette nuit','nuit']:h<11?['Ce matin','matin']:h<14?['Ce midi','midi']:h<18?['Cet après-midi','apm']:h<21?['Ce soir','soir']:['Cette nuit','nuit'];
 const LXMF={matin:{rando:.3,marche:.3,nautique:.2,marin:.2,plage:.1},midi:{resto:.4,gouter:.3,plage:.05},apm:{plage:.25,culture:.2,histoire:.2,insolite:.2,marin:.1,gouter:.1},soir:{soiree:.35,resto:.3,plage:.15,insolite:.1},nuit:{soiree:.45,resto:.2}};
 const lxAi=p=>IMG[p.id]&&/IA/.test(IMG[p.id][0][2]||'')?'<i class="lxai" title="Image générée par IA">IA</i>':'';
@@ -3639,11 +3640,11 @@ function lxDemo(c){if(!c.isConnected)return;if(matchMedia('(prefers-reduced-moti
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
 function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
     if(isleZ(p)!=='G'){const r=islePlace(p);out.push(r?[p,r[0],0,r[1]]:[p,null,2]);continue}
-    const OK=plan.days.filter(d=>isleOk(id,d));const B=OK.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
+    const OK0=plan.days.filter(d=>isleOk(id,d)),OK1=OK0.filter(d=>hoBest({id,d:null},d)),OK=OK1.length?OK1:OK0;const B=OK.map(d=>({d,b:baseOf(d)})).filter(x=>x.b&&p.lat);let d;
     if(B.length){const m=Math.min(...B.map(x=>km(x.b,p)));d=B.filter(x=>km(x.b,p)<=m+3).sort((a,b)=>a.d.steps.length-b.d.steps.length)[0].d}
     else d=OK.slice().sort((a,b)=>a.steps.length-b.steps.length)[0];
     if(!d){out.push([p,null,2]);continue}
-    d.steps.push({id,d:null,lock:true});d.mod=true;out.push([p,d,0])}
+    {const s={id,d:null,lock:true},r=hoBest(s,d);d.steps=r?r.steps:d.steps.concat([s])}d.mod=true;out.push([p,d,0])}
   savePlan();renderDay();const n=out.filter(x=>!x[2]).length;toast(n?n+' lieu'+(n>1?'x':'')+' ajouté'+(n>1?'s':'')+' au programme':'Déjà tous au programme');
   return `<ul class="lxdpl">${out.map(([p,d,a,lg])=>`<li><b>${d?esc(dayLabel(d)):'À placer'}</b> ${esc(p.nom)}${a===1?' <small>(déjà prévu)</small>':a===2?' <small>(aucun jour libre pour cette île : une île par journée)</small>':''}${lg?' <small>(logement à réserver à '+esc(lg)+')</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
 function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false,cap=false,mv=false;/* le bandeau « fiche » s'ouvre au toucher et laisse passer le glissé */
@@ -3771,17 +3772,21 @@ document.querySelectorAll('.ptnav a').forEach(a=>a.addEventListener('click',e=>{
 const MGP=[{t:'Nord sauvage, charrette et bokits',ids:[121,119,116,28],we:1},{t:'Rhum, moulins et poisson du jour',ids:[118,104,120,117]}];
 const MG1={t:'L\'essentiel en une journée',ids:[118,119,116,28]};
 const mgDay=d=>{if(d.exc==='M'&&!d.base)return true;const B=baseOf(d);return !!B&&zoneLL(B.lat,B.lon)==='M'};
+/* étape du programme type fermée ce jour-là : remplacée par un lieu ouvert de l'île, sinon retirée */
+function mgOpen(d,all){d.steps.slice().forEach(s=>{const p=byId(s.id);if(s.lock||s.mom||isDone(s.id)||!hoShut(p,d))return;const inP=new Set([...all,...plan.days.flatMap(x=>x.steps.map(y=>y.id))]),r=p.cat==='resto';
+  const q=P.filter(x=>x.lat&&zone(x)==='M'&&!inP.has(x.id)&&!x.na&&!isDone(x.id)&&!hideReason(x)&&!hoShut(x,d)&&(r?x.cat==='resto':!EVE(x))).sort((a,b)=>match(b)-tmin(p,b)-match(a)+tmin(p,a))[0];
+  d.steps=q?d.steps.map(y=>y===s?{id:q.id,d:null}:y):d.steps.filter(y=>y!==s)})}
 function mgApply(i){
   const days=plan.days.slice(i).filter(mgDay).slice(0,2);if(!days.length)return 0;
   let T=days.length===1?[MG1]:MGP.slice();
   /* la charrette n'est annoncée que le week-end : on place le jour « nord » sur un samedi ou un dimanche si possible */
-  if(T.length===2){const we=d=>[0,6].includes(dowOf(d));if(!we(days[0])&&we(days[1]))T=[T[1],T[0]]}
+  if(T.length===2){const cl=(t,d)=>t.ids.filter(id=>hoShut(byId(id),d)).length;if(cl(T[1],days[0])+cl(T[0],days[1])<cl(T[0],days[0])+cl(T[1],days[1]))T=[T[1],T[0]]}
   const all=new Set(T.flatMap(t=>t.ids));
   plan.days.slice(i).forEach(x=>{if(!days.includes(x))x.steps=x.steps.filter(s=>!all.has(s.id)||isDone(s.id))});
   days.forEach((d,k)=>{const keep=d.steps.filter(s=>isDone(s.id)||s.lock);
     d.steps=keep.concat(T[k].ids.filter(id=>byId(id)&&!isDone(id)&&!hideReason(byId(id))&&!keep.some(s=>s.id===id)).map(id=>({id,d:null})));
-    d.steps=momOrder(d.steps,d.start||'08:30',homeFor(d),homeFor(d));
-    const f=byId(d.steps[0]?.id),h=f&&hoursOf(f),w=h&&h.w&&h.w[dowOf(d)],o=w?w[0]:h&&h.o,H=homeFor(d),se=dayEnds(d),Hs=se&&se[0],l0=Hs&&H&&f&&Hs.z!==H.z?legPort(Hs,f):null,m=l0&&l0.port?(o?Math.max(390,Math.ceil((o-l0.min)/5)*5):Math.max(390,Math.floor((510-(l0.road?l0.road.min:0))/5)*5)):o&&H?Math.max(510,Math.ceil((o-tmin(H,f))/5)*5):510; /* en venant de Guadeloupe : départ avancé selon la route jusqu'au port et la traversée, jamais avant 6h30 (23/12/2026) */d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');d.auto=true;d.mod=false;d.mgt=T[k].t});
+    mgOpen(d,all);d.steps=momOrder(d.steps,d.start||'08:30',homeFor(d),homeFor(d));
+    const f=byId(d.steps[0]?.id),h=f&&hoursOf(f),w=f&&hoSlots(f,dowOf(d),hoDate(d)),o=w&&w[0][0]?w[0][0]:null,H=homeFor(d),se=dayEnds(d),Hs=se&&se[0],l0=Hs&&H&&f&&Hs.z!==H.z?legPort(Hs,f):null,m=l0&&l0.port?(o?Math.max(390,Math.ceil((o-l0.min)/5)*5):Math.max(390,Math.floor((510-(l0.road?l0.road.min:0))/5)*5)):o&&H?Math.max(510,Math.ceil((o-tmin(H,f))/5)*5):510; /* en venant de Guadeloupe : départ avancé selon la route jusqu'au port et la traversée, jamais avant 6h30 (23/12/2026) */d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');d.steps=hoOrder(d);d.auto=true;d.mod=false;d.mgt=T[k].t});days.forEach(d=>hoFixDay(d,[],false));
   plan.sig=sigNow();savePlan();return days.length}
 {const _rp=replanFrom;replanFrom=function(i){plan.days.slice(i).forEach(d=>{delete d.mgt});const n=_rp(i);mgApply(i);return n}}
 /* étiquette « Programme type » : reprise par le thème du jour (daytheme.js, 23/12/2026) */
@@ -3796,8 +3801,8 @@ function restoWin(){return [[660,840],[1140,1320]]}
 function restoAt(t){const [l,s]=restoWin();return t<l[0]?l[0]:t<=l[1]?t:t<s[0]?s[0]:t}
 function restoOk(t){return restoWin().some(([a,b])=>t>=a&&t<=b)}
 /* note d'un ordre d'étapes : problèmes d'horaires, créneau du repas, attentes, route, fin de journée */
-function restoScore(d,steps){const T=timeline({...d,steps}),dow=dowOf(d);let s=T.road;
-  T.L.forEach(x=>{const hi=hourIssue(x,dow);if(hi&&!/trop tôt/.test(hi))s+=1000;
+function restoScore(d,steps){const T=hoT(d,steps),dow=dowOf(d);let s=T.road;
+  T.L.forEach(x=>{const hi=hourIssue(x,dow);if(hi)s+=1000;
     if(x.p.cat==='resto'){if(!restoOk(x.st))s+=2000;s+=x.wait*(restoOk(x.st-x.wait)?.5:2);const h=hoursOf(x.p);if(h&&h.c!=null&&h.c<=21*60&&x.st>=1140)s+=300}
     else s+=Math.max(0,x.wait-60)*.3});
   if(T.actEnd>21.5*60)s+=200;return s}
@@ -3925,7 +3930,7 @@ function addTo(id,dayId){if(!progGate([id]))return;const d=plan.days.find(x=>x.i
   {const inD=plan.days.find(x=>x!==d&&x.steps.some(s=>s.id===id));if(inD){if(isDone(id)){toast(`${byId(id).nom} : déjà fait au ${dayLabel(inD)}`);return}moveAsk(id,inD,d);return 'ask'}}
   if(!isleOk(id,d))return isleAsk(id,d)==='ask'?'ask':undefined;
   const need=needLodge(id,d);if(need){lodgeAsk(id,d,need);return 'ask'}
-  d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}
+  return hoPut({id,d:null,lock:true},d)}
 /* un lieu n'apparaît qu'une fois dans le programme (demande de l'utilisateur, 23/12/2026) : déjà prévu un autre jour → proposer de le déplacer */
 function moveAsk(id,from,to){const p=byId(id),sh=$('sheet');
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Déjà au programme</h2></div>
@@ -3975,7 +3980,7 @@ function islePlace(p){const z=isleZ(p),D=plan.days;
   if(!d)d=D.find((x,k)=>!x.steps.length&&kindOf(k)!=='arr'&&!(baseOf(x)&&DEFL[zoneLL(baseOf(x).lat,baseOf(x).lon)]&&zoneLL(baseOf(x).lat,baseOf(x).lon)!==z));
   if(!d)return null;let lg='';const need=needLodge(p.id,d);
   if(need){need.forEach(x=>{const k=dIdx(x);if(x.base&&!x.base.only&&D[k+1]&&!D[k+1].base){const{rng,...a}=x.base;D[k+1].base={...a,only:false}}x.base=defBase(z)});lg=DEFL[z].n}
-  d.steps.push({id:p.id,d:null,lock:true});d.mod=true;return [d,lg]}
+  {const s={id:p.id,d:null,lock:true},r=hoBest(s,d);d.steps=r?r.steps:d.steps.concat([s])}d.mod=true;return [d,lg]}
 /* programme existant avec une journée mélangée : bandeau et correction annulable */
 function mixMain(d){const Z=dayZones(d);if(Z.size<2)return null;if(DEFL[d.exc]&&!d.base)return d.exc;const b=baseOf(d),bz=b?zoneLL(b.lat,b.lon):'G';if(DEFL[bz]&&Z.has(bz))return bz;
   const n={};d.steps.forEach(s=>{const z=isleZ(byId(s.id));n[z]=(n[z]||0)+1});return Object.keys(n).sort((a,c)=>n[c]-n[a]||(a==='G'?1:-1))[0]}
@@ -4147,7 +4152,7 @@ const momClean=d=>{if(!d.steps.some(s=>s.mom))d.steps.forEach(s=>{delete s.km})}
 function momOrder(steps,start,Hs,He){const pin=steps.filter(s=>s.mom).sort((a,b)=>MOMR[a.mom]-MOMR[b.mom]);if(!pin.length)return steps;
   let seq=steps.filter(s=>!s.mom);
   pin.forEach(p=>{let best=null,bs=1e9;for(let i=0;i<=seq.length;i++){const c=seq.slice(0,i).concat([p],seq.slice(i)),T=timeline({start,steps:c},Hs||null,He||null);
-    let sc=T.actEnd+T.road;T.L.forEach(x=>{if(x.s.mom&&pgMom(x.st)[0]!==x.s.mom)sc+=1e4;if(x.p.cat==='resto'&&!x.s.force&&!restoOk(x.st))sc+=2e3;if(x.p.cat==='soiree'&&!x.s.mom&&x.st<1080)sc+=2e3});
+    let sc=T.actEnd+T.road;T.L.forEach(x=>{if(x.s.mom&&pgMom(x.st)[0]!==x.s.mom)sc+=1e4;if(x.p.cat==='resto'&&!x.s.force&&!restoOk(x.st))sc+=2e3;if(x.p.cat==='soiree'&&!dayBar(x.p)&&!x.s.mom&&x.st<1080)sc+=2e3});
     if(sc<bs){bs=sc;best=c}}seq=best});
   return seq}
 /* essaie toutes les places possibles dans le moment demandé et garde celle qui fait le moins de route */
@@ -4189,6 +4194,161 @@ function momRow(x){const c=pgMom(x.st)[0];return `<div class="momr" role="group"
 /* flèches ↑ ↓ : les deux étapes échangent aussi leur moment */
 function momSwap(a,b){const f=['mom','km','force'],A=f.map(k=>a[k]),B=f.map(k=>b[k]);f.forEach((k,i)=>{B[i]===undefined?delete a[k]:a[k]=B[i];A[i]===undefined?delete b[k]:b[k]=A[i]});
   [a,b].forEach(s=>{if(s.mom){s.lock=true}})}
+
+/* ---------- horaires et jours d'ouverture respectés par le programme (demande de l'utilisateur, 23/12/2026) ----------
+   d  : jours ouverts (0 = dimanche) · i : plages du jour en minutes [début, fin, début, fin] · w : plages propres à un jour
+   e  : dernière entrée · f : jours fériés fermés (1 = tous, sinon liste) · m : mois de fermeture · z : fermé définitivement
+   Relevé web du 23/12/2026 ; les fiches Wanderlog reprennent des annuaires, elles ne sont pas officielles. */
+const WL='Wanderlog (annuaire, non officiel)',AL=[0,1,2,3,4,5,6];
+const HW={
+ 7:{t:'Tous les jours 9h–12h30 · dernière entrée à midi · fermé le 1er janvier, le 1er mai, le 27 mai, les 15 et 16 août et le 25 décembre selon le Routard',o:540,c:750,e:720,d:AL,f:['1-1','5-1','5-27','8-15','8-16','12-25'],k:'c',s:'Routard, Lonely Planet, Wanderlog'},
+ 9:{t:'Du lundi au vendredi 9h–16h · visite guidée à 10h30 · fermé le week-end et en septembre',o:540,c:960,d:[1,2,3,4,5],m:[9],k:'u',s:'page de la plantation (non officielle) · tél. 05 90 86 33 06'},
+ 11:{t:'Accès libre (route publique)',k:'l'},
+ 12:{t:'Accès libre (rue publique) · les boutiques ont leurs propres horaires',k:'l'},
+ 14:{t:'Du mardi au dimanche 9h–18h · fermé le lundi',o:540,c:1080,d:[0,2,3,4,5,6],k:'c',s:'site officiel memorial-acte.fr · tél. 0590 25 16 00'},
+ 17:{t:'Du mardi au dimanche 10h30–19h · fermé le lundi',o:630,c:1140,d:[0,2,3,4,5,6],k:'u',s:WL},
+ 29:{t:'Du mardi au samedi 5h–13h selon un visiteur · plus animé le samedi matin',o:300,c:780,d:[2,3,4,5,6],k:'u',s:'Mapstr (avis de visiteur)'},
+ 53:{t:'Jeudi au lundi 11h–17h30 · fermé le mardi et le mercredi',o:660,c:1050,d:[0,1,4,5,6],k:'u',s:WL},
+ 54:{t:'Le soir 17h–21h · fermé le mercredi et le jeudi · signalé fermé temporairement par une fiche : appelle avant',o:1020,c:1260,d:[0,1,2,5,6],k:'u',s:'Wanderlog, Pixidia (annuaires)'},
+ 55:{t:'Mercredi au samedi 11h45–14h et 19h–21h30, dimanche 11h45–14h30 · fermé le lundi et le mardi',o:705,c:1290,i:[705,840,1140,1290],w:{0:[705,870]},d:[0,3,4,5,6],k:'c',s:'Wanderlog, Pixidia (annuaires)'},
+ 56:{t:'12h–15h et 19h–22h, dimanche 12h–16h · fermé le mardi selon Wanderlog, ouvert selon les Pages Jaunes',o:720,c:1320,i:[720,900,1140,1320],w:{0:[720,960]},d:[0,1,3,4,5,6],k:'d',s:'Wanderlog, Pages Jaunes'},
+ 58:{t:'Dimanche et lundi 9h–16h, samedi 10h–17h · fermé du mardi au vendredi',o:540,c:960,w:{6:[600,1020]},d:[0,1,6],k:'u',s:WL},
+ 59:{t:'Seul jour indiqué : mercredi 9h–17h · Lonely Planet dit que le restaurant n\'ouvre que les jours d\'affluence à la plage : appelle avant',o:540,c:1020,d:[3],k:'d',s:'Wanderlog, Lonely Planet · tél. 0690 75 34 84'},
+ 64:{t:'Mardi au jeudi 17h–23h, vendredi et samedi 11h–23h · fermé le dimanche et le lundi',o:1020,c:1380,w:{5:[660,1380],6:[660,1380]},d:[2,3,4,5,6],k:'u',s:WL},
+ 65:{t:'Lundi au vendredi 9h–18h, samedi 9h–13h, dimanche fermé selon Wanderlog · l\'office de tourisme n\'indique que le dimanche 9h–13h : appelle avant',o:540,c:1080,w:{6:[540,780]},d:[1,2,3,4,5,6],k:'d',s:'Wanderlog, lesilesdeguadeloupe.com · tél. 0590 25 42 20'},
+ 67:{t:'Tous les jours de 10h à minuit',o:600,c:1440,d:AL,k:'u',s:WL},
+ 69:{t:'Horaires non trouvés · une fiche le signale fermé temporairement et des visiteurs l\'ont trouvé fermé : appelle avant (0590 92 91 88)',k:'n',s:'Wanderlog, guide-tourisme-france.com'},
+ 104:{t:'Lundi au vendredi 9h–12h30 et 14h30–17h, samedi et dimanche le matin 9h–13h · fermé les jours fériés · Lonely Planet indique 9h–17h30 sans coupure en semaine',o:540,c:1020,i:[540,750,870,1020],w:{0:[540,780],6:[540,780]},d:AL,f:1,k:'d',s:'Routard, Lonely Planet · tél. 05 90 97 48 68'},
+ 106:{t:'Du lundi au samedi · distillerie 7h–14h30 · boutique 8h–17h30 (ou 18h) · fermé le dimanche et les jours fériés',o:420,c:870,d:[1,2,3,4,5,6],f:1,k:'c',s:'Lonely Planet, Mapstr, Tropicalement Votre · tél. 0590 23 55 55'},
+ 107:{t:'Du lundi au samedi 9h–17h · fermé le dimanche',o:540,c:1020,d:[1,2,3,4,5,6],k:'c',s:'Lonely Planet, bouger-voyager.com, Wanderlog'},
+ 109:{t:'Signalé fermé définitivement · le programme ne le propose plus : appelle avant d\'y aller',z:1,d:[],k:'u',s:WL},
+ 117:{t:'11h30–13h30 et 18h30–21h30 · fermé le mercredi et le jeudi',o:690,c:1290,i:[690,810,1110,1290],d:[0,1,2,5,6],k:'u',s:'Wanderlog (annuaire) · tél. 0590 97 20 75'},
+ 118:{f:['1-1','5-1','paques','12-25'],fh:[600,720]},
+ 133:{t:'Lundi au samedi 9h–18h, fermé le dimanche selon Wanderlog · l\'office de tourisme indique vendredi à dimanche 9h–13h · visite sur réservation',o:540,c:1080,d:[1,2,3,4,5,6],k:'d',s:'Wanderlog, lesilesdeguadeloupe.com · tél. 0590 86 07 91'},
+ 140:{t:'Du mardi au dimanche 8h–14h · fermé le lundi',o:480,c:840,d:[0,2,3,4,5,6],k:'u',s:WL},
+ 141:{t:'Le soir 18h30–22h, du mardi au samedi · fermé le dimanche et le lundi',o:1110,c:1320,d:[2,3,4,5,6],k:'u',s:WL},
+ 144:{t:'Tous les jours 10h–17h',o:600,c:1020,d:AL,k:'u',s:WL},
+ 145:{t:'Tous les jours 11h30–14h30 et 18h–22h',o:690,c:1320,i:[690,870,1080,1320],d:AL,k:'u',s:WL}};
+P.forEach(p=>{const h=HW[p.id];if(h)p.h=h.t?{sd:'23/12/2026',...h}:{...(p.h||HOURS[p.id]||{}),...h}});
+
+/* jours fériés de Guadeloupe */
+const HF={'1-1':'1er janvier','5-1':'1er mai','5-8':'8 mai','5-27':'27 mai','7-14':'14 juillet','7-21':'21 juillet','8-15':'15 août','8-16':'16 août','11-1':'1er novembre','11-11':'11 novembre','12-25':'25 décembre',paques:'lundi de Pâques',asc:'jeudi de l\'Ascension',pent:'lundi de Pentecôte'};
+function hoDate(d){if(!plan.date||!d||!d.id)return null;const t=new Date(plan.date+'T12:00:00');t.setDate(t.getDate()+parseInt(d.id.slice(1))-1);return isNaN(t)?null:t}
+function hoFer(t){if(!t)return '';const k=(t.getMonth()+1)+'-'+t.getDate();if(HF[k])return k;
+  const y=t.getFullYear(),a=y%19,b=y/100|0,c=y%100,e=(19*a+b-(b/4|0)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c/4|0)-e-c%4)%7,m=(a+11*e+22*l)/451|0,n=e+l-7*m+114,E=new Date(y,(n/31|0)-1,n%31+1,12);
+  return ({1:'paques',39:'asc',50:'pent'})[Math.round((t-E)/864e5)]||''}
+const hoIsFer=k=>!!k&&k!=='8-16';
+/* fermé toute la journée ? renvoie la raison */
+function hoClosed(p,dow,t){const h=hoursOf(p);if(!h)return '';if(h.z)return 'Signalé fermé définitivement';
+  if(dow!=null&&h.d&&!h.d.includes(dow))return `Fermé le ${JN[dow]} selon les horaires trouvés`;
+  if(t){const k=hoFer(t);if(k&&h.f&&(h.f===1?hoIsFer(k):h.f.includes(k)))return `Fermé le ${HF[k]}`;if(h.m&&h.m.includes(t.getMonth()+1))return `Fermé en ${t.toLocaleDateString('fr-FR',{month:'long'})}`}
+  return ''}
+const hoShut=(p,d)=>hoClosed(p,dowOf(d),hoDate(d));
+/* plages d'ouverture du jour : [[début, fin], …] ou null si inconnues */
+function hoSlots(p,dow,t){const h=hoursOf(p);if(!h)return null;const f=h.fh&&t&&hoIsFer(hoFer(t))?h.fh:null,a=f||(h.w&&dow!=null&&h.w[dow])||h.i||(h.o!=null||h.c!=null||h.e!=null?[h.o??0,h.c??1440]:null);
+  if(!a)return null;const o=[];for(let k=0;k<a.length;k+=2)o.push([a[k],a[k+1]]);return o}
+/* heure d'arrivée utile : attend l'ouverture si elle est proche ; pour un repas, prochain service ouvert */
+function hoArr(p,t,dow,dt){const S=hoSlots(p,dow,dt);
+  if(p.cat==='resto'){if(S)for(const [a,b] of S){const s=restoAt(Math.max(t,a));if(s<=b-30)return s}return restoAt(t)}
+  if(S)for(const [a,b] of S){if(t<a)return a-t<=60?a:t;if(t<b)return t}return t}
+hourIssue=function(x,dow){const p=x.p,h=hoursOf(p);if(!h)return '';const cl=hoClosed(p,dow,x.dt);if(cl)return cl;
+  const S=hoSlots(p,dow,x.dt),r=p.cat==='resto';
+  if(S&&x.st!=null){const n=S.length;
+    if(x.st<S[0][0])return `Ouvre à ${hm(S[0][0])} : arrivée prévue trop tôt`;
+    if(h.e!=null&&x.st>h.e)return `Dernière entrée à ${hm(h.e)}`;
+    const k=S.findIndex(s=>x.st>=s[0]&&x.st<s[1]);
+    if(k<0){const j=S.findIndex(s=>x.st<s[0]);return j>0?`Fermé de ${hm(S[j-1][1])} à ${hm(S[j][0])}`:`Fermé à ${hm(S[n-1][1])}`}
+    if(r?x.st>S[k][1]-30:x.en>S[k][1]+15)return `Ferme à ${hm(S[k][1])} : ${r?'trop tard pour le repas':'visite écourtée'}`}
+  return r&&x.st!=null&&!restoOk(x.st)?'Repas hors des créneaux : déjeuner 11h–15h, dîner 19h–23h':''};
+/* lieu classé « Soirées » mais ouvert en journée seulement (rhumerie Karukera) */
+const dayBar=p=>{if(p.cat!=='soiree')return false;const h=hoursOf(p);return !!h&&h.c!=null&&h.c<=19*60};
+const hoUnk=p=>(hoursOf(p)||{}).k==='n';
+const hoLst=L=>L.length>1?L.slice(0,-1).join(', ')+' et '+L[L.length-1]:L[0]||'';
+/* « Fermé lundi et mardi » : utile sans date d'arrivée */
+function hoDaysTxt(p){const h=hoursOf(p);if(!h)return '';if(h.z)return 'Signalé fermé définitivement';if(!h.d||h.d.length>6)return '';const W=[1,2,3,4,5,6,0];
+  return h.d.length<=3?'Ouvert seulement '+hoLst(W.filter(x=>h.d.includes(x)).map(x=>JN[x])):'Fermé '+hoLst(W.filter(x=>!h.d.includes(x)).map(x=>JN[x]))}
+
+/* ---------- trouver un créneau ouvert ---------- */
+/* simule une journée avec d'autres étapes, sur le vrai jour (une copie perdrait le logement de la veille) */
+function hoT(d,steps,Hs,He){if(Hs!==undefined||!plan.days.includes(d))return timeline({...d,steps},Hs,He);const o=d.steps;d.steps=steps;try{return timeline(d)}finally{d.steps=o}}
+const hoIss=(T,dow)=>T.L.filter(x=>!isDone(x.p.id)&&hourIssue(x,dow));
+/* réordonne une journée si une étape tombe hors des horaires ; ne change rien sinon */
+function hoOrder(d,Hs,He){const st=d.steps,dow=dowOf(d),run=s=>hoT(d,s,Hs,He);let cur=st,T=run(cur),B=hoIss(T,dow),n=0;
+  while(B.length&&n++<4){let best=null;
+    for(const x of B){if(hoShut(x.p,d)||x.s.mom)continue;const rest=cur.filter(s=>s!==x.s);
+      for(let k=0;k<=rest.length;k++){const s=rest.slice(0,k).concat([x.s],rest.slice(k)),t=run(s),b=hoIss(t,dow).length;if(b>=B.length)continue;
+        const sc=b*1e4+t.L.filter(y=>y.s.mom&&pgMom(y.st)[0]!==y.s.mom).length*1e5+t.end+t.road;if(!best||sc<best.sc)best={sc,s,t}}}
+    if(!best||best.sc>=1e5)break;cur=best.s;T=best.t;B=hoIss(T,dow)}
+  return cur}
+/* une journée reste-t-elle raisonnable ? (T0 : journée avant l'ajout) */
+function hoFine(T,T0){const day=T.L.filter(x=>!EVE(x.p)),de=day.length?day[day.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
+  if(de>18.5*60&&T.end>T0.end)return false;if(T.actEnd>(eve?21.5:19.5)*60&&T.actEnd>T0.actEnd)return false;
+  if(T.road>Math.max(ROADMAX(),T0.road))return false;if(T.L.some(x=>EMB[x.p.id]&&x.en>1020))return false;
+  return !(T.back&&T.back.port&&T.actEnd>1020&&T.actEnd>T0.actEnd)}
+/* meilleure place d'une étape dans un jour, sans créer d'étape fermée ; null si impossible */
+function hoBest(s,d,strict,on){const p=byId(s.id);if(hoShut(p,d))return null;const dow=dowOf(d),rest=(on||d.steps).filter(y=>y.id!==s.id),T0=hoT(d,rest),b0=hoIss(T0,dow).length;let best=null;
+  for(let k=rest.length;k>=0;k--){const st=rest.slice(0,k).concat([s],rest.slice(k)),T=hoT(d,st);if(hoIss(T,dow).length>b0)continue;
+    if(T.L.some(y=>y.s.mom&&pgMom(y.st)[0]!==y.s.mom))continue;if(strict&&!hoFine(T,T0))continue;
+    const x=T.L.find(y=>y.s===s),sc=T.road-T0.road+(T.end-T0.end)/4;if(!best||sc<best.sc-.5)best={sc,steps:st,T,x,d}}
+  return best}
+const hoMax=()=>({calme:2,equilibre:3,intense:5}[RY()]||3);
+const hoActs=d=>d.steps.filter(s=>{const p=byId(s.id);return p&&!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche'}).length;
+/* jours possibles pour un lieu */
+function hoDays(p,not){const t=todayId(),k0=t?plan.days.findIndex(d=>d.id===t):0;
+  return plan.days.filter((d,k)=>d!==not&&k>=k0&&!['arr','rest','last'].includes(kindOf(k))&&isleOk(p.id,d)&&!needLodge(p.id,d)&&!(baseOf(d)&&isleZ(p)!==(DEFL[zoneLL(baseOf(d).lat,baseOf(d).lon)]?zoneLL(baseOf(d).lat,baseOf(d).lon):'G')&&DEFL[zoneLL(baseOf(d).lat,baseOf(d).lon)])&&!hoShut(p,d)&&!(hubOf(d)&&p.lat&&zone(p)===hubOf(d).z&&tmin(hubOf(d),p)>90))}
+/* autre jour ouvert : le moins de route en plus, puis le plus proche dans le séjour */
+function hoFind(s,from,plus=0,strict=true){const p=byId(s.id),i=from?dIdx(from):0;let best=null;const act=!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche';
+  for(const d of hoDays(p,from)){if(act&&hoActs(d)>=hoMax()+plus)continue;if(p.cat==='resto'&&d.steps.some(y=>byId(y.id)?.cat==='resto'))continue;const r=hoBest({...s},d,strict);if(!r)continue;const sc=r.sc+Math.abs(dIdx(d)-i)*4;if(!best||sc<best.rk)best={...r,rk:sc}}
+  return best}
+
+/* ---------- corriger les étapes fermées (date d'arrivée indiquée ou changée, programme type) ---------- */
+const hoWhen=(d,x)=>`${dayLabel(d).toLowerCase()}${plan.date?' ('+JN[dowOf(d)]+')':''} à ${hm(x.st)}`;
+function hoSub(s,d){const p=byId(s.id),inP=new Set(plan.days.flatMap(x=>x.steps.map(y=>y.id))),g=grpOf(p.cat),rest=d.steps.filter(y=>y!==s),cl=[...rest.map(y=>byId(y.id)).filter(q=>q&&q.lat),p];
+  const L=P.filter(q=>q.lat&&!inP.has(q.id)&&!q.na&&!isDone(q.id)&&!hideReason(q)&&zone(q)===zone(p)&&grpOf(q.cat)===g&&(q.cat==='resto')===(p.cat==='resto')&&EVE(q)===EVE(p)&&!hoUnk(q)&&!hoShut(q,d)).map(q=>[q,Math.min(...cl.map(c=>tmin(c,q)))]).filter(x=>x[1]<=40).sort((a,b)=>match(b[0])-b[1]-match(a[0])+a[1]);
+  for(const [q] of L.slice(0,12)){const r=hoBest({id:q.id,d:null},d,true,rest);if(r)return [q,r]}return null}
+function hoFixDay(d,out,move=true){d.steps=hoOrder(d);
+  hoIss(timeline(d),dowOf(d)).forEach(x=>{const s=x.s,p=x.p,why=hourIssue(x,dowOf(d));
+    if(move){const r=hoFind(s,d);if(r){d.steps=d.steps.filter(y=>y!==s);r.d.steps=r.steps;out.push([p,`passe au ${hoWhen(r.d,r.x)}`]);return}
+      /* tous les jours ouverts sont pleins : échange avec une étape proposée par l'application */
+      for(const o of hoDays(p,d).sort((a,b)=>Math.abs(dIdx(a)-dIdx(d))-Math.abs(dIdx(b)-dIdx(d))))for(const y of o.steps.filter(y=>!y.lock&&!y.mom&&!isDone(y.id)&&byId(y.id)&&EVE(byId(y.id))===EVE(p)&&isleOk(y.id,d))){
+        const a=hoBest({...s},o,true,o.steps.filter(z=>z!==y)),b=a&&hoBest({...y},d,true,d.steps.filter(z=>z!==s));
+        if(a&&b){o.steps=a.steps;d.steps=b.steps;out.push([p,`passe au ${hoWhen(o,a.x)}, en échange de ${byId(y.id).nom}`]);return}}}
+    if(s.lock||s.mom){out.push([p,`reste au ${dayLabel(d).toLowerCase()} (ton choix) : ${why.charAt(0).toLowerCase()+why.slice(1)}`]);return}
+    const q=hoSub(s,d);if(q){d.steps=q[1].steps;out.push([p,`laisse la place à ${q[0].nom}`])}else{d.steps=d.steps.filter(y=>y!==s);out.push([p,'sort du programme : aucun jour d\'ouverture ne convient dans ton programme'])}});
+  return out}
+function hoFixAll(){const t=todayId(),k0=t?dIdx(plan.days.find(d=>d.id===t)):0,out=[];plan.days.slice(k0).forEach(d=>{if(d.steps.length&&hoIss(timeline(d),dowOf(d)).length)hoFixDay(d,out)});return out}
+{const _sd=setDate;setDate=function(v){const same=(v||null)===(plan.date||null),fresh=plan.sig===sigNow();_sd(v);if(fresh){plan.sig=sigNow();savePlan();renderDay()} /* seules les étapes fermées sont corrigées : pas de rappel « Recalculer » */if(!v||same||!profDone())return;
+  const old=JSON.stringify(plan),out=hoFixAll();if(!out.length)return;
+  if(JSON.stringify(plan)!==old)undoPlan=old;savePlan();
+  remember(`Horaires vérifiés pour ton arrivée le ${new Date(v+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(' 1 ',' 1er ')}. ${out.map(([p,m])=>p.nom+' '+m).join(' · ')}.`);
+  renderDay();renderFav();setTimeout(()=>toast(`${out.length} étape${out.length>1?'s':''} revue${out.length>1?'s':''} selon les jours d'ouverture : détail dans Programme`),60)}}
+
+/* ---------- ajout ou déplacement à la main : prévenir et proposer mieux ---------- */
+function hoAsk(p,why,alt,yes,force,no){const sh=$('sheet');
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Fermé à ce moment-là</h2></div><p><b>${esc(p.nom)}</b></p><ul class="mompb"><li>${esc(why)}.</li></ul>
+   ${alt?`<p>Je te propose le <b>${esc(hoWhen(alt.d,alt.x))}</b>, pendant les horaires d'ouverture trouvés.</p>`:`<p>Je n'ai pas trouvé de créneau ouvert qui convienne dans ton séjour.</p>`}
+   <div class="row" style="margin-top:12px">${alt?`<button class="btn go" id="hoalt">Mettre au ${esc(hoWhen(alt.d,alt.x))}</button>`:''}<button class="btn" id="hoyes">${esc(yes)}</button><button class="btn" id="hono">Annuler</button></div></div>`;
+  $('hono').onclick=()=>{sh.close();if(no)no()};$('hoyes').onclick=()=>{force();sh.close()};
+  if(alt)$('hoalt').onclick=()=>{alt.go();sh.close()};if(!sh.open)sh.showModal()}
+const hoEnd=msg=>{savePlan();renderDay();renderFav();toast(msg)};
+/* s : étape · d : jour voulu · from : jour d'origine si déplacement */
+function hoPut(s,d,from){const p=byId(s.id),off=()=>{if(from){from.steps=from.steps.filter(y=>y.id!==s.id);from.mod=true;momClean(from)}},
+    to=(o,st)=>{off();o.steps=st;o.mod=true},vb=from?'Déplacé vers le ':'';
+  const say=(o,x)=>from?`Déplacé vers le ${dayLabel(o).toLowerCase()}${x?', à '+hm(x.st):''}`:`${p.nom} ajouté au ${dayLabel(o)}${x?', à '+hm(x.st):''}`;
+  const st=d.steps.concat([s]),T=hoT(d,st),x=T.L.find(y=>y.s===s),dow=dowOf(d),T0=timeline(d),why=x&&hourIssue(x,dow);
+  if(!why){to(d,st);hoEnd(say(d));return}
+  const r=hoBest(s,d);if(r&&hoFine(r.T,T0)){to(d,r.steps);hoEnd(say(d,r.x)+' (heures d\'ouverture)');return}
+  const f=hoFind(s,d)||hoFind(s,d,1)||hoFind(s,d,9,false),alt=f&&(!from||f.d!==from||f.d.steps.length>1)?f:null;
+  if(alt)alt.go=()=>{to(alt.d,alt.steps);day=alt.d.id;hoEnd(say(alt.d,alt.x))};
+  hoAsk(p,why,alt,from?'Déplacer quand même':'Ajouter quand même',()=>{to(d,st);hoEnd(say(d))},from?()=>renderDay():null);return 'ask'}
+/* flèches : l'échange ferme-t-il une étape ? */
+function hoSwapCheck(d,old,p){const dow=dowOf(d),was=new Set(hoIss(hoT(d,old),dow).map(x=>x.p.id)),bad=hoIss(timeline(d),dow).filter(x=>!was.has(x.p.id));if(!bad.length)return false;
+  const x=bad[0],nw=d.steps,back=()=>{d.steps=old;renderDay()};d.steps=old;
+  hoAsk(x.p,bad.map(b=>(b===x?'':b.p.nom+' : ')+hourIssue(b,dow)).join('. '),null,'Garder ce nouvel ordre',()=>{d.steps=nw;d.mod=true;hoEnd('Ordre modifié')},back);
+  const q=$('sheet').querySelector('.mompb+p');if(q)q.textContent='Avec ce nouvel ordre, l\'étape tombe en dehors des horaires d\'ouverture.';return true}
+
+/* ---------- sans date d'arrivée : rappel bien visible ---------- */
+function hoDateBox(){return plan.date?'':`<div class="note warn hodate">${pgi('time')}<div><b>Indique ta date d'arrivée</b><span>Sans elle, le programme respecte les heures d'ouverture, mais ne peut pas éviter les jours de fermeture.</span><button type="button" class="btn go" id="hodate">Indiquer ma date</button></div></div>`}
 
 /* ---------- routage ---------- */
 const VIEWS=['accueil','profil','carte','programme','lieux','plus'];let drawn={};

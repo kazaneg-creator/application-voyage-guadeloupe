@@ -4,7 +4,7 @@ function restoWin(){return [[660,840],[1140,1320]]}
 function restoAt(t){const [l,s]=restoWin();return t<l[0]?l[0]:t<=l[1]?t:t<s[0]?s[0]:t}
 function restoOk(t){return restoWin().some(([a,b])=>t>=a&&t<=b)}
 /* note d'un ordre d'étapes : problèmes d'horaires, créneau du repas, attentes, route, fin de journée */
-function restoScore(d,steps){const T=timeline({...d,steps}),dow=dowOf(d);let s=T.road;
+function restoScore(d,steps){const T=hoT(d,steps),dow=dowOf(d);let s=T.road;
   T.L.forEach(x=>{const hi=hourIssue(x,dow);if(hi&&!/trop tôt/.test(hi))s+=1000;
     if(x.p.cat==='resto'){if(!restoOk(x.st))s+=2000;s+=x.wait*(restoOk(x.st-x.wait)?.5:2);const h=hoursOf(x.p);if(h&&h.c!=null&&h.c<=21*60&&x.st>=1140)s+=300}
     else s+=Math.max(0,x.wait-60)*.3});
