@@ -162,13 +162,15 @@ function cBottom(){const b=$('cbot');if(!b)return;
   $('cbadd')&&($('cbadd').onclick=()=>cBalAdd(cBal));
   $('cislx')&&($('cislx').onclick=()=>{cIsl=cIslL;cIslL=null;cSel=null;cBottom();cPins()});
   $('cislv')&&($('cislv').onclick=()=>{lisl=cIslL;lcat='';favOnly=false;$('q').value='';renderList();location.hash='lieux';scrollTo(0,0)});
-  const car=$('ccar');if(car){cDeck();const ids=[...car.querySelectorAll('.ccard[data-id]')].map(c=>+c.dataset.id),go=d=>{const k=Math.max(0,Math.min(ids.length-1,cDeckI+d));if(k!==cDeckI||cSel==null)cPick(ids[k],1)};
+  cDeckBind();
+}
+let cDeckI=0;
+/* pile de cartes : glisser, flèches, clavier (partagé par la carte et le plein écran du programme) */
+function cDeckBind(){const car=$('ccar');if(car){cDeck();const ids=[...car.querySelectorAll('.ccard[data-id]')].map(c=>+c.dataset.id),go=d=>{const k=Math.max(0,Math.min(ids.length-1,cDeckI+d));if(k!==cDeckI||cSel==null)cPick(ids[k],1)};
     car.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=e=>{if(car._sw)return;if(c.dataset.id==='0'){if(e.target.closest('.cbadd'))cBalAdd(cBal);else if(cSel!==0)cPick(0,1);return}if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)});
     $('cdp').onclick=()=>go(-1);$('cdnx').onclick=()=>go(1);
     car.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}};
-    let x0=null;car.addEventListener('pointerdown',e=>{x0=e.clientX;car._sw=0});car.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){car._sw=1;setTimeout(()=>car._sw=0,50);go(dx<0?1:-1)}});car.addEventListener('pointercancel',()=>x0=null)}
-}
-let cDeckI=0;
+    let x0=null;car.addEventListener('pointerdown',e=>{x0=e.clientX;car._sw=0});car.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){car._sw=1;setTimeout(()=>car._sw=0,50);go(dx<0?1:-1)}});car.addEventListener('pointercancel',()=>x0=null)}}
 function cBalDef(){const v=+sessionStorage.getItem('gwada.cbal');return v>=0&&v<BALADES.length?v:0}
 function cBalSet(k){cBal=k;sessionStorage.setItem('gwada.cbal',k);cSel=null;cDeckI=0;cRoutes();cBottom();cPins();cFit(BALADES[k].s.map(byId).filter(p=>p&&p.lat))}
 function cBalCard(i){const x=BALADES[i],p=byId(x.s[0]);return `<div class="ccard cbcard" data-id="0" role="group" aria-label="Balade : ${esc(x.n)}"><span class="cim" style="background-image:url(${p?cImg(p):''})"><i class="cbtag">Balade</i></span><span class="ctx"><small style="color:${CG[x.g][1]}">${esc(x.i)} · ${x.s.length} étapes</small><span class="cbt">${esc(x.t)}</span><button type="button" class="cbadd">+ Ajouter au programme</button></span></div>`}
@@ -306,7 +308,8 @@ function cFocDraw(){const m=$('bigmap'),d=cFocDay();if(!m||!d)return;const i=pla
   $('cfx').onclick=()=>{location.hash='programme'};
   $('cfp').onclick=()=>i&&cFocGo(plan.days[i-1].id);$('cfn').onclick=()=>i<plan.days.length-1&&cFocGo(plan.days[i+1].id);
   cRoutes();cBottom();cPins();cFit(cFocPts(),1)}
+/* étapes du jour en pile de cartes avec mini photo (23/12/2026) */
 function cFocBot(){const b=$('cbot'),T=timeline(cFocDay()),L=T.L.filter(x=>x.p.lat);
-  b.innerHTML=L.length?`<div class="ccar cfcar" id="ccar">${L.map((x,i)=>`<button type="button" class="ccard cfc${x.p.id===cSel?' on':''}" data-id="${x.p.id}"><i class="cnum" style="background:${isDone(x.p.id)?'#9aa5a8':CG[grpOf(x.p.cat)][1]}">${i+1}</i><span class="ctx"><b>${esc(x.p.nom)}</b><span>${hm(x.st)} · ${dur(x.du)}</span></span></button>`).join('')}</div>`:'<p class="cempty">Aucune étape ce jour-là.</p>';
-  b.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=()=>{if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)})}
+  b.innerHTML=L.length?`<div class="cdeckw cfdeck"><div class="cdeck" id="ccar" role="group" aria-roledescription="pile" aria-label="Étapes du jour, glisse pour passer à la suivante">${L.map((x,i)=>{const g=grpOf(x.p.cat);return `<button type="button" class="ccard${x.p.id===cSel?' on':''}" data-id="${x.p.id}"><span class="cim" style="background-image:url(${cImg(x.p)})"><i class="cnum" style="background:${isDone(x.p.id)?'#9aa5a8':CG[g][1]}">${i+1}</i></span><span class="ctx"><small style="color:${CG[g][1]}">${CG[g][0]}</small><b>${esc(x.p.nom)}</b><span>${hm(x.st)} · ${dur(x.du)}${isDone(x.p.id)?' · fait':''}</span></span></button>`}).join('')}</div><div class="cdn"><button type="button" id="cdp" aria-label="Étape précédente">‹</button><span id="cdc" aria-live="polite"></span><button type="button" id="cdnx" aria-label="Étape suivante">›</button></div></div>`:'<p class="cempty">Aucune étape ce jour-là.</p>';
+  cDeckBind()}
 addEventListener('hashchange',()=>{if(cFoc&&location.hash!=='#carte')cFocEnd()});

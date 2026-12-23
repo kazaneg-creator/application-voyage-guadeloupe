@@ -3,6 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:400,height:860},geolocation:{latitude:16.30616,longitude:-61.7939},permissions:['geolocation']});const p=await c.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 const U='file://'+__ROOT+'/app/index.html';const LS=k=>p.evaluate(k=>JSON.parse(localStorage.getItem('gwada.'+k)),k);
+await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>{const b=document.getElementById('islno'),s=document.getElementById('sheet');if(b&&s&&s.open)b.click()}).observe(document.body,{subtree:true,childList:true}))}); /* ferme « Où dors-tu sur l'île ? » (23/12/2026) */
 await p.goto(U);await p.waitForTimeout(300);await p.evaluate(()=>location.hash='profil');await p.waitForTimeout(150);await p.click('#wskip');await p.goto(U+'#programme');await p.waitForTimeout(300);
 const before=JSON.stringify((await LS('plan1'))?.days?.map(d=>d.steps.map(s=>s.id)));
 await p.click("#dnum");await p.click('#days [data-d=J3]');await p.click('#bchg');await p.click('#sheet .lgd:not(#lgcom) summary');await p.fill('#bll','16,2245 ; -61,3862');await p.click('#bllok');await p.waitForTimeout(300);await p.click('#lgok');await p.waitForTimeout(400);

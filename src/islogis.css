@@ -1,0 +1,7 @@
+.note.islneed{border-left-color:#c62828;background:#fdecea;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#3a1c1c}
+.note.islneed>span{flex:1 1 220px}.note.islneed b{display:block;color:#b71c1c;font-size:15px}
+.note.islneed .btn{min-height:40px}
+.note.ishome{margin:14px 16px 0}
+:root[data-theme=dark] .note.islneed{background:#3a1d1d;color:#f3dede}:root[data-theme=dark] .note.islneed b{color:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note.islneed{background:#3a1d1d;color:#f3dede}:root:not([data-theme=light]) .note.islneed b{color:#ff8a80}}
+.pghero+.note.islneed{margin:12px 0 4px}

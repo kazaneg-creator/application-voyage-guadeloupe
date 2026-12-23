@@ -544,6 +544,10 @@ body.cfoc .cbot{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .cdn{z-index:6;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);border:1px solid rgba(11,79,87,.15)}
 @media (hover:none) and (pointer:coarse){.cdn{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;box-shadow:none}.cdn button{display:none}}
 :root[data-theme=dark] .cdn{background:#14302f;color:#e8f2ef}:root[data-theme=dark] .cdn button{color:#e8f2ef}
+/* pile de cartes : carte de devant opaque ; plein écran du programme : pile avec mini photo (23/12/2026) */
+.cdeck .ccard{background:#fffdf6}
+body.cfoc .cfre{bottom:calc(150px + env(safe-area-inset-bottom))}
+.cft span{white-space:normal;text-overflow:clip}
 /* ---- fiche d'un lieu ---- */
 dialog.fiche{height:100dvh;max-height:100dvh;width:100%;max-width:100%;margin:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
 dialog.fiche[open]{display:flex}
@@ -1390,6 +1394,14 @@ body:is([data-v=lieux],[data-v=programme])>header.hpc p{margin-top:2px;font-size
 body:is([data-v=lieux],[data-v=programme])>header.hpc .rainbtn{width:40px;height:40px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6);box-shadow:none}
 body:is([data-v=lieux],[data-v=programme])>header.hpc .rainbtn[aria-pressed=true]{background:#fff;color:#075e68;border-color:#fff}
 body:is([data-v=lieux],[data-v=programme])>header.hpc .madras{height:3px;-webkit-mask:none;mask:none;background:repeating-linear-gradient(90deg,#f2b705 0 10px,#d93a5b 10px 22px,#0f8f5a 22px 27px,#d93a5b 27px 34px,#fff 34px 36px,#d93a5b 36px 48px)}
+.note.islneed{border-left-color:#c62828;background:#fdecea;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#3a1c1c}
+.note.islneed>span{flex:1 1 220px}.note.islneed b{display:block;color:#b71c1c;font-size:15px}
+.note.islneed .btn{min-height:40px}
+.note.ishome{margin:14px 16px 0}
+:root[data-theme=dark] .note.islneed{background:#3a1d1d;color:#f3dede}:root[data-theme=dark] .note.islneed b{color:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note.islneed{background:#3a1d1d;color:#f3dede}:root:not([data-theme=light]) .note.islneed b{color:#ff8a80}}
+.pghero+.note.islneed{margin:12px 0 4px}
+
 </style>
 </head>
 <body>
@@ -2732,13 +2744,15 @@ function cBottom(){const b=$('cbot');if(!b)return;
   $('cbadd')&&($('cbadd').onclick=()=>cBalAdd(cBal));
   $('cislx')&&($('cislx').onclick=()=>{cIsl=cIslL;cIslL=null;cSel=null;cBottom();cPins()});
   $('cislv')&&($('cislv').onclick=()=>{lisl=cIslL;lcat='';favOnly=false;$('q').value='';renderList();location.hash='lieux';scrollTo(0,0)});
-  const car=$('ccar');if(car){cDeck();const ids=[...car.querySelectorAll('.ccard[data-id]')].map(c=>+c.dataset.id),go=d=>{const k=Math.max(0,Math.min(ids.length-1,cDeckI+d));if(k!==cDeckI||cSel==null)cPick(ids[k],1)};
+  cDeckBind();
+}
+let cDeckI=0;
+/* pile de cartes : glisser, flèches, clavier (partagé par la carte et le plein écran du programme) */
+function cDeckBind(){const car=$('ccar');if(car){cDeck();const ids=[...car.querySelectorAll('.ccard[data-id]')].map(c=>+c.dataset.id),go=d=>{const k=Math.max(0,Math.min(ids.length-1,cDeckI+d));if(k!==cDeckI||cSel==null)cPick(ids[k],1)};
     car.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=e=>{if(car._sw)return;if(c.dataset.id==='0'){if(e.target.closest('.cbadd'))cBalAdd(cBal);else if(cSel!==0)cPick(0,1);return}if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)});
     $('cdp').onclick=()=>go(-1);$('cdnx').onclick=()=>go(1);
     car.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}};
-    let x0=null;car.addEventListener('pointerdown',e=>{x0=e.clientX;car._sw=0});car.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){car._sw=1;setTimeout(()=>car._sw=0,50);go(dx<0?1:-1)}});car.addEventListener('pointercancel',()=>x0=null)}
-}
-let cDeckI=0;
+    let x0=null;car.addEventListener('pointerdown',e=>{x0=e.clientX;car._sw=0});car.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){car._sw=1;setTimeout(()=>car._sw=0,50);go(dx<0?1:-1)}});car.addEventListener('pointercancel',()=>x0=null)}}
 function cBalDef(){const v=+sessionStorage.getItem('gwada.cbal');return v>=0&&v<BALADES.length?v:0}
 function cBalSet(k){cBal=k;sessionStorage.setItem('gwada.cbal',k);cSel=null;cDeckI=0;cRoutes();cBottom();cPins();cFit(BALADES[k].s.map(byId).filter(p=>p&&p.lat))}
 function cBalCard(i){const x=BALADES[i],p=byId(x.s[0]);return `<div class="ccard cbcard" data-id="0" role="group" aria-label="Balade : ${esc(x.n)}"><span class="cim" style="background-image:url(${p?cImg(p):''})"><i class="cbtag">Balade</i></span><span class="ctx"><small style="color:${CG[x.g][1]}">${esc(x.i)} · ${x.s.length} étapes</small><span class="cbt">${esc(x.t)}</span><button type="button" class="cbadd">+ Ajouter au programme</button></span></div>`}
@@ -2876,9 +2890,10 @@ function cFocDraw(){const m=$('bigmap'),d=cFocDay();if(!m||!d)return;const i=pla
   $('cfx').onclick=()=>{location.hash='programme'};
   $('cfp').onclick=()=>i&&cFocGo(plan.days[i-1].id);$('cfn').onclick=()=>i<plan.days.length-1&&cFocGo(plan.days[i+1].id);
   cRoutes();cBottom();cPins();cFit(cFocPts(),1)}
+/* étapes du jour en pile de cartes avec mini photo (23/12/2026) */
 function cFocBot(){const b=$('cbot'),T=timeline(cFocDay()),L=T.L.filter(x=>x.p.lat);
-  b.innerHTML=L.length?`<div class="ccar cfcar" id="ccar">${L.map((x,i)=>`<button type="button" class="ccard cfc${x.p.id===cSel?' on':''}" data-id="${x.p.id}"><i class="cnum" style="background:${isDone(x.p.id)?'#9aa5a8':CG[grpOf(x.p.cat)][1]}">${i+1}</i><span class="ctx"><b>${esc(x.p.nom)}</b><span>${hm(x.st)} · ${dur(x.du)}</span></span></button>`).join('')}</div>`:'<p class="cempty">Aucune étape ce jour-là.</p>';
-  b.querySelectorAll('.ccard[data-id]').forEach(c=>c.onclick=()=>{if(+c.dataset.id===cSel)openSheet(cSel);else cPick(+c.dataset.id,1)})}
+  b.innerHTML=L.length?`<div class="cdeckw cfdeck"><div class="cdeck" id="ccar" role="group" aria-roledescription="pile" aria-label="Étapes du jour, glisse pour passer à la suivante">${L.map((x,i)=>{const g=grpOf(x.p.cat);return `<button type="button" class="ccard${x.p.id===cSel?' on':''}" data-id="${x.p.id}"><span class="cim" style="background-image:url(${cImg(x.p)})"><i class="cnum" style="background:${isDone(x.p.id)?'#9aa5a8':CG[g][1]}">${i+1}</i></span><span class="ctx"><small style="color:${CG[g][1]}">${CG[g][0]}</small><b>${esc(x.p.nom)}</b><span>${hm(x.st)} · ${dur(x.du)}${isDone(x.p.id)?' · fait':''}</span></span></button>`}).join('')}</div><div class="cdn"><button type="button" id="cdp" aria-label="Étape précédente">‹</button><span id="cdc" aria-live="polite"></span><button type="button" id="cdnx" aria-label="Étape suivante">›</button></div></div>`:'<p class="cempty">Aucune étape ce jour-là.</p>';
+  cDeckBind()}
 addEventListener('hashchange',()=>{if(cFoc&&location.hash!=='#carte')cFocEnd()});
 
 /* ---------- fiche d'un lieu : immersive, ticket à pictos, barre d'actions ---------- */
@@ -3953,6 +3968,34 @@ function hdMsg(){const el=document.getElementById('hmsg');if(!el||typeof plan===
   if(el.textContent!==m)el.textContent=m}
 hdMsg();addEventListener('hashchange',hdMsg);document.addEventListener('visibilitychange',hdMsg);
 {const nb=document.getElementById('nbjh');if(nb)new MutationObserver(hdMsg).observe(nb,{childList:true,characterData:true,subtree:true})}
+
+/* ---------- logement obligatoire pour les nuits sur une île (demande de l'utilisateur, 23/12/2026) ----------
+   Un jour où tu dors à Marie-Galante, aux Saintes ou à La Désirade sans logement renseigné (logement « à réserver » proposé par l'app) :
+   fenêtre à l'ouverture du jour (une fois par jour et par session, avec « Plus tard »), bandeau rouge sur le jour tant qu'il manque, rappel sur l'Accueil.
+   En attendant, le programme reste proposé autour du logement provisoire. */
+function islNeed(d){if(!d)return null;if(d.exc==='M'&&!d.base)return 'M';const b=baseOf(d);if(b&&b.src==='def'){const z=zoneLL(b.lat,b.lon);if(DEFL[z])return z}return null}
+/* jours consécutifs sur la même île sans logement, à partir du premier : c'est là qu'on indique le logement, les suivants en héritent */
+function islRun(d){const D=plan.days,z=islNeed(d);let i=dIdx(d);while(i>0&&islNeed(D[i-1])===z)i--;const r=[];for(let k=i;k<D.length&&islNeed(D[k])===z;k++)r.push(D[k]);return r}
+const islDays=r=>r.length>1?'les '+r.map(x=>dayLabel(x).toLowerCase().replace('jour ','')).join(', ').replace(/, ([^,]*)$/,' et $1').replace(/^/,'jours '):'le '+dayLabel(r[0]).toLowerCase();
+const islNights=r=>{const n=r.filter(x=>{const e=dayEnds(x);return !(e&&e[1])}).length||1;return n+' nuit'+(n>1?'s':'')};
+function islGo(d){const r=islRun(d),sh=$('sheet');if(sh.open)sh.close();baseSheet(dIdx(r[0]))}
+function islBanner(d){const z=islNeed(d);if(!z)return '';const r=islRun(d);
+  return `<div class="note islneed" role="status"><span><b>Où dors-tu ${ISLDE[z]} ?</b>Logement obligatoire pour ${islDays(r)}. Ce programme est provisoire, calculé autour d'un logement à réserver à ${esc(DEFL[z].n)}.</span><button type="button" class="btn go" data-islgo="${d.id}">Indiquer mon logement</button></div>`}
+function islAsk(d){const z=islNeed(d),k='gwada.islask',seen=JSON.parse(sessionStorage.getItem(k)||'[]'),r=islRun(d),sh=$('sheet');
+  if(!z||seen.includes(r[0].id)||sh.open)return;seen.push(r[0].id);sessionStorage.setItem(k,JSON.stringify(seen));
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>Où dors-tu ${ISLDE[z]} ?</h2></div>
+   <p>Ton programme compte ${islNights(r)} ${ISLDE[z]} (${islDays(r)}) : indique ton logement sur l'île. Le programme de ${r.length>1?'ces jours':'ce jour'} sera recalculé autour.</p>
+   <p class="why" style="font-size:14px">En attendant, le programme est provisoire, calculé autour d'un logement à réserver à ${esc(DEFL[z].n)}.</p>
+   <div class="row" style="margin-top:8px"><button class="btn go" id="islyes">Indiquer mon logement</button><button class="btn" id="islno">Plus tard</button></div></div>`;
+  $('islno').onclick=()=>sh.close();$('islyes').onclick=()=>islGo(d);sh.showModal()}
+{const _rd=renderDay;renderDay=function(){_rd.apply(this,arguments);const d=curDay(),s=$('dsub');if(!d||!s)return;
+  const old=document.getElementById('islneed');if(old)old.remove();const h=islBanner(d);
+  if(h){const hero=s.closest('.pghero')||s;hero.insertAdjacentHTML('afterend',h.replace('class="note islneed"','class="note islneed" id="islneed"'));$('islneed').querySelector('[data-islgo]').onclick=()=>islGo(d);
+    if(location.hash.replace('#','')==='programme')setTimeout(()=>{if(curDay()===d&&location.hash.replace('#','')==='programme')islAsk(d)},400)}}}
+{const _rh=renderHome;renderHome=function(){_rh.apply(this,arguments);const v=$('v-accueil'),hh=v&&v.querySelector('.hhero');if(!hh||!profDone())return;
+  const D=plan.days.filter(islNeed),seen=new Set(),runs=[];D.forEach(d=>{const r=islRun(d);if(!seen.has(r[0].id)){seen.add(r[0].id);runs.push(r)}});if(!runs.length)return;
+  hh.insertAdjacentHTML('afterend',`<div class="note islneed ishome"><span><b>Logement à indiquer</b>${runs.map(r=>`${esc(islDays(r)).replace(/^./,c=>c.toUpperCase())} : ${islNights(r)} ${ISLDE[islNeed(r[0])]}`).join(' · ')}.</span><button type="button" class="btn go" id="islhome">Indiquer</button></div>`);
+  $('islhome').onclick=()=>{const d=runs[0][0];day=d.id;location.hash='programme';setTimeout(()=>islGo(d),300)}}}
 
 /* ---------- routage ---------- */
 const VIEWS=['accueil','profil','carte','programme','lieux','plus'];let drawn={};

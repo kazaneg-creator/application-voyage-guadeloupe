@@ -554,4 +554,7 @@ rep("<div><b>${dur(T.road)}</b>de route${T.boat?' + bateau':''}</div>", "<div><b
 # ---- timeline : point d'arrivée du soir optionnel (23/12/2026) ----
 rep("function timeline(d,H){", "function timeline(d,H,He2){")
 rep("}else He=H;let lunch=0;", "}else He=He2!==undefined?He2:H;let lunch=0;")
+# ---- logement obligatoire pour les nuits sur une île (23/12/2026) ----
+rep("/* ---------- routage ---------- */", open(SP + 'islogis.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'islogis.css').read() + "\n</style>")
 open(F, 'w').write(S); print('reset ok')
