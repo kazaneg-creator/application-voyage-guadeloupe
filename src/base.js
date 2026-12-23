@@ -81,6 +81,8 @@ function fillDay(d,pool,tg){
     if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;
     if(lim!=null&&(HT.virt?T.actEnd:T.end)>lim)return null;
     if((d.exc==='S'||d.exc==='D')&&T.actEnd>17*60)return null; /* excursion en bateau : retour avant les derniers départs [À VÉRIFIER] */
+    if(T.L.some(x=>EMB[x.p.id]&&x.en>17*60)&&ids.length>keep.length)return null; /* îlet : départ de l'îlet à 17h au plus tard [À VÉRIFIER] (23/12/2026) */
+    if(T.L.some(x=>EMB[x.p.id])&&T.end>20.5*60&&ids.length>keep.length)return null;
     if(T.back&&T.back.port&&(T.actEnd>17*60||T.end>20.5*60)&&ids.length>keep.length)return null; /* aller-retour en bateau dans la journée : fin sur l'île à 17h [À VÉRIFIER], retour au logement à 20h30 au plus tard (choix de l'utilisateur) */
     if(T.road>rmax&&ids.length>keep.length)return null;
     if(day.filter(x=>x.p.cat!=='gouter'&&x.p.cat!=='marche').length>mx||day.reduce((a,x)=>a+x.du,0)>vmax||T.L.filter(x=>EVE(x.p)).length>emax)return null;
@@ -102,7 +104,10 @@ function fillDay(d,pool,tg){
     for(const x of ranked){const r=test([...ids,x.p.id]);if(r){ids.push(x.p.id);best=r;added=true;break}}
     if(!added)break}
   if(kind==='last')best.steps.forEach(s=>{const q=byId(s.id);if(q&&q.cat==='plage'&&(s.d??durMin(q.duree))>120)s.d=120}); /* dernier matin : baignade ramenée à 2 h */
-  d.steps=best.steps.map(s=>lockOf(s.id)?{...s,lock:true}:s);fin()}
+  d.steps=best.steps.map(s=>lockOf(s.id)?{...s,lock:true}:s);
+  /* 1re étape sur un îlet : départ avancé selon la route jusqu'à l'embarcadère, jamais avant 6h30 (23/12/2026) */
+  {const f=byId(d.steps[0]?.id),e=f&&EMB[f.id];if(e&&Hs&&!pr&&(!d.mod||d.auto)){const r=leg(Hs,e).min,[a,b]=d.start.split(':').map(Number),m=Math.max(390,Math.floor((a*60+b-r)/5)*5);d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
+  fin()}
 
 let undoPlan=null,undoMsg='';
 /* répartition des activités sur le séjour : 5 modèles, arrivée et départ allégés */

@@ -87,9 +87,7 @@ function cAmb(){const u=cU(),g=$('camb');if(!g)return;if(!CL.amb){g.innerHTML=''
    `<g transform="translate(${cx} ${cy}) scale(${u*1.2})" class="crose"><circle r="22" fill="#fff" opacity=".35"/><circle r="22" fill="none" stroke="#8a6d45" stroke-width=".7"/><path d="M0-30 4-4 0 0-4-4ZM0 30 4 4 0 0-4 4Z" fill="#8a6d45"/><path d="M-30 0-4 4 0 0-4-4ZM30 0 4 4 0 0 4-4Z" fill="#c9a26b"/><path d="M0-30 4-4 0 0Z" fill="#d93a5b"/><text y="-34" text-anchor="middle" style="font-size:11px">N</text></g>`}
 /* itinéraire du jour comme dans la carte du programme : départ du logement (ou de la veille), route jusqu'à l'embarcadère,
    traversée, étapes, puis retour par le port vers le logement du soir (22/12/2026) */
-function cDayPts(d){const T=timeline(d),st=T.L.map(x=>x.p).filter(p=>p.lat),H=T.H,He=T.He||T.H;if(!st.length)return [];
-  const f0=T.L[0]&&T.L[0].leg&&T.L[0].leg.port;
-  return [H,f0&&H?f0:null,...st,T.back&&T.back.port&&He?T.back.port:null,T.back?He:null].filter(p=>p&&p.lat)}
+function cDayPts(d){const T=timeline(d);if(!T.L.some(x=>x.p.lat))return [];const D=dayPath(T);return D.back.length?D.go.concat(D.back.slice(1)):D.go}
 function cRoutes(){const u=cU(),g=$('crt');if(!g)return;let h='';
   const line=(pts,c,w,dash)=>pts.length>1?`<polyline points="${pts.map(p=>(Array.isArray(p)?pj(p[0],p[1]):pj(p.lon,p.lat)).map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w*u}" stroke-linecap="round" stroke-linejoin="round" ${dash?`stroke-dasharray="${dash*u} ${dash*u}"`:''} opacity=".9"/>`:'';
   if(CL.prog)plan.days.forEach((d,i)=>{if(cDay!=='all'&&cDay!==d.id)return;const pts=cDayPts(d);
