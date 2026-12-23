@@ -572,4 +572,6 @@ rep("if(g>t){x.wait=g-t;t=g}}x.st=t;", "if(x.s.force)g=0;if(g>t)t=g;if(!k&&mf>t0
 rep("const d=curDay();d.steps=orderFrom(home(baseOf(d)),d.steps.map(s=>s.id)).map(id=>d.steps.find(s=>s.id===id));", "const d=curDay();d.steps.forEach(s=>{delete s.km});d.steps=momOrder(orderFrom(home(baseOf(d)),d.steps.map(s=>s.id)).map(id=>d.steps.find(s=>s.id===id)),d.start||'08:30',homeFor(d),homeFor(d));")
 rep("/* ---------- routage ---------- */", open(SP + 'moment.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'moment.css').read() + "</style>")
+# ---- « M'y rendre » vers l'embarcadère quand il est connu (23/12/2026) ----
+rep("const dirUrl=p=>'https://www.google.com/maps/dir/?api=1&destination='+(byCoord(p)?", "const dirUrl=p=>'https://www.google.com/maps/dir/?api=1&destination='+(p.dep?p.dep.lat+','+p.dep.lon:byCoord(p)?")
 open(F, 'w').write(S); print('reset ok')
