@@ -284,7 +284,7 @@ function lxDeckOpen(){const L=lxDeckList();
 function lxCard(p,k){return `<article class="lxcard" data-k="${k}" style="--z:${3-k}"><div class="lxci">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}</div>
   <span class="lxsx yes">J'aime ♥</span><span class="lxsx no">Pas pour moi</span><span class="lxsx up">Au programme</span>
   <div class="lxcc"><h3>${esc(p.nom)}</h3><p class="lxcm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)}</p><p class="lxcm">${esc(p.duree||'Durée [À VÉRIFIER]')} · ${lxTarif(p)} · <b>Pour toi ${match(p)} %</b></p>${lxWord(p,'lxhand')}
-  <button class="lxcf" type="button" data-lxo="${p.id}">Fiche complète</button></div></article>`}
+  <button class="lxcf" type="button" data-lxo="${p.id}"><span class="lxcfi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg></span><span class="lxcft"><b class="lxhand">Envie d'en savoir plus ?</b><small>Voir la fiche : horaires, tarif${p.lat?', itinéraire':', conseils'}</small></span></button></div></article>`}
 function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget();
   const head=`<div class="lxdh"><h2 id="lxdeckt" class="lxhand">Coup de foudre</h2><span class="lxdn">${left>0?left+' carte'+(left>1?'s':''):'Pile terminée'}</span><button class="lxdx" id="lxdx" type="button" aria-label="Fermer le tirage">×</button></div>${k.out?`<p class="lxdpg">${k.out} lieu${k.out>1?'x':''} déjà au programme ${k.out>1?'ne sont':'n\'est'} pas dans la pile</p>`:''}`;
   if(!k.L.length||left<=0){const K=k.K.map(byId).filter(Boolean);
@@ -296,15 +296,15 @@ function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget
     $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};
     const pl=$('lxdplace');if(pl)pl.onclick=()=>{k.placed=lxPlace(k.K);lxDeckDraw()};return}
   d.innerHTML=head+`<div class="lxstack" id="lxstack">${k.L.slice(k.i,k.i+3).map((p,j)=>lxCard(p,j)).reverse().join('')}</div>
-   <p class="lxhint">→ J'aime ♥ · ← Pas pour moi · ↑ Au programme <button type="button" class="lxdemo" id="lxdemo">Revoir le geste</button></p>
+   <p class="lxhint">→ J'aime ♥ · ← Pas pour moi · ↑ Au programme</p>
    <div class="lxdb"><button type="button" class="lxdbn no" id="lxdno" aria-label="Passer">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
     <button type="button" class="lxdbn up" id="lxdup" aria-label="Ajouter au programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     <button type="button" class="lxdbn yes" id="lxdyes" aria-label="J'aime : garder en favori">${lxSvg('fav')}</button></div>
    <label class="lxdd">Ajouter au programme du <select id="lxdday">${plan.days.map(x=>`<option value="${x.id}"${x.id===tg?' selected':''}>${esc(dayLabel(x))}</option>`).join('')}</select></label>`;
   $('lxdx').onclick=()=>d.close();$('lxdno').onclick=()=>lxFling('no');$('lxdyes').onclick=()=>lxFling('yes');$('lxdup').onclick=()=>lxFling('up');
   $('lxdday').onchange=e=>store.set('lxday',e.target.value);
-  const c=d.querySelector('.lxcard[data-k="0"]');if(c){lxDrag(c);$('lxdemo').onclick=()=>lxDemo(c);if(!store.get('lxdemo',false)&&k.i===0)setTimeout(()=>lxDemo(c),450)}}
-function lxDemo(c){if(!c.isConnected)return;store.set('lxdemo',true);if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : → j\'aime, ← pas pour moi, ↑ au programme');return}
+  const c=d.querySelector('.lxcard[data-k="0"]');if(c){lxDrag(c);c.querySelector('.lxcf').onclick=e=>{e.stopPropagation();openSheet(+e.currentTarget.dataset.lxo)};if(k.i===0)setTimeout(()=>{if(lxDk===k&&k.i===0&&!c.classList.contains('drag'))lxDemo(c)},450)}}
+function lxDemo(c){if(!c.isConnected)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : → j\'aime, ← pas pour moi, ↑ au programme');return}
   const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';st.appendChild(h)}
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
@@ -317,11 +317,12 @@ function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of i
     d.steps.push({id,d:null,lock:true});d.mod=true;out.push([p,d,0])}
   savePlan();renderDay();const n=out.filter(x=>!x[2]).length;toast(n?n+' lieu'+(n>1?'x':'')+' ajouté'+(n>1?'s':'')+' au programme':'Déjà tous au programme');
   return `<ul class="lxdpl">${out.map(([p,d,a,lg])=>`<li><b>${d?esc(dayLabel(d)):'À placer'}</b> ${esc(p.nom)}${a===1?' <small>(déjà prévu)</small>':a===2?' <small>(aucun jour libre pour cette île : une île par journée)</small>':''}${lg?' <small>(logement à réserver à '+esc(lg)+')</small>':''}</li>`).join('')}</ul><a class="btn go" href="#programme" id="lxdgo">Voir mon programme</a>`}
-function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false;
-  c.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;x0=e.clientX;y0=e.clientY;c.setPointerCapture(e.pointerId);c.classList.add('drag')});
-  c.addEventListener('pointermove',e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
+function lxDrag(c){let x0=0,y0=0,dx=0,dy=0,on=false,cap=false,mv=false;/* le bandeau « fiche » s'ouvre au toucher et laisse passer le glissé */
+  c.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault()}},true);
+  c.addEventListener('pointerdown',e=>{on=true;mv=false;x0=e.clientX;y0=e.clientY;cap=!e.target.closest('button');if(cap){c.setPointerCapture(e.pointerId);c.classList.add('drag')}});
+  c.addEventListener('pointermove',e=>{if(!on)return;if(!cap){if(!e.buttons){on=false;return}if(Math.hypot(e.clientX-x0,e.clientY-y0)<8)return;cap=mv=true;c.setPointerCapture(e.pointerId);c.classList.add('drag')}dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
     c.style.setProperty('--yes',Math.max(0,Math.min(1,dx/100)));c.style.setProperty('--no',Math.max(0,Math.min(1,-dx/100)));c.style.setProperty('--up',Math.max(0,Math.min(1,-dy/100))*(Math.abs(dx)<60?1:0))});
-  const end=()=>{if(!on)return;on=false;c.classList.remove('drag');
+  const end=()=>{if(!on)return;on=false;c.classList.remove('drag');if(mv)setTimeout(()=>{mv=false},60);
     if(dy<-90&&Math.abs(dx)<90)lxFling('up');else if(dx>90)lxFling('yes');else if(dx<-90)lxFling('no');else{c.style.transform='';['--yes','--no','--up'].forEach(v=>c.style.setProperty(v,0))}dx=dy=0};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end)}
 function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],c=$('lxdeck').querySelector('.lxcard[data-k="0"]');
@@ -341,7 +342,7 @@ function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)r
   im.addEventListener('pointerup',end);im.addEventListener('pointercancel',end)}
 {const _rh=renderHome;renderHome=function(){_rh();const h=$('hhero');if(!h)return;const sv=LX.isl;LX.isl=[];const L=lxDeckList();LX.isl=sv;const T=L.slice(0,3),b=document.createElement('div');b.className='hsec hfd';
   b.innerHTML=`<button class="hfdb" id="hfdb" type="button"><span class="hfdp" aria-hidden="true">${T.map((p,i)=>`<span class="lxpc" style="--i:${i}">${thumb(p)}</span>`).reverse().join('')}</span>
-   <span class="hfdx"><b class="lxhand">Coup de foudre</b><span>2 minutes pour trouver tes lieux : glisse les cartes comme sur une appli de rencontre.</span><em>${L.length?'Jouer · '+L.length+' cartes':'Voir mes lieux'} →</em></span></button>`;
+   <span class="hfdx"><b class="lxhand">Coup de foudre</b><span>2 minutes pour trouver tes lieux : glisse les cartes comme sur une appli de rencontre.</span><em>${L.length?'Jouer '+L.length+' cartes':'Voir mes lieux'}</em></span></button>`;
   h.insertAdjacentElement('afterend',b);$('hfdb').onclick=()=>{if(LX.isl.length){LX.isl=[];lxSave()}if(L.length)lxDeckOpen();else{lxTab('exp',1);location.hash='lieux';scrollTo(0,0)}}}}
 
 /* ---------- rendu ---------- */

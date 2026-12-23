@@ -59,7 +59,9 @@ const TWIN={41:155,155:41};
 function fillDay(d,pool,tg){
   const i=dIdx(d),N=plan.days.length,kind=typeof tg==='string'?tg:kindOf(i)==='arr'?'arr':'',H=hubOf(d);
   const keep=d.steps.filter(s=>isDone(s.id)||s.lock).map(s=>s.id),oldD=id=>(d.steps.find(s=>s.id===id)||{}).d??null,lockOf=id=>!!(d.steps.find(s=>s.id===id)||{}).lock;
-  const mk=ids=>ids.map(id=>({id,d:oldD(id),...(lockOf(id)?{lock:true}:{})}));
+  /* moment choisi par l'utilisateur conservé (moment.js, 23/12/2026) */
+  const pinOf=id=>{const o=d.steps.find(s=>s.id===id);return o&&o.mom?{mom:o.mom,...(o.force?{force:1}:{})}:{}},pins=d.steps.some(s=>s.mom);
+  const mk=ids=>momOrder(ids.map(id=>({id,d:oldD(id),...(lockOf(id)?{lock:true}:{}),...pinOf(id)})),d.start,H,H);
   if(!d.start||d.auto||!d.mod)d.start=d.exc==='S'||d.exc==='D'||d.exc==='PT'?'07:30':START();
   const fin=()=>{d.auto=true;d.mod=false};
   if(kind==='arr'||!H){d.steps=mk(orderFrom(H,keep));if(kind==='arr')fin();return}
@@ -75,9 +77,11 @@ function fillDay(d,pool,tg){
   /* vrai trajet du jour (23/12/2026) : départ du logement de la veille ou du jour, arrivée au logement du soir, avec route jusqu'au port et traversée */
   const se=kind==='arr'?null:dayEnds(d),Hs=se&&se[0]||HT,He=se&&se[1]||HT,l0=Hs&&H&&Hs.z!==H.z?legPort(Hs,H):null,pr=l0&&l0.port&&l0.road?l0.road.min:0;
   if(pr&&(!d.mod||d.auto)){const [a,b]=d.start.split(':').map(Number),m=Math.max(390,Math.floor((a*60+b-pr)/5)*5);d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')} /* départ avancé selon la route jusqu'au port, jamais avant 6h30 */
-  const test=ids=>{const tmp={start:d.start,steps:orderFrom(H,ids).map(id=>({id,d:oldD(id)}))},T=timeline(tmp,Hs,He);
-    const day=T.L.filter(x=>!EVE(x.p)),dayEnd=day.length?day[day.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
-    if(dayEnd>18.5*60||T.actEnd>(eve?21.5:19.5)*60)return null;
+  const seq=ids=>momOrder(orderFrom(H,ids).map(id=>({id,d:oldD(id),...pinOf(id)})),d.start,Hs,He),pinEnd=pins?timeline({start:d.start,steps:seq(keep)},Hs,He).actEnd:0;
+  const test=ids=>{const tmp={start:d.start,steps:seq(ids)},T=timeline(tmp,Hs,He);
+    const day=T.L.filter(x=>!EVE(x.p)),free=day.filter(x=>!x.s.mom),dayEnd=free.length?free[free.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
+    if(dayEnd>18.5*60||T.actEnd>Math.max(pinEnd,(eve?21.5:19.5)*60))return null;
+    if(pins&&T.L.some(x=>x.s.mom&&pgMom(x.st)[0]!==x.s.mom)&&ids.length>keep.length)return null;
     if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;
     if(lim!=null&&(HT.virt?T.actEnd:T.end)>lim)return null;
     if((d.exc==='S'||d.exc==='D')&&T.actEnd>17*60)return null; /* excursion en bateau : retour avant les derniers départs [À VÉRIFIER] */
@@ -95,7 +99,7 @@ function fillDay(d,pool,tg){
   let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
   const cal=p=>{if(dow==null)return 0;const h=hoursOf(p);let v=0;if((p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)v+=8;if(dow===0&&p.cat==='plage')v-=10;return v};
   const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);if(kind==='last'){const fr=cand.filter(x=>!used.has(x.p.id));if(fr.length)cand=fr} /* dernier matin : un lieu pas encore vu si possible, sinon une dernière baignade */
-  let ids=keep.slice(),best=test(ids)||{start:d.start,steps:ids.map(id=>({id,d:oldD(id)}))};
+  let ids=keep.slice(),best=test(ids)||{start:d.start,steps:pins?seq(ids):ids.map(id=>({id,d:oldD(id)}))};
   for(let n=0;n<10;n++){
     const cats={};ids.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
     const pts=ids.map(byId).filter(q=>q&&q.lat),near=p=>Math.min(x0(p),...pts.map(q=>tmin(q,p)));

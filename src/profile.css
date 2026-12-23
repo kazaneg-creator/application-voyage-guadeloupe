@@ -115,6 +115,7 @@ body.story[data-v=profil]{overflow:hidden}
 .rvxb{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;text-align:left;font:inherit;backdrop-filter:blur(8px);cursor:pointer}
 .rvxb svg{width:26px;height:26px;flex:none;fill:none;stroke:#ffd166;stroke-width:1.9}
 .rvxb span{display:flex;flex-direction:column}.rvxb small{opacity:.85;font-size:12.5px}
+.rvxb.rved{width:100%;min-height:64px}.rvxb.rved:hover{background:rgba(255,255,255,.2)}.rvxb.rved .chv{width:22px;height:22px;margin-left:auto;stroke:#fff}
 .pfav .pfb{margin:12px 0}
 .pfav .prow{display:flex;flex-wrap:wrap;gap:8px}
 /* iPhone : Safari ajoute marges et police propres aux champs, le nombre de jours était coupé (22/12/2026) */

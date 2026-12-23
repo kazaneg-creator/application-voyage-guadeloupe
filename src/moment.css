@@ -1,0 +1,12 @@
+/* moment de la journée (23/12/2026) */
+.momr{border-top:1px solid var(--line);padding:8px 4px 6px;display:grid;gap:6px}
+.momh{font:600 13px Inter,sans-serif;color:var(--mute);padding:0 6px}
+.momb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.momb button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 9px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 13.5px Inter,sans-serif;text-align:left;cursor:pointer}
+.momb .fi{width:17px;height:17px;flex:none;color:currentColor}
+.momb button[aria-pressed=true]{background:#075E68;border-color:#075E68;color:#fff}
+.momauto{min-height:40px;border:0;background:none;color:var(--ink);font:600 13px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.momb button:focus-visible,.momauto:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+.mompb{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.pgmine{font-weight:700}
+.stcm{width:284px}.momb button{white-space:nowrap}

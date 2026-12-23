@@ -10,7 +10,7 @@ function restoScore(d,steps){const T=timeline({...d,steps}),dow=dowOf(d);let s=T
     else s+=Math.max(0,x.wait-60)*.3});
   if(T.actEnd>21.5*60)s+=200;return s}
 /* place les restaurants d'un jour : on essaie chaque position et on garde la meilleure */
-function restoPlace(d){const ids=d.steps.filter(s=>{const p=byId(s.id);return p&&p.cat==='resto'&&!isDone(s.id)});if(!ids.length)return false;
+function restoPlace(d){const ids=d.steps.filter(s=>{const p=byId(s.id);return p&&p.cat==='resto'&&!isDone(s.id)&&!s.mom});if(!ids.length)return false;
   const T=timeline(d),bad=T.L.some(x=>x.p.cat==='resto'&&(!restoOk(x.st)||(x.wait>30&&!restoOk(x.st-x.wait))));
   const free=d.auto&&!d.mod&&!d.mgt;if(!free&&!bad)return false;
   let best=d.steps,bs=restoScore(d,best);const base=best;

@@ -13,6 +13,7 @@ function mgApply(i){
   plan.days.slice(i).forEach(x=>{if(!days.includes(x))x.steps=x.steps.filter(s=>!all.has(s.id)||isDone(s.id))});
   days.forEach((d,k)=>{const keep=d.steps.filter(s=>isDone(s.id)||s.lock);
     d.steps=keep.concat(T[k].ids.filter(id=>byId(id)&&!isDone(id)&&!hideReason(byId(id))&&!keep.some(s=>s.id===id)).map(id=>({id,d:null})));
+    d.steps=momOrder(d.steps,d.start||'08:30',homeFor(d),homeFor(d));
     const f=byId(d.steps[0]?.id),h=f&&hoursOf(f),w=h&&h.w&&h.w[dowOf(d)],o=w?w[0]:h&&h.o,H=homeFor(d),se=dayEnds(d),Hs=se&&se[0],l0=Hs&&H&&f&&Hs.z!==H.z?legPort(Hs,f):null,m=l0&&l0.port?(o?Math.max(390,Math.ceil((o-l0.min)/5)*5):Math.max(390,Math.floor((510-(l0.road?l0.road.min:0))/5)*5)):o&&H?Math.max(510,Math.ceil((o-tmin(H,f))/5)*5):510; /* en venant de Guadeloupe : départ avancé selon la route jusqu'au port et la traversée, jamais avant 6h30 (23/12/2026) */d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');d.auto=true;d.mod=false;d.mgt=T[k].t});
   plan.sig=sigNow();savePlan();return days.length}
 {const _rp=replanFrom;replanFrom=function(i){plan.days.slice(i).forEach(d=>{delete d.mgt});const n=_rp(i);mgApply(i);return n}}

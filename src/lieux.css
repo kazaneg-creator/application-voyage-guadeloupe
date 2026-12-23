@@ -169,7 +169,11 @@
 .lxcc h3{margin:0;font:800 26px/1.05 Outfit,sans-serif}
 .lxcm{margin:4px 0 0;font-size:13.5px;color:#6b6457}.lxcm b{color:#b72c4b}
 .lxcc .lxword{--ink2:#3b3226}.lxcc .lxword p{font-size:21px}.lxcc .lxword cite{color:#6b6457}
-.lxcf{margin-top:8px;border:0;background:none;color:#075E68;font:600 14px Inter,sans-serif;text-decoration:underline;min-height:36px;padding:0;cursor:pointer}
+.lxcf{display:flex;align-items:center;gap:12px;width:calc(100% + 36px);margin:12px -18px -16px;padding:9px 18px 10px;min-height:60px;border:0;background:#075E68;color:#fff;text-align:left;cursor:pointer;transition:background .15s}
+.lxcf:hover,.lxcf:active{background:#064c54}.lxcf:focus-visible{outline:3px solid #F2B705;outline-offset:-5px}
+.lxcfi{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#F2B705;color:#1d2b36}
+.lxcfi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lxcft{display:grid;gap:2px}.lxcft b{font-size:24px;line-height:1;color:#fff}.lxcft small{font:500 13px/1.3 Inter,sans-serif;color:#cfeeea}
 .lxsx{position:absolute;top:28px;z-index:3;padding:4px 14px;border:4px solid;border-radius:10px;font:800 26px Outfit,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.75)}
 .lxsx.yes{left:20px;color:#0F8F5A;transform:rotate(-14deg);opacity:var(--yes,0)}
 .lxsx.no{right:20px;color:#D93A5B;transform:rotate(14deg);opacity:var(--no,0)}
@@ -225,7 +229,7 @@
 .lxpih{position:absolute;right:-6px;bottom:-4px;width:42px;height:42px;border-radius:50%;background:#F2B705;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.3);animation:lxhw 3.2s ease-in-out infinite}
 .lxpih svg{width:24px;height:24px;fill:#fff;stroke:#1d2b36;stroke-width:1.4;stroke-linejoin:round}
 @keyframes lxhw{0%,55%,100%{transform:translateX(0)}65%{transform:translateX(14px)}75%{transform:translateX(-10px)}}
-/* démo animée au premier usage */
+/* démo animée à chaque ouverture du tirage */
 .lxcard.demo{animation:lxdm 4s ease-in-out;transition:none}
 .lxcard.demo .lxsx.yes{animation:lxdy 4s}.lxcard.demo .lxsx.no{animation:lxdn 4s}.lxcard.demo .lxsx.up{animation:lxdu 4s}
 @keyframes lxdm{0%,8%{transform:none}20%,26%{transform:translateX(90px) rotate(6deg)}34%{transform:none}46%,52%{transform:translateX(-90px) rotate(-6deg)}60%{transform:none}72%,78%{transform:translateY(-70px)}88%,100%{transform:none}}
@@ -237,7 +241,6 @@
 .lxhandi.demo{animation:lxdh 4s ease-in-out}
 @keyframes lxdh{0%{opacity:0;transform:none}6%{opacity:1;transform:none}20%,26%{transform:translateX(90px)}34%{transform:none}46%,52%{transform:translateX(-90px)}60%{transform:none}72%,78%{transform:translateY(-70px)}88%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.lxpile .lxpc,.lxpih,.lxswh{animation:none}}
-.lxdemo{border:0;background:none;color:#F2B705;font:600 12.5px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:32px}
 /* fin de série */
 .lxdend{overflow-y:auto;justify-content:flex-start}
 .lxdk{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;width:100%;margin:12px 0 16px;text-align:left}

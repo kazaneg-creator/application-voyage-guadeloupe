@@ -565,4 +565,11 @@ rep("back.t==='bateau'?boat++:road+=back.min;", "back.t==='bateau'?(boat++,back.
 rep("/* ---------- routage ---------- */", open(SP + 'daytheme.js').read() + "\n/* ---------- routage ---------- */")
 # ---- frise des traversées (23/12/2026) ----
 rep("</style>", ".leg.pt{flex-wrap:nowrap;align-items:flex-start}.leg.pt>span{flex:1}.leg.pt .fi{margin-top:2px}.leg.pt.arr{background:#eef7f6;background:light-dark(#eef7f6,#14302e);border-radius:0 10px 10px 0;color:var(--ink)}\n</style>")
+# ---- moment de la journée (23/12/2026) ----
+rep("L.forEach((x,k)=>{x.pause=0;if(k&&!lunch&&t>=750&&!EVE(x.p)){", "L.forEach((x,k)=>{x.pause=0;x.free=0;const mf=momFloor(x.s);if(k&&!lunch&&t>=750&&!EVE(x.p)&&(x.s.mom||x.s.km)!=='midi'){")
+rep("{const h=hoursOf(x.p);let g=0;x.wait=0;", "const t0=t;if(mf>t){t=mf;if(t0<750&&t>=810)lunch=1}{const h=hoursOf(x.p);let g=0;x.wait=0;")
+rep("if(g>t){x.wait=g-t;t=g}}x.st=t;", "if(x.s.force)g=0;if(g>t)t=g;if(!k&&mf>t0){x.free=mf-t0;x.wait=t-mf}else x.wait=t-t0}x.st=t;")
+rep("const d=curDay();d.steps=orderFrom(home(baseOf(d)),d.steps.map(s=>s.id)).map(id=>d.steps.find(s=>s.id===id));", "const d=curDay();d.steps.forEach(s=>{delete s.km});d.steps=momOrder(orderFrom(home(baseOf(d)),d.steps.map(s=>s.id)).map(id=>d.steps.find(s=>s.id===id)),d.start||'08:30',homeFor(d),homeFor(d));")
+rep("/* ---------- routage ---------- */", open(SP + 'moment.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'moment.css').read() + "</style>")
 open(F, 'w').write(S); print('reset ok')
