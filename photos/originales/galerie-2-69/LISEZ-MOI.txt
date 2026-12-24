@@ -1,1 +1,2 @@
-Dépose ici les images recréées des lieux 2 à 69 (2.jpg … 69.jpg, 2400 × 1600), puis lance : python3 src/photos.py && ./build.sh
+Images des lieux 2 à 69 (2400 x 1600), transmises par l'utilisateur le 24/12/2026.
+Pour en remplacer une : même nom, puis python3 src/photos.py && ./build.sh
