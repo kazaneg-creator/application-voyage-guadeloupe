@@ -1025,8 +1025,8 @@ dialog.fiche[open]{display:flex}
 .lxpc b{position:absolute;left:8px;right:8px;bottom:5px;font:700 15px/1 Caveat,cursive;color:#2a2620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .lxpile .lxpc[style*="--i:0"]{animation:lxwob 3.2s ease-in-out infinite}
 @keyframes lxwob{0%,55%,100%{transform:rotate(-7deg)}65%{transform:translateX(16px) rotate(4deg)}75%{transform:translateX(-12px) rotate(-12deg)}85%{transform:rotate(-7deg)}}
-.lxpih{position:absolute;right:-6px;bottom:-4px;width:42px;height:42px;border-radius:50%;background:#F2B705;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.3);animation:lxhw 3.2s ease-in-out infinite}
-.lxpih svg{width:24px;height:24px;fill:#fff;stroke:#1d2b36;stroke-width:1.4;stroke-linejoin:round}
+.lxpih{position:absolute;right:-6px;bottom:-4px;width:42px;height:42px;border-radius:50%;background:#F2B705 58% 4px/27px auto no-repeat var(--main);display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.3);animation:lxhw 3.2s ease-in-out infinite}
+.lxpih svg{display:none}
 @keyframes lxhw{0%,55%,100%{transform:translateX(0)}65%{transform:translateX(14px)}75%{transform:translateX(-10px)}}
 /* démo animée à chaque ouverture du tirage */
 .lxcard.demo{animation:lxdm 4s ease-in-out;transition:none}
@@ -1035,8 +1035,12 @@ dialog.fiche[open]{display:flex}
 @keyframes lxdy{0%,10%,32%,100%{opacity:0}20%,26%{opacity:1}}
 @keyframes lxdn{0%,36%,58%,100%{opacity:0}46%,52%{opacity:1}}
 @keyframes lxdu{0%,62%,86%,100%{opacity:0}72%,78%{opacity:1}}
-.lxhandi{position:absolute;left:50%;top:55%;z-index:9;width:64px;height:64px;margin-left:-32px;opacity:0;pointer-events:none}
-.lxhandi svg{width:100%;height:100%;fill:#fff;stroke:#1d2b36;stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+/* main de l'utilisateur (24/12/2026) : le bout de l'index est le point d'ancrage, voir src/main.py */
+:root{--main:url(img/main-photo.webp)}
+.lxhandi{position:absolute;left:50%;top:52%;z-index:9;width:93px;height:150px;margin-left:-20px;opacity:0;pointer-events:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4))}
+.lxhandi::before{content:"";position:absolute;left:-1px;top:-10px;width:42px;height:42px;border-radius:50%;background:rgba(242,183,5,.35);border:2px solid #F2B705}
+.lxhandi::after{content:"";position:absolute;inset:0;background:center/100% 100% no-repeat var(--main)}
+.lxhandi svg{display:none}
 .lxhandi.demo{animation:lxdh 4s ease-in-out}
 @keyframes lxdh{0%{opacity:0;transform:none}6%{opacity:1;transform:none}20%,26%{transform:translateX(90px)}34%{transform:none}46%,52%{transform:translateX(-90px)}60%{transform:none}72%,78%{transform:translateY(-70px)}88%{opacity:1;transform:none}100%{opacity:0}}
 /* même démo, gauche et droite seulement, sur « Ici et maintenant » (24/12/2026) : la main suit la photo */
@@ -1156,6 +1160,25 @@ dialog.fiche[open]{display:flex}
 .lxopt[aria-checked=true] .lxck{background:var(--sea);border-color:var(--sea)}
 .lxck svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .lxopt:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
+/* Type en cartes photo (24/12/2026) */
+.lxtyh{margin:2px 6px 10px;color:var(--ink)}.lxtyh b{display:block;font-size:28px;line-height:1.05}.lxtyh small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+#lxtype [role=menu]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lxtype .lxty{position:relative;display:block;height:136px;padding:0;border-radius:18px;overflow:hidden;isolation:isolate;background:#0d3b40;color:#fff;transition:transform .2s,box-shadow .2s}
+#lxtype .lxty>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:filter .2s,transform .4s}
+#lxtype .lxty::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,30,34,.08) 25%,rgba(6,30,34,.86))}
+#lxtype .lxty:hover>img{transform:scale(1.05)}#lxtype .lxty:active{transform:scale(.97)}
+.lxtyi{position:absolute;left:10px;top:10px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fffdf8;color:var(--c)}
+.lxtyi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lxtyt{position:absolute;left:12px;right:10px;bottom:10px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.lxtyt b{display:block;font-size:25px;line-height:1;color:#fff}.lxtyt small{display:block;margin-top:3px;font:600 12.5px/1.25 Inter,sans-serif;color:#f1f6f5}
+#lxtype .lxty .lxai{position:absolute;top:8px;right:8px;bottom:auto;left:auto;height:auto}
+.lxtys{position:absolute;right:12px;top:34px;padding:2px 10px;border:2.5px solid var(--hib);border-radius:6px;background:rgba(255,253,248,.94);color:#b72c4b;font:800 13px Outfit,sans-serif;transform:rotate(-9deg);animation:lxtys .28s cubic-bezier(.3,1.5,.5,1)}
+@keyframes lxtys{from{opacity:0;transform:rotate(-9deg) scale(1.7)}}
+#lxtype .lxty[aria-checked=true]{box-shadow:0 0 0 3px var(--sun)}
+#lxtype [role=menu]:has([aria-checked=true]) [aria-checked=false]>img{filter:saturate(.45)}
+#lxtype .lxty:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+@media (min-width:720px){#lxtype [role=menu]{grid-template-columns:repeat(4,minmax(0,1fr))}#lxtype .lxty{height:170px}}
+@media (prefers-reduced-motion:reduce){.lxtys{animation:none}}
 .lxoptn{margin:6px 12px 4px;font-size:13px;color:var(--mute)}
 /* boussole rose des vents (22/12/2026) */
 .lxdrw .lxdial{touch-action:auto}.lxdial svg#lxdsvg{width:min(84vw,340px);cursor:default;touch-action:auto}
@@ -3601,7 +3624,8 @@ function lxBar(){const ne=LX.x!=null,nf=fav.size,tp=LX.ic.filter(k=>LXTYPE.inclu
   const lab=(L,base)=>L.length===1?base+' : '+esc(lxIcL(L[0])):L.length?base+' · '+L.length:base;
   $('lxfbar').innerHTML=dd('env',ne?esc(lxAmbOf().t):'Envie',ne,lxDrw==='env')+dd('type',lab(tp,'Type'),tp.length>0,lxDrw==='type')+dd('mine',lab(mn,'Mes lieux'),mn.length>0,lxDrw==='mine');
   const opt=k=>{const on=LX.ic.includes(k);return `<button type="button" class="lxopt" role="menuitemcheckbox" data-ic="${k}" aria-checked="${on}" style="${CG[k]?'--c:'+CG[k][1]:''}"><span class="lxck" aria-hidden="true">${on?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':''}</span>${lxSvg(k)}<span>${lxIcL(k)}${k==='fav'?' · '+nf:''}</span></button>`};
-  $('lxtype').innerHTML=`<div role="menu" aria-label="Type de lieu">${LXTYPE.map(opt).join('')}</div>`;
+  const tuile=k=>{const on=LX.ic.includes(k),src=imgOf(STIMG[k]),cr=lxCred(src),e=ENV.find(x=>x[0]===k);return `<button type="button" class="lxopt lxty" role="menuitemcheckbox" data-ic="${k}" aria-checked="${on}" style="--c:${CG[k][1]}"><img src="${src}" alt="" decoding="async"><span class="lxtyi" aria-hidden="true">${lxSvg(k)}</span><span class="lxtyt"><b class="lxhand">${lxIcL(k)}</b><small>${e?esc(e[2]):''}</small></span>${on?'<span class="lxtys" aria-hidden="true">J\'ai envie !</span>':''}<i class="lxai" aria-hidden="true" title="${esc(cr)}">${/IA/.test(cr)?'IA':'Photo'}</i></button>`};
+  $('lxtype').innerHTML=`<p class="lxtyh"><b class="lxhand">Qu'est-ce qui te tente ?</b><small>Choisis une ou plusieurs cartes, touche encore pour retirer.</small></p><div role="menu" aria-label="Type de lieu">${LXTYPE.map(tuile).join('')}</div>`;
   $('lxmine').innerHTML=`<div role="menu" aria-label="Mes lieux">${LXMINE.map(opt).join('')}</div>${!nf?'<p class="lxoptn">Pas encore de favori : touche le cœur sur une photo pour en garder un.</p>':''}`;
   $('lxenv').hidden=lxDrw!=='env';$('lxtype').hidden=lxDrw!=='type';$('lxmine').hidden=lxDrw!=='mine'}
 /* photo d'ambiance au-dessus de la boussole : 8 zones + centre (choix de l'utilisateur, 22/12/2026).

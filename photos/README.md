@@ -21,3 +21,4 @@ Les versions utilisées par l'appli sont dans `app/img/` (1200×800) et `app/img
 - `originales/galerie-2-69/` : dossier d'arrivée des images recréées en grand pour les lieux 2 à 69 (liste et descriptions : `docs/photos-a-recreer/`). Une fois les fichiers déposés : `python3 src/photos.py && ./build.sh`.
 
 Tailles utilisées par l'appli depuis le 24/12/2026, faites par `src/photos.py` à partir des originaux : `app/img/t/` (240 px), `app/img/` (jusqu'à 1200 px), `app/img/h/` (bandeaux, jusqu'à 1800 px), `app/img/x/` (HD, jusqu'à 2400 px, chargées seulement sur tablette et ordinateur). Une image n'est jamais agrandie.
+- `originales/main-glisser-2026-12-24/` : 2 mains transmises par l'utilisateur le 24/12/2026 (style photo et style 3D) pour la démonstration de la glisse. Versions de l'appli faites par `src/main.py` : `app/img/main-photo.webp` et `app/img/main-3d.webp`.
