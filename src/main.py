@@ -5,7 +5,8 @@ from PIL import Image
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 D = 'photos/originales/main-glisser-2026-12-24/'
 W, H, TX, TY = 560, 900, 120, 14  # toile et position du bout de l'index
-for f, out, (x, y), k in ((D + 'main-photo.webp', 'main-photo', (385.6, 136), .98), (D + 'main-3d.png', 'main-3d', (346.6, 111), 1.0)):
+# la main 3D (main-3d.png, index en 346.6, 111, échelle 1) a été essayée ; l'utilisateur a choisi la photo
+for f, out, (x, y), k in ((D + 'main-photo.webp', 'main-photo', (385.6, 136), .98),):
     a = np.asarray(Image.open(f).convert('RGBA')).astype(float)
     a[..., 3][a[..., 3] < 12] = 0
     a[..., :3] *= a[..., 3:] / 255  # couleurs prémultipliées : pas de liseré clair au redimensionnement
