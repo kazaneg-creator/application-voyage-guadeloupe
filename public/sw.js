@@ -1,5 +1,5 @@
-/* Service worker de « Gwada, carnet de route » : hors-ligne. Version calculée sur le contenu : 0df8fec3 */
-const VERSION = 'gwada-p1a1dcfca';
+/* Service worker de « Gwada, carnet de route » : hors-ligne. Version calculée sur le contenu : 99d4f006 */
+const VERSION = 'gwada-p7a903005';
 const TILES = 'gwada-tuiles';
 const HD = 'gwada-cartes-hd';
 const MAX_TILES = 2500;   // tuiles consultées gardées hors ligne (environ 40 Mo)
