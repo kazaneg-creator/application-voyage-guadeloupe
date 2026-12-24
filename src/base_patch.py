@@ -611,4 +611,14 @@ rep("    d.steps=momOrder(d.steps,d.start||'08:30',homeFor(d),homeFor(d));\n    
 rep("w=h&&h.w&&h.w[dowOf(d)],o=w?w[0]:h&&h.o,H=homeFor(d)", "w=f&&hoSlots(f,dowOf(d),hoDate(d)),o=w&&w[0][0]?w[0][0]:null,H=homeFor(d)")
 rep("d.auto=true;d.mod=false;d.mgt=T[k].t});", "d.steps=hoOrder(d);d.auto=true;d.mod=false;d.mgt=T[k].t});days.forEach(d=>hoFixDay(d,[],false));")
 rep("function mgApply(i){", "/* étape du programme type fermée ce jour-là : remplacée par un lieu ouvert de l'île, sinon retirée */\nfunction mgOpen(d,all){d.steps.slice().forEach(s=>{const p=byId(s.id);if(s.lock||s.mom||isDone(s.id)||!hoShut(p,d))return;const inP=new Set([...all,...plan.days.flatMap(x=>x.steps.map(y=>y.id))]),r=p.cat==='resto';\n  const q=P.filter(x=>x.lat&&zone(x)==='M'&&!inP.has(x.id)&&!x.na&&!isDone(x.id)&&!hideReason(x)&&!hoShut(x,d)&&(r?x.cat==='resto':!EVE(x))).sort((a,b)=>match(b)-tmin(p,b)-match(a)+tmin(p,a))[0];\n  d.steps=q?d.steps.map(y=>y===s?{id:q.id,d:null}:y):d.steps.filter(y=>y!==s)})}\nfunction mgApply(i){")
+# ---------- modifications faites par l'utilisateur dans la page de test (24/12/2026) ----------
+rep("momSet(d,k,b.dataset.mom)}));c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev=a==='move'?'change':'click';", "momSet(d,k,b.dataset.mom)}));c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev='click';")
+rep("if(a==='swap')return pgSwap(d,k);const st0=", "if(a==='swap')return pgSwap(d,k);if(a==='dur'){openStep=k;st[k].d=+b.dataset.m}const st0=")
+rep("if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value);if(!isleOk(st[k].id,o)){toast(isleMsg(st[k].id,o));renderDay();return}const r={...st[k],lock:true};delete r.mom;delete r.km;delete r.force;hoPut(r,o,d);return}",
+    "if(a==='move'){c.querySelector('details.stm').open=false;pgMove(d,k);return}")
+
+# ---------- photos nettes : taille choisie selon l'écran (24/12/2026) ----------
+rep("/* ---------- routage ---------- */", open(SP + 'photos.js').read().replace('/*PXT*/{}', open(SP + 'photos_tailles.json').read().strip()) + "\n/* ---------- routage ---------- */")
+rep("(src.match(/img\\/(\\d+)\\.jpg/)", "(src.match(/img\\/(?:[thx]\\/)?(\\d+)\\.jpg/)")
+
 open(F, 'w').write(S); print('reset ok')

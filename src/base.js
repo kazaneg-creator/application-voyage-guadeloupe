@@ -189,7 +189,7 @@ function baseLine(d){const B=baseOf(d),from=baseDay(d);
 function bindBase(d){$('bchg').onclick=()=>baseSheet();const r=$('breplan');if(r)r.onclick=()=>{if(confirm(`Recalculer le programme du ${dayLabel(d).toLowerCase()} et des jours suivants autour de vos logements ?\nLes activités faites et les étapes ajoutées ou déplacées à la main restent (tu pourras annuler).`))doReplan(d)};
   const u=$('undo');if(u)u.onclick=()=>{if(undoPlan){plan=JSON.parse(undoPlan);savePlan()}undoPlan=null;undoMsg='';renderDay();renderFav();toast('Programme précédent rétabli')};
   const x=$('undox');if(x)x.onclick=()=>{undoMsg='';renderDay()}}
-function undoBox(){return undoMsg?`<div class="note okn">${esc(undoMsg)} ${undoPlan?'<button class="btn" id="undo">Annuler</button>':''}<button class="btn" id="undox" aria-label="Masquer">×</button></div>`:''}
+function undoBox(){return undoMsg?`<div class="note okn">${esc(undoMsg)} ${undoPlan?'<button class="btn" id="undo">Annuler</button>':''}<button class="btn" id="undox">Valider</button></div>`:''}
 
 function baseSheet(){const d=curDay(),sh=$('sheet'),cur=d.base,eff=baseOf(d);
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Logement du ${dayLabel(d).toLowerCase()}</h2><button class="btn" id="bclose">Fermer</button></div>

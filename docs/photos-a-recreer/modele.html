@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Photos à recréer</title>
+<meta name="claude:search" content="Liste de travail des 68 photos à recréer pour une application de voyage en Guadeloupe. On y trouve le format à respecter, un schéma des zones de recadrage, puis pour chaque photo l'image actuelle, le nom du fichier et une description à copier. On coche les photos terminées. Synonymes : cahier des charges photo, liste de prompts d'images.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a1e);--ink:light-dark(#0e2a2f,#e9f3f2);--mute:light-dark(#4d6468,#a9c0c1);--line:light-dark(#d8e6e4,#21444a);--sea:#075e68;--link:light-dark(#075e68,#7fd6dc);--sun:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.top{background:var(--sea);color:#fff}.top .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px;align-items:center}
+h1{font-size:clamp(34px,5vw,50px)}.top p{max-width:60ch;margin:14px 0 0}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:22px 0 0}dt{font-weight:600}dd{margin:0}dd b{font:700 22px Outfit,sans-serif;color:var(--sun)}
+figure{margin:0}.cad{position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:url(img/42.jpg) center/cover}
+.cad i{position:absolute;border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 1px #0008}
+.cad .a{inset:0 16.7%}.cad .b{inset:31.2% 0;border-color:var(--sun)}
+.cad span{position:absolute;font:600 13px Inter,sans-serif;background:#062f35;color:#fff;padding:3px 9px;border-radius:99px}
+figcaption{margin-top:10px;font-size:15px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .in{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar output{font-weight:600;margin-right:auto}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--link);background:none;color:var(--link);cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--sea);border-color:var(--sea);color:#fff}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+section h2{font-size:28px;margin:0 0 6px}section+section{margin-top:44px}
+article{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+article img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
+article h3{font-size:20px}article p{margin:8px 0 12px;max-width:68ch}
+.f{font-weight:600;font-variant-numeric:tabular-nums}.big{display:inline-block;background:var(--sun);color:#2b2100;font-weight:600;font-size:14px;padding:2px 10px;border-radius:99px;margin-left:8px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}input{width:22px;height:22px;accent-color:var(--sea)}
+article.ok img{opacity:.45}.reste article.ok{display:none}
+@media(max-width:620px){.bar button{padding:0 12px;font-size:14px}.bar{position:static}article{grid-template-columns:minmax(0,1fr);gap:12px}}
+</style></head><body>
+<header class="band top"><div class="in"><div>
+<h1>68 photos à recréer en plus grand</h1>
+<p>Ce sont les images de ta première galerie, lieux 2 à 69. Elles font 762 × 508 pixels : trop petit pour une tablette ou un ordinateur. Les autres photos de l'application n'ont pas besoin d'être refaites.</p>
+<dl><dt>Taille</dt><dd><b>2400 × 1600 pixels</b></dd><dt>Forme</dt><dd>Horizontale, 3:2. Plus grand convient aussi. Minimum : 1536 × 1024.</dd><dt>Fichier</dt><dd>JPEG (qualité 90 ou plus), PNG ou WebP</dd><dt>Nom</dt><dd>Le numéro seul : 2.jpg, 3.jpg, jusqu'à 69.jpg</dd><dt>À éviter</dt><dd>Texte, logo, marque, cadre, filigrane. N'agrandis pas l'ancienne image par simple redimensionnement : elle resterait floue.</dd><dt>Envoi</dt><dd>Un seul fichier zip, ou plusieurs s'il est trop lourd, dans la conversation avec Claude</dd></dl>
+</div><figure><div class="cad" role="img" aria-label="Zones gardées par l'application dans une image 3:2"><i class="a"></i><i class="b"></i><span style="top:10px;left:50%;transform:translateX(-50%)">Fiche du lieu sur téléphone</span><span style="bottom:34%;left:10px">Programme sur ordinateur</span></div>
+<figcaption>L'application recadre chaque image. Garde le sujet principal au centre, là où les deux cadres se croisent.</figcaption></figure></div></header>
+<div class="bar"><div class="in"><output id="nb"></output><button id="reste" type="button" aria-pressed="false">Seulement celles à faire</button><button id="tout" type="button">Copier toute la liste</button></div></div>
+<main class="band"><div class="in" id="liste"></div></main>
+<script>{
+const D=/*DATA*/[],$=i=>document.getElementById(i),K='gwada-photos-faites';
+const FIN=" Photo de voyage réaliste, très nette, couleurs naturelles, lumière tropicale. Format horizontal 3:2, 2400 × 1600 pixels. Sujet principal au centre. Pas de texte, pas de logo, pas de filigrane.";
+const LARGE=" Le sujet doit tenir dans le tiers central de l'image, avec du décor autour.";
+const txt=x=>x[2]+(x[3]?LARGE:'')+FIN,all=D.flatMap(g=>g.l);
+let ok=new Set();try{ok=new Set(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('liste').innerHTML=D.map(g=>`<section><h2>${esc(g.g)}</h2>${g.l.map(x=>`<article id="p${x[0]}"><img src="img/${x[0]}.jpg" alt="Image actuelle : ${esc(x[1])}" loading="lazy" width="762" height="508"><div><h3>${esc(x[1])}</h3><div class="f">${x[0]}.jpg${x[3]?`<span class="big">${x[3]}</span>`:''}</div><p>${esc(txt(x))}</p><div class="row"><button type="button" class="go" data-c="${x[0]}">Copier la description</button><label><input type="checkbox" id="c${x[0]}" data-k="${x[0]}">Photo faite</label></div></div></article>`).join('')}</section>`).join('');
+const draw=()=>{all.forEach(x=>{const o=ok.has(x[0]);$('p'+x[0]).classList.toggle('ok',o);$('c'+x[0]).checked=o});$('nb').textContent=ok.size+' faite'+(ok.size>1?'s':'')+' sur '+all.length};
+const copy=async(b,t)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copié'}catch(e){b.textContent='Copie refusée : sélectionne le texte'}setTimeout(()=>b.textContent=o,1800)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)copy(b,txt(all.find(x=>x[0]==b.dataset.c)))});
+document.addEventListener('change',e=>{const k=+e.target.dataset.k;if(!k)return;e.target.checked?ok.add(k):ok.delete(k);try{localStorage.setItem(K,JSON.stringify([...ok]))}catch(x){}draw()});
+$('reste').onclick=e=>{const v=$('liste').classList.toggle('reste');e.currentTarget.setAttribute('aria-pressed',v)};
+$('tout').onclick=e=>copy(e.currentTarget,all.map(x=>`${x[0]}.jpg — ${x[1]}\n${txt(x)}`).join('\n\n'));
+draw()}</script></body></html>

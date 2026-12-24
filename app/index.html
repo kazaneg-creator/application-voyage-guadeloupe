@@ -744,6 +744,24 @@ dialog.fiche[open]{display:flex}
 .pgsumc .fi,.pgs .fi,.pga .fi,.pgfr .leg .fi,.pgmap summary .fi{color:var(--sea)}@supports (color:light-dark(#000,#fff)){.pgsumc .fi,.pgs .fi,.pga .fi,.pgfr .leg .fi,.pgmap summary .fi{color:light-dark(var(--sea),#7fd3cf)}}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .pgsumc .fi,:where(:root[data-theme=dark]) .pgs .fi,:where(:root[data-theme=dark]) .pga .fi,:where(:root[data-theme=dark]) .pgfr .leg .fi,:where(:root[data-theme=dark]) .pgmap summary .fi{color:#7fd3cf}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .pgsumc .fi,:where(:root:not([data-theme=light])) .pgs .fi,:where(:root:not([data-theme=light])) .pga .fi,:where(:root:not([data-theme=light])) .pgfr .leg .fi,:where(:root:not([data-theme=light])) .pgmap summary .fi{color:#7fd3cf}}}
 .pgfr .leg a,.pglink,.pgd.add,.pgtb[aria-expanded=true]{color:var(--sea)}@supports (color:light-dark(#000,#fff)){.pgfr .leg a,.pglink,.pgd.add,.pgtb[aria-expanded=true]{color:light-dark(var(--sea),#7fd3cf)}}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .pgfr .leg a,:where(:root[data-theme=dark]) .pglink,:where(:root[data-theme=dark]) .pgd.add,:where(:root[data-theme=dark]) .pgtb[aria-expanded=true]{color:#7fd3cf}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .pgfr .leg a,:where(:root:not([data-theme=light])) .pglink,:where(:root:not([data-theme=light])) .pgd.add,:where(:root:not([data-theme=light])) .pgtb[aria-expanded=true]{color:#7fd3cf}}}
 
+/* fenêtre « Changer de jour » */
+.mvb{overflow:visible;padding-top:0;gap:6px}.mvtop{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.mvtop .dh{margin:0 0 6px;align-items:center;flex-wrap:nowrap}.mvtop .dh h2{font-size:26px}.mvtop p{margin:0}.mvtop .row{margin-top:10px}
+.mvw{font-size:16px;margin:16px 2px 8px}.mvnote{margin:8px 2px 0;font-size:14px}.mvl{display:grid;gap:8px;margin-top:8px}
+.mvd{display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left}
+.mvd:not(:disabled):hover{border-color:var(--sea);background:var(--sea2)}.mvd:disabled{cursor:default}.mvd:disabled:not(.cur){background:none;border-style:dashed}.mvd:disabled:not(.cur) .pgdi{opacity:.45}.mvd.cur{border-color:var(--sea);background:var(--sea2)}.mvd.cur .tag{background:var(--sea);color:#fff}
+.mvt{flex:1;display:flex;flex-direction:column;gap:2px}.mvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.mvh b{font:700 18px/1.25 Outfit,sans-serif}.mvh span{font-size:14px;color:var(--mute)}.mvi{font-size:14px;font-weight:600}
+.mvd small{font-size:13px;line-height:1.4;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mvg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.mvg:not(:empty){margin-top:4px}.mvn{font-size:13px;color:var(--mute)}
+/* menu d'une étape : choix de la durée */
+.pglb{flex:1;padding-left:10px;font-size:14px;font-weight:600}
+.pgdu{display:grid;gap:8px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.pgduh{display:flex;align-items:baseline;gap:8px}.pgdue{padding-right:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+.pgdus{display:flex;align-items:center;justify-content:space-between;padding:4px;border-radius:14px;background:var(--sea2)}.pgdus b{font:700 20px/1.2 Outfit,sans-serif}
+.pgdus button{width:44px;height:44px;padding:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:22px;line-height:1}.pgdus button:disabled{opacity:.35}
+.pgdug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pgdug button{min-height:42px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;white-space:nowrap}
+.pgdug button:hover,.pgdus button:not(:disabled):hover{border-color:var(--sea)}.pgdug button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
 .pgwhy{display:block;font-size:12.5px;line-height:1.35;opacity:.92;margin-top:4px}
 
 /* invitation au profil (programme vide tant que le profil n'est pas fait) */
@@ -757,6 +775,14 @@ dialog.fiche[open]{display:flex}
 .pgfr .leg a.pgiti{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;padding:0 14px 0 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:700 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 .pgfr .leg a.pgiti:hover{background:var(--sea2)}.pgfr .leg a.pgiti svg{width:26px;height:26px;flex:none}
 .pgiti .pgit1{fill:currentColor}.pgiti .pgit2{fill:none;stroke:var(--card);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* mobile : pastille fine sur la ligne du trajet, zone tactile de 44 px conservée */
+@media(max-width:759px){
+ .pgfr .leg:has(>.pgiti)>span:not(.pgtipt){flex:1 1 0}
+ .pgfr .leg a.pgiti{position:relative;flex:none;gap:5px;min-height:30px;padding:0 10px 0 6px;border:0;background:var(--sea2);font-size:13px;font-weight:600}
+ .pgfr .leg a.pgiti::after{content:"";position:absolute;inset:-7px 0}
+ .pgfr .leg a.pgiti svg{width:18px;height:18px}
+ .pgiti .pgit2{stroke:var(--sea2)}
+}
 
 /* aller et retour (22/12/2026) */
 .pgdep.need{background:#fff;color:#1d2b36;border:1.5px dashed #9aa5a8}.pgdep.need span{flex:1;display:flex;flex-direction:column}.pgdep.need small{color:#5b6b72;font-size:12.5px}.pgdep.need .btn{flex:none}
@@ -801,7 +827,8 @@ dialog.fiche[open]{display:flex}
 .lxwhy ul{margin:4px 0 6px;padding-left:20px}.lxwhy li{margin:2px 0}.lxwhy p{margin:0;color:var(--mute);font-size:12.5px}
 .lxna{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
 .lxna .btn small{opacity:.65;font-weight:500;margin-left:4px}
-.lxna .hfav{position:static;width:44px;height:44px;background:var(--paper2);color:var(--ink)}
+#lxdeck .lxhint,#lxdeck .lxdb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;justify-items:center;align-items:center;width:min(360px,100%);margin-inline:auto;padding-inline:0}#lxdeck .lxhint{text-align:center}
+.lxna .hfav{position:static;width:44px;height:44px;background:var(--paper2);color:var(--ink)}.lxna .hfav[aria-pressed=true]{color:var(--hib)}
 .lxadd{width:44px;height:44px;border-radius:50%;border:0;background:#0F8F5A;color:#fff;font:600 26px/1 Inter,sans-serif;cursor:pointer}
 
 /* phrase libre */
@@ -950,7 +977,7 @@ dialog.fiche[open]{display:flex}
 .lxsx{position:absolute;top:28px;z-index:3;padding:4px 14px;border:4px solid;border-radius:10px;font:800 26px Outfit,sans-serif;text-transform:uppercase;letter-spacing:.06em;opacity:0;pointer-events:none;background:rgba(255,255,255,.75)}
 .lxsx.yes{left:20px;color:#0F8F5A;transform:rotate(-14deg);opacity:var(--yes,0)}
 .lxsx.no{right:20px;color:#D93A5B;transform:rotate(14deg);opacity:var(--no,0)}
-.lxsx.up{left:50%;top:40%;color:#075E68;transform:translateX(-50%) rotate(-6deg);opacity:var(--up,0);white-space:nowrap}
+.lxsx.up{left:50%;top:40%;color:#8F6100;transform:translateX(-50%) rotate(-6deg);opacity:var(--up,0);white-space:nowrap}
 .lxcard.fl-yes{transform:translate(140%,20px) rotate(24deg)!important}
 .lxcard.fl-no{transform:translate(-140%,20px) rotate(-24deg)!important}
 .lxcard.fl-up{transform:translate(0,-130%) rotate(-4deg)!important}
@@ -981,8 +1008,7 @@ dialog.fiche[open]{display:flex}
 /* ---------- coup de foudre ---------- */
 .lxnimg{touch-action:pan-y;transition:transform .2s}
 .lxnimg .lxsx{top:42%;font-size:22px}.lxnimg .lxsx.yes{left:22px}.lxnimg .lxsx.no{right:22px}
-.lxswh{position:absolute;top:48px;right:12px;z-index:2;padding:5px 12px;border-radius:99px;background:rgba(0,0,0,.5);color:#fff;font:600 12px Inter,sans-serif;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:lxsw 2.6s ease-in-out 3}
-@keyframes lxsw{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
 .lxfd{position:relative;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin:0 0 24px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#d93a5b,#7a3e9d);color:#fff;overflow:hidden;box-shadow:0 14px 30px -18px rgba(122,62,157,.8)}
 .lxfd:empty{display:none}
 .lxfdt h2{margin:0;font-size:36px;line-height:1;color:#fff}
@@ -1013,7 +1039,14 @@ dialog.fiche[open]{display:flex}
 .lxhandi svg{width:100%;height:100%;fill:#fff;stroke:#1d2b36;stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
 .lxhandi.demo{animation:lxdh 4s ease-in-out}
 @keyframes lxdh{0%{opacity:0;transform:none}6%{opacity:1;transform:none}20%,26%{transform:translateX(90px)}34%{transform:none}46%,52%{transform:translateX(-90px)}60%{transform:none}72%,78%{transform:translateY(-70px)}88%{opacity:1;transform:none}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.lxpile .lxpc,.lxpih,.lxswh{animation:none}}
+/* même démo, gauche et droite seulement, sur « Ici et maintenant » (24/12/2026) : la main suit la photo */
+.lxnimg.demo{animation:lxnm 3.2s ease-in-out;transition:none}
+.lxnimg.demo .lxsx.yes{animation:lxny 3.2s}.lxnimg.demo .lxsx.no{animation:lxnn 3.2s}.lxnimg.demo .lxhandi{animation:lxnh 3.2s ease-in-out}
+@keyframes lxnm{0%,10%{transform:none}25%,34%{transform:translateX(90px) rotate(3deg)}45%{transform:none}60%,69%{transform:translateX(-90px) rotate(-3deg)}82%,100%{transform:none}}
+@keyframes lxny{0%,13%,43%,100%{opacity:0}25%,34%{opacity:1}}
+@keyframes lxnn{0%,48%,79%,100%{opacity:0}60%,69%{opacity:1}}
+@keyframes lxnh{0%,100%{opacity:0}8%,85%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lxpile .lxpc,.lxpih,.lxnimg.demo{animation:none}}
 /* fin de série */
 .lxdend{overflow-y:auto;justify-content:flex-start}
 .lxdk{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 12px;width:100%;margin:12px 0 16px;text-align:left}
@@ -1125,7 +1158,7 @@ dialog.fiche[open]{display:flex}
 .lxopt:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
 .lxoptn{margin:6px 12px 4px;font-size:13px;color:var(--mute)}
 /* boussole rose des vents (22/12/2026) */
-.lxdial svg#lxdsvg{width:min(84vw,340px);cursor:pointer}
+.lxdrw .lxdial{touch-action:auto}.lxdial svg#lxdsvg{width:min(84vw,340px);cursor:default;touch-action:auto}
 .lxring0{fill:#f4e3bd;fill:light-dark(#f4e3bd,#3a3326);stroke:#c9a45c;stroke:light-dark(#c9a45c,#8c7444);stroke-width:2}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .lxring0{fill:#3a3326;stroke:#8c7444}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .lxring0{fill:#3a3326;stroke:#8c7444}}}
 .lxring1{fill:#fffaf0;fill:light-dark(#fffaf0,#22292c);stroke:#d8bf87;stroke:light-dark(#d8bf87,#6d5d3c);stroke-width:1}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .lxring1{fill:#22292c;stroke:#6d5d3c}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .lxring1{fill:#22292c;stroke:#6d5d3c}}}
 .lxtick{stroke:#b8955a;stroke:light-dark(#b8955a,#a08752);stroke-width:1.2;stroke-linecap:round}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .lxtick{stroke:#a08752}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .lxtick{stroke:#a08752}}}
@@ -1150,6 +1183,14 @@ dialog.fiche[open]{display:flex}
 .lxdice svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}.lxdice circle{fill:currentColor;stroke:none}
 .lxdice:active{transform:translateY(2px);box-shadow:0 1px 0 #c99400}.lxdice:active svg{transform:rotate(90deg);transition:transform .2s}
 .lxdice:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+/* recentrer : petite aiguille de la boussole et cadran parchemin (24/12/2026) */
+.lxdbt .lxdc{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:5px 18px 5px 6px;border:1.5px solid #c9a45c;border-radius:99px;background:#fffaf0;color:#1d2b36;text-align:left;text-decoration:none;cursor:pointer}
+.lxdbt .lxdc svg{flex:none;width:36px;height:36px;transition:transform .25s ease}
+.lxdc .dc0{fill:#1d2b36;stroke:#e0a100;stroke-width:2.5}.lxdc .dc1{fill:#fff8e1}.lxdc .dc2{fill:#F2B705}.lxdc .dc3{fill:#D93A5B}
+.lxdbt .lxdc span{display:flex;flex-direction:column;gap:1px}
+.lxdbt .lxdc b{font:700 15px/1.2 Inter,sans-serif}.lxdbt .lxdc small{font:500 12.5px/1.2 Inter,sans-serif;color:#6b5a33}
+.lxdbt .lxdc:hover{background:#f4e3bd}.lxdbt .lxdc:active svg{transform:rotate(-45deg)}
+.lxdbt .lxdc:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
 .lxprev{margin-top:12px}
 .lxpvh{margin:0 0 8px;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)}
 .lxpv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1406,6 +1447,7 @@ body:is([data-v=lieux],[data-v=programme])>header.hpc p{margin-top:2px;font-size
 body:is([data-v=lieux],[data-v=programme])>header.hpc .rainbtn{width:40px;height:40px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6);box-shadow:none}
 body:is([data-v=lieux],[data-v=programme])>header.hpc .rainbtn[aria-pressed=true]{background:#fff;color:#075e68;border-color:#fff}
 body:is([data-v=lieux],[data-v=programme])>header.hpc .madras{height:3px;-webkit-mask:none;mask:none;background:repeating-linear-gradient(90deg,#f2b705 0 10px,#d93a5b 10px 22px,#0f8f5a 22px 27px,#d93a5b 27px 34px,#fff 34px 36px,#d93a5b 36px 48px)}
+@media(min-width:760px){header.hpc{background-image:url(img/x/148.jpg),url(img/148.jpg);background-position:center 60%;background-size:cover}}
 .note.islneed{border-left-color:#c62828;background:#fdecea;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;color:#3a1c1c}
 .note.islneed>span{flex:1 1 220px}.note.islneed b{display:block;color:#b71c1c;font-size:15px}
 .note.islneed .btn{min-height:40px}
@@ -1913,7 +1955,7 @@ function baseLine(d){const B=baseOf(d),from=baseDay(d);
 function bindBase(d){$('bchg').onclick=()=>baseSheet();const r=$('breplan');if(r)r.onclick=()=>{if(confirm(`Recalculer le programme du ${dayLabel(d).toLowerCase()} et des jours suivants autour de tes logements ?\nLes activités faites et les étapes ajoutées ou déplacées à la main restent (tu pourras annuler).`))doReplan(d)};
   const u=$('undo');if(u)u.onclick=()=>{if(undoPlan){plan=JSON.parse(undoPlan);savePlan()}undoPlan=null;undoMsg='';renderDay();renderFav();toast('Programme précédent rétabli')};
   const x=$('undox');if(x)x.onclick=()=>{undoMsg='';renderDay()}}
-function undoBox(){return undoMsg?`<div class="note okn">${esc(undoMsg)} ${undoPlan?'<button class="btn" id="undo">Annuler</button>':''}<button class="btn" id="undox" aria-label="Masquer">×</button></div>`:''}
+function undoBox(){return undoMsg?`<div class="note okn">${esc(undoMsg)} ${undoPlan?'<button class="btn" id="undo">Annuler</button>':''}<button class="btn" id="undox">Valider</button></div>`:''}
 
 function baseSheet(){const d=curDay(),sh=$('sheet'),cur=d.base,eff=baseOf(d);
   sh.innerHTML=`<div class="body"><div class="dh"><h2>Logement du ${dayLabel(d).toLowerCase()}</h2><button class="btn" id="bclose">Fermer</button></div>
@@ -3170,6 +3212,25 @@ function pgSwap(d,k){const st=d.steps,cur=byId(st[k].id),inPlan=new Set(plan.day
    <div class="pgswl">${L.map(([p,dk])=>`<button type="button" class="pgsw" data-sw="${p.id}"><img src="${cImg(p)}" alt=""><span><b>${esc(p.nom)}</b><small>${CG[grpOf(p.cat)][0]} · ${dk<1?'à côté':'≈ '+Math.round(dk*1.35)+' km'} · ${match(p)} % pour toi</small></span></button>`).join('')||'<p class="empty">Pas d\'autre lieu proche disponible.</p>'}</div></div>`;
   $('swx').onclick=()=>sh.close();sh.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{st[k]={id:+b.dataset.sw,d:null,lock:true};d.mod=true;savePlan();sh.close();renderDay();renderFav();toast(cur.nom+' remplacé par '+byId(+b.dataset.sw).nom)});
   if(!sh.open)sh.showModal()}
+/* changer une étape de jour : tous les jours du séjour avec date, île et étapes déjà prévues (24/12/2026) */
+function pgMove(d,k){const s=d.steps[k],p=byId(s.id),sh=$('sheet'),D=plan.days,tid=todayId(),t0=tid?D.findIndex(x=>x.id===tid):-1,act=!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche';let only=false;
+  const poss=new Set(hoDays(p,d));
+  const R=D.map((x,i)=>{const LL=x.steps.map(y=>byId(y.id)).filter(Boolean),cur=x===d,ok=cur||isleOk(p.id,x),full=act&&hoActs(x)>=hoMax(),
+      near=p.lat?LL.filter(q=>q.lat&&q!==p&&zone(q)===zone(p)).map(q=>tmin(p,q)).sort((a,b)=>a-b)[0]:null;
+    return {x,i,LL,cur,ok,full,near,shut:hoShut(p,x),good:!cur&&poss.has(x)&&!full&&(!LL.length||(near!=null&&near<=30))}});
+  const n=R.filter(r=>r.good).length;
+  const row=r=>{const {x,i,LL}=r,m=pgMain(LL),is=pgIsl(LL)[0],kd={arr:'arrivée',last:'départ',rest:'repos',move:'changement de logement'}[kindOf(i)],tg=[];
+    if(r.cur)tg.push('<span class="tag">Jour actuel de l\'étape</span>');else if(!r.ok)tg.push('<span class="tag">Impossible : autre île ce jour-là</span>');
+    else{if(r.good)tg.push('<span class="tag okt">Conseillé</span>');if(r.shut)tg.push('<span class="tag tw">Fermé ce jour-là</span>');if(r.full)tg.push('<span class="tag tw">Journée déjà remplie</span>');if(t0>=0&&i<t0)tg.push('<span class="tag">Jour passé</span>');
+      if(r.near!=null)tg.push(`<span class="mvn">${r.near<=5?'à côté d\'une étape':'≈ '+dur(Math.round(r.near))+' de l\'étape la plus proche'}</span>`)}
+    return `<button type="button" class="mvd${r.cur?' cur':''}" data-mvd="${x.id}" ${r.cur||!r.ok?'disabled':''}><span class="pgdi" style="${m?`background-image:url(${cImg(m)})`:''}"></span><span class="mvt"><span class="mvh"><b>${dayLabel(x)}${x.id===tid?' · aujourd\'hui':''}</b>${plan.date?`<span>${esc(dateOf(x))}</span>`:''}</span><span class="mvi">${is?esc(is===ILETS?'Îlets':is):'Jour libre'}${kd?' · '+kd:''}</span>${LL.length?`<small>${LL.map(q=>esc(q.nom)).join(' · ')}</small>`:''}<span class="mvg">${tg.join('')}</span></span></button>`};
+  sh.innerHTML=`<div class="body mvb"><div class="mvtop"><div class="dh"><h2 id="sname">Changer de jour</h2><button type="button" class="btn" id="mvx">Fermer</button></div><p>Où placer <b>${esc(p.nom)}</b> ?</p>${n?`<div class="row"><button type="button" class="chip" data-mvf="0">Tous les jours</button><button type="button" class="chip" data-mvf="1">Jours conseillés (${n})</button></div>`:''}</div><div id="mvlist"></div></div>`;
+  const draw=()=>{const V=only?R.filter(r=>r.good):R,W=[];V.forEach(r=>{const w=Math.floor(r.i/7);(W[w]=W[w]||[]).push(r)});
+    $('mvlist').innerHTML=(only?'<p class="mute mvnote">Ouvert selon les horaires trouvés, journée pas encore remplie, et libre ou à moins de 30 min d\'une étape.</p>':'')+W.map((L,w)=>L?`${D.length>7?`<h3 class="mvw">Semaine ${w+1}</h3>`:''}<div class="mvl">${L.map(row).join('')}</div>`:'').join('');
+    sh.querySelectorAll('[data-mvf]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mvf==='1')===only));
+    sh.querySelectorAll('[data-mvd]').forEach(b=>b.onclick=()=>{const o=D.find(x=>x.id===b.dataset.mvd);if(!o||!isleOk(p.id,o))return;const r={...s,lock:true};delete r.mom;delete r.km;delete r.force;sh.close();hoPut(r,o,d)})};
+  $('mvx').onclick=()=>sh.close();sh.querySelectorAll('[data-mvf]').forEach(b=>b.onclick=()=>{only=b.dataset.mvf==='1';draw();sh.scrollTop=0});
+  draw();if(!sh.open)sh.showModal();sh.scrollTop=0;const c=sh.querySelector('.mvd.cur');if(c)c.scrollIntoView({block:'center'})}
 function pgListSheet(title,L,txt){const sh=$('sheet');sh.innerHTML=`<div class="body"><div class="dh"><h2>${title}</h2><button class="btn" id="plx">Fermer</button></div>${txt?`<p class="mute" style="margin:0;font-size:14px">${txt}</p>`:''}<div class="list">${L.map(card).join('')||'<div class="empty">Rien pour l\'instant.</div>'}</div></div>`;
   $('plx').onclick=()=>sh.close();bindOpen(sh);if(!sh.open)sh.showModal()}
 
@@ -3227,7 +3288,7 @@ renderDay=function(){
   $('daymap').innerHTML=pgMap(T);$('dmapn').textContent=L.length?`${L.length} étape${L.length>1?'s':''}${T.H?' · départ du logement':''}`:'';
   $('daymap').querySelectorAll('.pgpin').forEach(g=>{const go=()=>{const c=$('dlist').querySelector(`.pgst[data-k="${g.dataset.k}"]`);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   /* frise */
-  let mom=null,sunDone=false;const TIP='Temps de route estimés : distance à vol d\'oiseau × 1,35, à 40 km/h (20 km/h dans les petites îles), plus 5 min pour se garer. Vérifie avec « Itinéraire ».';let tipShown=false;
+  let mom=null,sunDone=false;const TIP='Temps de route estimés. Vérifie avec « Itinéraire ».';let tipShown=false;
   const legRow=(lg,a,b,k,home)=>{const ic=lg.t==='bateau'?'boat':lg.t==='pied'?'walk':'car',tx=lg.t==='bateau'?'Traversée en bateau · horaires à vérifier (environ 2 h avec l\'attente)':lg.t==='pied'?'À pied, quelques minutes':`≈ ${dur(lg.min)} de route · ${lg.km} km`;
     const tip=lg.t==='route'&&!tipShown?(tipShown=true,`<button type="button" class="pgtip" aria-label="Comment sont estimés les temps de route" data-tip="${esc(TIP)}">${pgi('info')}</button>`):'';
     if(lg.emb)return embRows(lg,a,b);
@@ -3255,8 +3316,11 @@ renderDay=function(){
       ${p.lat?`<a class="pga" href="${dirUrl(p)}" target="_blank" rel="noopener">${pgi('go')}M'y rendre</a>`:''}
       <button type="button" class="pga done-b" data-a="done" aria-pressed="${dn}">${pgi('check')}${dn?'Fait (annuler)':'Marquer fait'}</button>
       ${momRow(x)}
-      <div class="pgar"><button type="button" class="pga" data-a="up" aria-label="Monter" ${k?'':'disabled'}>${pgi('up2')}</button><button type="button" class="pga" data-a="down" aria-label="Descendre" ${k<T.L.length-1?'':'disabled'}>${pgi('down')}</button><button type="button" class="pga" data-a="minus" aria-label="Réduire la durée">−30</button><span class="dv">${dur(x.du)}</span><button type="button" class="pga" data-a="plus" aria-label="Allonger la durée">+30</button></div>
-      <select data-a="move" aria-label="Déplacer vers un autre jour"><option value="">Changer de jour…</option>${plan.days.filter(o=>o.id!==d.id).map(o=>`<option value="${o.id}">${dayLabel(o)}</option>`).join('')}</select>
+      <div class="pgar"><span class="pglb">Ordre</span><button type="button" class="pga" data-a="up" aria-label="Placer avant l'étape précédente" ${k?'':'disabled'}>${pgi('up2')}Avant</button><button type="button" class="pga" data-a="down" aria-label="Descendre" ${k<T.L.length-1?'':'disabled'}>${pgi('down')}Après</button></div>
+      <div class="pgdu" role="group" aria-label="Durée sur place"><div class="pgduh"><span class="pglb">Durée sur place</span><span class="pgdue">fin à ${hm(x.en)}</span></div>
+       <div class="pgdus"><button type="button" data-a="minus" aria-label="Réduire de 30 minutes" ${x.du<=15?'disabled':''}>−</button><b>${dur(x.du)}</b><button type="button" data-a="plus" aria-label="Allonger de 30 minutes">+</button></div>
+       <div class="pgdug">${[30,60,90,120,150,180,240,360].map(v=>`<button type="button" data-a="dur" data-m="${v}" aria-pressed="${v===x.du}">${dur(v)}</button>`).join('')}</div></div>
+      <button type="button" class="pga" data-a="move">${pgi('cal')}Changer de jour</button>
       <button type="button" class="pga" data-a="swap">${pgi('swap')}Remplacer</button><button type="button" class="pga del" data-a="del">${pgi('trash')}Retirer</button></div></details></div></div>`});
   if(T.L.length&&!sunDone&&T.end>sun.set)h+=sunRow();
   if(T.back&&T.L.length&&T.back.arr){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
@@ -3270,12 +3334,12 @@ renderDay=function(){
   $('dlist').querySelectorAll('.pgtip').forEach(b=>b.onclick=()=>{let t=b.nextElementSibling;if(t&&t.classList.contains('pgtipt')){t.remove();return}t=document.createElement('span');t.className='pgtipt';t.textContent=b.dataset.tip;b.after(t)});
   {const nb=$('pgneed');if(nb)nb.onclick=()=>baseSheet(dIdx(d))}
   $('dlist').querySelectorAll('details.stm').forEach(x=>x.addEventListener('toggle',()=>{if(x.open)$('dlist').querySelectorAll('details.stm[open]').forEach(o=>o!==x&&(o.open=false))}));
-  $('dlist').querySelectorAll('.stc').forEach(c=>{const k=+c.dataset.k;c.querySelectorAll('[data-mom]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();momSet(d,k,b.dataset.mom)}));c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev=a==='move'?'change':'click';b.addEventListener(ev,e=>{e.stopPropagation();
-    const st=d.steps;openStep=a==='up'?k-1:a==='down'?k+1:(a==='minus'||a==='plus')?k:-1;if(a==='done'){toggleDone(st[k].id,d);return}if(a==='swap')return pgSwap(d,k);const st0=st.map(s=>({...s}));
+  $('dlist').querySelectorAll('.stc').forEach(c=>{const k=+c.dataset.k;c.querySelectorAll('[data-mom]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();momSet(d,k,b.dataset.mom)}));c.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a,ev='click';b.addEventListener(ev,e=>{e.stopPropagation();
+    const st=d.steps;openStep=a==='up'?k-1:a==='down'?k+1:(a==='minus'||a==='plus')?k:-1;if(a==='done'){toggleDone(st[k].id,d);return}if(a==='swap')return pgSwap(d,k);if(a==='dur'){openStep=k;st[k].d=+b.dataset.m}const st0=st.map(s=>({...s}));
     if(a==='up'){[st[k-1],st[k]]=[st[k],st[k-1]];momSwap(st[k-1],st[k]);st[k-1].lock=true}if(a==='down'){[st[k+1],st[k]]=[st[k],st[k+1]];momSwap(st[k+1],st[k]);st[k+1].lock=true}if((a==='up'||a==='down')&&hoSwapCheck(d,st0))return;
     if(a==='minus'||a==='plus'){const cur=st[k].d??durMin(byId(st[k].id).duree);st[k].d=Math.max(15,cur+(a==='plus'?30:-30))}
     if(a==='del'){const r=st.splice(k,1)[0];momClean(d);toast(byId(r.id).nom+' retiré du '+dayLabel(d))}
-    if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value);if(!isleOk(st[k].id,o)){toast(isleMsg(st[k].id,o));renderDay();return}const r={...st[k],lock:true};delete r.mom;delete r.km;delete r.force;hoPut(r,o,d);return}
+    if(a==='move'){c.querySelector('details.stm').open=false;pgMove(d,k);return}
     d.mod=true;savePlan();renderDay();renderFav()})})});
   {const o=$('dlist').querySelector('.stc[data-k="'+openStep+'"] details');if(o)o.open=true;openStep=-1}
   /* plans B et idées pour compléter */
@@ -3415,12 +3479,12 @@ function lxNow(){const el=$('lxnow'),L=lxNowList();lxAroundBar();if(!L.length){e
   if(x.inDay)W.push(`<li>Déjà prévu au ${esc(dayLabel(d))}</li>`);
   if(isDone(p.id))W.push('<li>Déjà fait</li>');
   const ctx=`${late?'Demain matin':esc(mo[0])} · ${late?'il est '+hm(rn.getHours()*60+rn.getMinutes()):hm(now.getHours()*60+now.getMinutes())} · ${pluie?'il pleut':'pas de pluie signalée'}${H?' · autour de '+esc(H.nom):''}${late?'<small>Il est tard : voici une idée pour demain matin.</small>':''}`;
-  el.innerHTML=`<div class="lxnimg">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}<span class="lxtape lxhand">Ici et maintenant</span><span class="lxsx yes">J'aime</span><span class="lxsx no">Une autre</span><span class="lxswh" aria-hidden="true">← glisse →</span></div>
+  el.innerHTML=`<div class="lxnimg">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}<span class="lxtape lxhand">Ici et maintenant</span><span class="lxsx yes">J'aime</span><span class="lxsx no">Une autre</span></div>
    <div class="lxnc"><p class="lxctx">${ctx}${tid||lxAround==='me'?'':`<small>Voyage pas encore commencé : je pars du logement du ${esc(dayLabel(d))}.</small>`}</p>
     <h2 class="lxnt">${esc(p.nom)}</h2><p class="lxnm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)} · ${esc(p.duree||'Durée à vérifier')} · ${lxTarif(p)}</p>
     ${lxWord(p,'lxhand')}
     <details class="lxwhy"><summary>Pourquoi lui ?</summary><ul>${W.join('')}</ul><p>Suggestion calculée par l'application (recommandé), pas un avis vérifié.</p></details>
-    <div class="lxna"><button class="btn go" data-lxo="${p.id}">Découvrir le lieu</button><button class="btn ghost" id="lxnext" type="button">Une autre idée <small>${lxNowK%L.length+1}/${L.length}</small></button>${favBtn(p)}<button class="lxadd" data-lxadd="${p.id}" type="button" aria-label="Ajouter ${esc(p.nom)} au programme" title="Ajouter au programme">+</button></div>
+    <div class="lxna"><button class="btn go" data-lxo="${p.id}">Découvrir le lieu</button>${favBtn(p)}<button class="lxadd" data-lxadd="${p.id}" type="button" aria-label="Ajouter ${esc(p.nom)} au programme" title="Ajouter au programme">+</button></div>
    </div>`}
 
 function lxCom(c){const L=P.filter(p=>p.lieu===c&&p.lat);if(!L.length)return null;return {lat:L.reduce((a,p)=>a+p.lat,0)/L.length,lon:L.reduce((a,p)=>a+p.lon,0)/L.length}}
@@ -3485,7 +3549,7 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
    <g id="lxpuck" class="lxpuck${set?'':' idle'}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" tabindex="0" role="button" aria-label="Aiguille de la boussole : ${esc(lxDialTxt())}. Flèches pour déplacer, Échap pour recentrer"><circle r="22" class="pk0"/><g class="pkr" style="transform:rotate(${ang.toFixed(0)}deg)"><path d="M0-17L5 0 0 17-5 0z" class="pk1"/><path d="M0-17L5 0H-5z" class="pk2"/></g><circle r="3" class="pk3"/></g>
   </svg>
   <p class="lxdr lxhand" id="lxdr">${esc(lxDialTxt())}</p>
-  <div class="lxdbt"><button class="lxdice" id="lxdice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="8" cy="16" r="1.4"/></svg>Surprends-moi</button>${set?'<button class="lxdc" id="lxdc" type="button">Recentrer</button>':''}</div>
+  <div class="lxdbt"><button class="lxdice" id="lxdice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="8" cy="16" r="1.4"/></svg>Surprends-moi</button>${set?'<button class="lxdc" id="lxdc" type="button"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" class="dc0"/><path d="M18 6l3.500 12L18 30l-3.500-12z" class="dc1"/><path d="M18 6l3.500 12h-7z" class="dc2"/><circle cx="18" cy="18" r="2.200" class="dc3"/></svg><span><b>Recentrer</b></span></button>':''}</div>
   <div class="lxprev" id="lxprev" aria-live="polite">${lxPrevHTML(R)}</div>`;
   lxDialBind()}
 function lxDialTxt(){if(LX.x==null)return 'Touche le cadran pour donner ton envie';const a=LX.x,b=LX.y,w=v=>Math.abs(v)<.18?'':Math.abs(v)<.55?'plutôt ':'très ';
@@ -3496,8 +3560,12 @@ function lxSetPuck(x,y,live){const r=Math.hypot(x,y);if(r>.95){x*=.95/r;y*=.95/r
   if(live){lxShort();const t=Date.now();if(t-lxDT>140){lxDT=t;lxDialLive(lxResults(true));lxShort()}}else{lxSave();lxRender()}}
 function lxDialBind(){const sv=$('lxdsvg'),g=$('lxpuck');let drag=false;
   const at=e=>{const m=sv.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [(q.x-150)/118,(150-q.y)/118]};
-  sv.addEventListener('pointerdown',e=>{drag=true;sv.setPointerCapture(e.pointerId);const [x,y]=at(e);lxSetPuck(x,y,true)});
-  sv.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=at(e);lxSetPuck(x,y,true)});
+  /* seul le disque réagit (bord extérieur : rayon 146) ; autour, le doigt fait défiler la page */
+  const inside=e=>{const [x,y]=at(e);return Math.hypot(x,y)*118<=146};
+  sv.addEventListener('touchstart',e=>{if(e.cancelable&&inside(e.changedTouches[0]))e.preventDefault()},{passive:false});
+  sv.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+  sv.addEventListener('pointerdown',e=>{if(!inside(e))return;drag=true;sv.setPointerCapture(e.pointerId);const [x,y]=at(e);lxSetPuck(x,y,true)});
+  sv.addEventListener('pointermove',e=>{if(!drag){sv.style.cursor=inside(e)?'pointer':'';return}const [x,y]=at(e);lxSetPuck(x,y,true)});
   const end=()=>{if(!drag)return;drag=false;lxSave();lxRender()};
   sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
   g.addEventListener('keydown',e=>{const st={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
@@ -3548,7 +3616,7 @@ const LXAMB={
  sw:['Mer et farniente','plages, lagons, cocotiers','img/146.jpg'],
  s:['Farniente','terrasses, balançoires, couchers de soleil','img/145.jpg'],
  se:['Terre et farniente','marchés, saveurs, rhumeries','img/31.jpg']};
-function lxCred(src){const id=+((src.match(/img\/(\d+)\.jpg/)||[])[1]||0),c=id&&IMG[id]?IMG[id][0][2]||'':'Image générée par IA';return c}
+function lxCred(src){const id=+((src.match(/img\/(?:[thx]\/)?(\d+)\.jpg/)||[])[1]||0),c=id&&IMG[id]?IMG[id][0][2]||'':'Image générée par IA';return c}
 function lxAmbKey(){if(LX.x==null||Math.hypot(LX.x,LX.y)<.18)return 'c';const a=Math.atan2(LX.y,LX.x)*180/Math.PI;return ['e','ne','n','nw','w','sw','s','se'][Math.round(((a+360)%360)/45)%8]}
 function lxAmbOf(){const k=lxAmbKey(),[t,d,src]=LXAMB[k];return {k,t,d,src}}
 let lxAmbK='';
@@ -3626,16 +3694,17 @@ function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget
     $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};
     const pl=$('lxdplace');if(pl)pl.onclick=()=>{k.placed=lxPlace(k.K);lxDeckDraw()};return}
   d.innerHTML=head+`<div class="lxstack" id="lxstack">${k.L.slice(k.i,k.i+3).map((p,j)=>lxCard(p,j)).reverse().join('')}</div>
-   <p class="lxhint">→ J'aime ♥ · ← Pas pour moi · ↑ Au programme</p>
-   <div class="lxdb"><button type="button" class="lxdbn no" id="lxdno" aria-label="Passer">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
+   <p class="lxhint"><span>← Pas pour moi</span><span>↑ Au programme</span><span>J'aime ♥ →</span></p>
+   <div class="lxdb"><button type="button" class="lxdbn no" id="lxdno" aria-label="Pas pour moi">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
     <button type="button" class="lxdbn up" id="lxdup" aria-label="Ajouter au programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     <button type="button" class="lxdbn yes" id="lxdyes" aria-label="J'aime : garder en favori">${lxSvg('fav')}</button></div>
    <label class="lxdd">Ajouter au programme du <select id="lxdday">${plan.days.map(x=>`<option value="${x.id}"${x.id===tg?' selected':''}>${esc(dayLabel(x))}</option>`).join('')}</select></label>`;
   $('lxdx').onclick=()=>d.close();$('lxdno').onclick=()=>lxFling('no');$('lxdyes').onclick=()=>lxFling('yes');$('lxdup').onclick=()=>lxFling('up');
   $('lxdday').onchange=e=>store.set('lxday',e.target.value);
   const c=d.querySelector('.lxcard[data-k="0"]');if(c){lxDrag(c);c.querySelector('.lxcf').onclick=e=>{e.stopPropagation();openSheet(+e.currentTarget.dataset.lxo)};if(k.i===0)setTimeout(()=>{if(lxDk===k&&k.i===0&&!c.classList.contains('drag'))lxDemo(c)},450)}}
-function lxDemo(c){if(!c.isConnected)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : → j\'aime, ← pas pour moi, ↑ au programme');return}
-  const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';st.appendChild(h)}
+var LXHANDI='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';
+function lxDemo(c){if(!c.isConnected)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : ← pas pour moi, ↑ au programme, → j\'aime');return}
+  const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML=LXHANDI;st.appendChild(h)}
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
 function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
@@ -3663,7 +3732,22 @@ function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],
 
 /* ---------- coup de foudre : pile visible, glisser « Ici et maintenant », bloc Accueil ---------- */
 const LXLEG=`<ul class="lxleg"><li><span class="r">→</span>J'aime ♥ <small>en favori</small></li><li><span class="l">←</span>Pas pour moi</li><li><span class="u">↑</span>Au programme</li></ul>`;
-function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)return;let x0=0,y0=0,dx=0,on=false,id=0;
+/* démo de la glisse : à chaque ouverture de « Maintenant », quand la photo est visible, puis après 5 s sans aucune action (24/12/2026) */
+var lxNowSeen=false,lxNowOff=0,lxNowIdT=0;
+function lxNowPlay(im){lxNowSeen=true;clearTimeout(lxNowOff);
+  if(!im.querySelector('.lxhandi')){const h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML=LXHANDI;im.appendChild(h)}
+  im.classList.remove('demo');void im.offsetWidth;im.classList.add('demo');lxNowOff=setTimeout(()=>im.classList.remove('demo'),3300);lxNowIdle(8300)}
+function lxNowIdle(ms){clearTimeout(lxNowIdT);lxNowIdT=setTimeout(()=>{const im=document.querySelector('#lxnow .lxnimg'),r=im&&im.getBoundingClientRect();
+  if(r&&r.height&&!document.hidden&&!im.style.transform&&!document.querySelector('dialog[open]')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>=r.height*.6)lxNowPlay(im);else lxNowIdle(5000)},ms)}
+['pointerdown','pointermove','pointerup','touchmove','wheel','scroll','keydown'].forEach(n=>addEventListener(n,e=>{
+  if(n==='pointerdown'&&e.target.closest){const im=e.target.closest('#lxnow .lxnimg');if(im)im.classList.remove('demo')}
+  lxNowIdle(5000)},{passive:true,capture:true}));
+lxNowIdle(5000);
+function lxNowDemo(im){if(lxNowSeen||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=0,used=false;
+  const io=new IntersectionObserver(E=>{clearTimeout(t);if(!E[E.length-1].isIntersecting)return;
+    t=setTimeout(()=>{if(lxNowSeen||used||!im.isConnected)return;lxNowPlay(im)},450)},{threshold:.6});
+  im.addEventListener('pointerdown',()=>{used=true;lxNowSeen=true;im.classList.remove('demo');io.disconnect();clearTimeout(t)},{once:true});io.observe(im)}
+function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)return;lxNowDemo(im);let x0=0,y0=0,dx=0,on=false,id=0;
   im.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;on=true;x0=e.clientX;y0=e.clientY;dx=0;id=e.pointerId});
   im.addEventListener('pointermove',e=>{if(!on||e.pointerId!==id)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dx)<12){return}
     if(Math.abs(dx)>8&&!im.hasPointerCapture(id))im.setPointerCapture(id);im.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`;im.style.setProperty('--yes',Math.max(0,Math.min(1,dx/90)));im.style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)))});
@@ -3680,6 +3764,7 @@ function lxResetFrom(){LX=Object.assign(lxD0(),{x:LX.x,y:LX.y});const q=$('lxq')
 /* onglets internes : pendant le séjour « Maintenant », sinon « Explorer » ; le dernier choix est gardé pendant la session */
 function lxTabDef(){const v=sessionStorage.getItem('gwada.lxtab');return v==='now'||v==='exp'?v:(todayId()?'now':'exp')}
 function lxTab(t,keep){if(keep)sessionStorage.setItem('gwada.lxtab',t);const n=t==='now';
+  if(n&&$('lxpnow').hidden){lxNowSeen=false;const im=document.querySelector('#lxnow .lxnimg');if(im)lxNowDemo(im)}
   $('lxpnow').hidden=!n;$('lxpexp').hidden=n;$('lxtabnow').setAttribute('aria-selected',n);$('lxtabexp').setAttribute('aria-selected',!n);
   $('lxtabnow').tabIndex=n?0:-1;$('lxtabexp').tabIndex=n?-1:0}
 function lxAroundBar(){const el=$('lxar');if(!el)return;const B=lxHome();
@@ -3706,7 +3791,7 @@ renderBan=function(){};
 {const V=$('v-lieux');let qT=0;
   V.addEventListener('click',e=>{const o=e.target.closest('[data-lxo]');if(o){openSheet(+o.dataset.lxo);return}
     const a=e.target.closest('[data-lxadd]');if(a){const id=+a.dataset.lxadd,tg=lxTarget();addTo(id,tg);return}
-    if(e.target.closest('#lxnext')){lxNowK++;lxNow();lxNowSwipe();lxAlt();return}
+
     const ar=e.target.closest('[data-ar]');if(ar){if(ar.dataset.ar==='me'){if(lxGeo&&lxAround!=='me'){lxGeoMsg='';lxSetAround('me')}else lxAskGeo()}else{lxGeoMsg='';lxSetAround('home')}return}
     const tb=e.target.closest('[data-lxt]');if(tb){lxTab(tb.dataset.lxt,1);return}
     if(e.target.closest('#lxsrb')){const sr=$('lxsr'),o=sr.hidden;sr.hidden=!o;$('lxsrb').setAttribute('aria-expanded',o);if(o){lxTab('exp',1);$('lxq').focus()}else if(LX.s){LX.s='';$('lxq').value='';lxSave();lxRender()}return}
@@ -4177,11 +4262,11 @@ function momTry(d,k,m){const keep=d.steps,T0=timeline(d),was=new Map(T0.L.map(x=
   const eve=T.L.some(x=>EVE(x.p))||m==='soir',lim=(T.boat?20.5:eve?22.5:20)*60;
   if(T.end>lim&&T.end>T0.end)pb.push(`Journée longue : retour ${momH(T.end)}.`);
   return {...r,pb}}
-function momApply(d,r,m){const old=JSON.stringify(plan),p=r.xa.p;d.steps=r.steps;d.mod=true;undoPlan=old;remember(`${p.nom} : ${MOML[m]}.`);
+function momApply(d,r,m){const old=JSON.stringify(plan),p=r.xa.p;d.steps=r.steps;d.mod=true;undoPlan=old;remember(`L'étape « ${p.nom} » est maintenant prévue ${MOML[m]}.`);
   savePlan();renderDay();renderFav();toast(`${p.nom} : ${MOML[m]}, vers ${hm(r.xa.st)}`);momShow(p.id)}
 function momShow(id){const c=$('dlist').querySelector('.pgc[data-id="'+id+'"]');if(!c)return;c.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});c.focus({preventScroll:true})}
 function momSet(d,k,m){const s=d.steps[k],p=byId(s.id),x=timeline(d).L.find(y=>y.s===s);
-  if(m==='auto'){const old=JSON.stringify(plan);delete s.mom;delete s.force;momClean(d);d.mod=true;undoPlan=old;remember(`${p.nom} : moment automatique.`);savePlan();renderDay();toast(`${p.nom} : moment automatique`);momShow(p.id);return}
+  if(m==='auto'){const old=JSON.stringify(plan);delete s.mom;delete s.force;momClean(d);d.mod=true;undoPlan=old;remember(`Le moment de l'étape « ${p.nom} » est de nouveau choisi automatiquement.`);savePlan();renderDay();toast(`${p.nom} : moment automatique`);momShow(p.id);return}
   if(s.mom===m&&pgMom(x.st)[0]===m)return;
   if(pgMom(x.st)[0]===m){s.mom=m;s.lock=true;d.mod=true;savePlan();renderDay();toast(`${p.nom} restera ${MOML[m]}`);momShow(p.id);return}
   const r=momTry(d,k,m);if(!r.pb.length)return momApply(d,r,m);
@@ -4349,6 +4434,33 @@ function hoSwapCheck(d,old,p){const dow=dowOf(d),was=new Set(hoIss(hoT(d,old),do
 
 /* ---------- sans date d'arrivée : rappel bien visible ---------- */
 function hoDateBox(){return plan.date?'':`<div class="note warn hodate">${pgi('time')}<div><b>Indique ta date d'arrivée</b><span>Sans elle, le programme respecte les heures d'ouverture, mais ne peut pas éviter les jours de fermeture.</span><button type="button" class="btn go" id="hodate">Indiquer ma date</button></div></div>`}
+
+/* ---------- photos nettes (24/12/2026) : chaque photo prend la taille qui convient à sa place à l'écran ----------
+   PXT = {nom: [vignette, moyenne, bandeau, HD]} (largeurs, src/photos.py). L'appli affiche d'abord l'image demandée, puis
+   la remplace par la plus petite taille assez nette. HD (img/x/) : jamais sur téléphone ni en économie de données. */
+const PXT={"10":[240,762,0,0],"101":[240,1200,1536,1536],"102":[240,1200,1536,1536],"103":[240,1200,0,1536],"104":[240,1200,1536,1536],"105":[240,1200,0,1536],"106":[240,1200,0,1536],"107":[240,1200,0,1536],"108":[240,1200,1536,1536],"109":[240,1200,0,1536],"11":[240,762,0,0],"110":[240,1200,0,1915],"110b":[240,1200,0,2000],"111":[240,1200,0,1620],"111b":[240,1200,0,0],"112":[240,1200,0,2000],"112b":[240,1200,0,0],"113":[240,1200,0,0],"114":[240,1200,0,0],"115":[240,1200,0,1620],"116":[240,1200,0,0],"116b":[240,1200,0,0],"117":[240,1200,0,0],"117b":[240,1200,0,1687],"118":[240,1200,0,1320],"118b":[240,1200,0,0],"119":[240,1200,0,1918],"119b":[240,1200,0,0],"12":[240,762,0,0],"120":[240,1200,0,0],"120b":[240,1200,0,2000],"121":[240,1200,0,0],"121b":[240,1200,0,0],"121c":[240,1200,0,1536],"122":[240,1200,0,1536],"123":[240,1200,0,1536],"124":[240,1200,0,1536],"125":[240,1200,1536,1536],"126":[240,1200,0,1536],"127":[240,1200,0,1536],"128":[240,1200,0,1536],"129":[240,1200,0,2400],"129b":[240,1200,0,0],"13":[240,762,0,0],"130":[240,1200,0,1536],"131":[240,1200,0,1536],"132":[240,1200,0,1536],"133":[240,1200,0,1536],"134":[240,1200,1536,1536],"135":[240,1200,0,1536],"137":[240,1200,0,1536],"138":[240,1200,0,1536],"139":[240,1200,1536,1536],"14":[240,762,0,0],"140":[240,1200,0,1536],"141":[240,1200,0,1536],"142":[240,1200,0,1536],"144":[240,1200,0,1536],"145":[240,1200,1536,1536],"146":[240,1200,1536,1536],"147":[240,1200,0,1536],"148":[240,1200,0,1536],"149":[240,1200,0,1536],"15":[240,762,0,0],"150":[240,1200,0,1536],"151":[240,1200,0,1536],"152":[240,1200,0,1536],"153":[240,1200,0,1536],"154":[240,1200,0,1536],"155":[240,1200,0,1536],"16":[240,762,0,0],"17":[240,762,0,0],"18":[240,762,0,0],"19":[240,762,0,0],"2":[240,762,0,0],"20":[240,762,0,0],"21":[240,762,0,0],"22":[240,762,0,0],"23":[240,762,0,0],"24":[240,762,0,0],"25":[240,762,0,0],"26":[240,762,762,0],"27":[240,762,0,0],"28":[240,762,0,0],"29":[240,762,0,0],"3":[240,762,0,0],"30":[240,762,0,0],"31":[240,762,0,0],"32":[240,762,0,0],"33":[240,762,0,0],"34":[240,762,0,0],"35":[240,762,0,0],"36":[240,762,0,0],"37":[240,762,762,0],"38":[240,762,0,0],"39":[240,762,0,0],"4":[240,762,0,0],"40":[240,762,0,0],"41":[240,762,0,0],"42":[240,762,0,0],"43":[240,762,0,0],"44":[240,762,0,0],"45":[240,762,0,0],"46":[240,762,762,0],"47":[240,762,0,0],"48":[240,762,0,0],"49":[240,762,0,0],"5":[240,762,0,0],"50":[240,762,0,0],"51":[240,762,0,0],"52":[240,762,0,0],"53":[240,762,0,0],"54":[240,762,0,0],"55":[240,762,0,0],"56":[240,762,0,0],"57":[240,762,0,0],"58":[240,762,0,0],"59":[240,762,0,0],"6":[240,762,0,0],"60":[240,762,0,0],"61":[240,762,0,0],"62":[240,762,0,0],"63":[240,762,0,0],"64":[240,762,0,0],"65":[240,762,0,0],"66":[240,762,0,0],"67":[240,762,0,0],"68":[240,762,0,0],"69":[240,762,0,0],"7":[240,762,762,0],"8":[240,762,0,0],"9":[240,762,0,0],"pt_iguane":[240,1200,0,1999],"pt_phare":[240,1200,0,0],"m149":[240,768,0,1536],"m150":[240,768,0,1536],"m151":[240,768,0,1536],"m152":[240,768,0,1536],"m153":[240,768,0,1536]};
+const pxBad=new Set(),pxOk=new Set();
+const pxHd=()=>Math.min(screen.width,screen.height)>=600&&!(navigator.connection&&navigator.connection.saveData);
+function pxInfo(u){const m=/(?:^|\/)img\/(?:(t|h|x)\/|m\/(?:t\/)?)?([\w-]+)\.(jpg|webp)/.exec(u||'');if(!m)return null;const w=m[3]==='webp',k=(w?'m':'')+m[2],s=PXT[k];if(!s)return null;
+  const P=w?[`img/m/t/${m[2]}.webp`,`img/m/${m[2]}.webp`,'',`img/x/${m[2]}.webp`]:[`img/t/${m[2]}.jpg`,`img/${m[2]}.jpg`,`img/h/${m[2]}.jpg`,`img/x/${m[2]}.jpg`];
+  const L=s.map((n,i)=>[n,P[i],i]).filter(x=>x[0]);return {L,cur:L.find(x=>u.endsWith(x[1]))}}
+/* photo à utiliser pour couvrir r (px CSS) ; null = rien à changer */
+function pxPick(u,r){const q=pxInfo(u);if(!q||!q.cur||r.width<8||r.height<8)return null;const need=Math.max(r.width,r.height*1.5)*Math.min(devicePixelRatio||1,3)*.92;
+  if(q.cur[0]>=need)return null;const L=q.L.filter(x=>!pxBad.has(x[1])&&(x[2]!==3||pxHd())).sort((a,b)=>a[0]-b[0]);
+  const b=L.find(x=>x[0]>=need)||L[L.length-1];return b&&b[0]>q.cur[0]?b[1]:null}
+const pxUrl=e=>e.tagName==='IMG'?e.getAttribute('src'):(/url\(["']?([^"')]+)/.exec(e.style.backgroundImage)||[])[1];
+function pxFix(e){if(!e.isConnected)return;const u=pxUrl(e),n=pxPick(u,{width:e.offsetWidth,height:e.offsetHeight});if(!n)return;
+  const put=()=>{if(pxUrl(e)!==u)return;if(e.tagName==='IMG')e.src=n;else e.style.backgroundImage=`url(${n})`};
+  if(pxOk.has(n))return put();const i=new Image();i.onerror=()=>{pxBad.add(n);pxFix(e)};
+  i.onload=()=>{pxOk.add(n);(i.decode?i.decode():Promise.resolve()).then(put,put)};i.src=n}
+if('IntersectionObserver' in window){
+  const SEL='img[src*="img/"],[style*="img/"]',seen=new WeakSet(),all=()=>document.querySelectorAll(SEL);
+  const io=new IntersectionObserver(L=>L.forEach(x=>x.isIntersecting&&pxFix(x.target)),{rootMargin:'300px'});
+  const add=e=>{if(!seen.has(e)){seen.add(e);io.observe(e)}};
+  new MutationObserver(M=>{const now=new Set();for(const m of M){if(m.type==='attributes'){now.add(m.target);continue}for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches(SEL))add(n);n.querySelectorAll(SEL).forEach(add)}}now.forEach(e=>{if(e.matches(SEL)){add(e);pxFix(e)}})})
+    .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+  all().forEach(add);let t=0;const again=()=>{clearTimeout(t);t=setTimeout(()=>all().forEach(e=>{io.unobserve(e);io.observe(e)}),250)};
+  addEventListener('resize',again);addEventListener('online',()=>{pxBad.clear();again()})}
 
 /* ---------- routage ---------- */
 const VIEWS=['accueil','profil','carte','programme','lieux','plus'];let drawn={};

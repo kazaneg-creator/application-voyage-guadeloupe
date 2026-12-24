@@ -37,7 +37,7 @@ await T(clean);await T(`addTo(14,'J8')`);await p.click('#hoyes');ok('ajouter qua
 await T(clean);await T(`plan.days[2].start='10:30';plan.days[2].steps=[{id:14,d:null}];addTo(106,'J3')`);
 ok('bon jour : rangé à l\'heure d\'ouverture',!(await T(`$('sheet').open`))&&await T(`plan.days[2].steps.map(s=>s.id).join()`)==='106,14',await T(`plan.days[2].steps.map(s=>s.id).join()`));
 /* déplacement vers un jour fermé */
-await T(`day='J3';renderDay()`);const k=await T(`curDay().steps.findIndex(s=>s.id===14)`);await p.evaluate(k=>{const s=document.querySelector(`.stc[data-k="${k}"] select[data-a=move]`);s.value='J8';s.dispatchEvent(new Event('change'))},k);
+await T(`day='J3';renderDay()`);const k=await T(`curDay().steps.findIndex(s=>s.id===14)`);await p.evaluate(k=>document.querySelector(`.stc[data-k="${k}"] button[data-a=move]`).click(),k);await p.evaluate(()=>document.querySelector('#sheet [data-mvd="J8"]').click());
 ok('déplacement fermé : fenêtre',/Déplacer quand même/.test(await p.locator('#sheet').innerText()));await p.click('#hono');ok('… annulé',await T(`plan.days[2].steps.some(s=>s.id===14)&&!plan.days[7].steps.some(s=>s.id===14)`));
 /* flèche */
 await p.evaluate(()=>document.querySelector('.stc[data-k="0"] [data-a=down]').click());const op=await T(`$('sheet').open`);ok('flèche qui ferme Damoiseau : fenêtre',op,await T(`JSON.stringify(timeline(curDay()).L.map(x=>[x.p.nom,hm(x.st),hourIssue(x,dowOf(curDay()))]))`));if(op){await p.click('#hono');ok('… ordre rétabli',await T(`plan.days[2].steps.map(s=>s.id).join()`)==='106,14')}

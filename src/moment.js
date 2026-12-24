@@ -35,11 +35,11 @@ function momTry(d,k,m){const keep=d.steps,T0=timeline(d),was=new Map(T0.L.map(x=
   const eve=T.L.some(x=>EVE(x.p))||m==='soir',lim=(T.boat?20.5:eve?22.5:20)*60;
   if(T.end>lim&&T.end>T0.end)pb.push(`Journée longue : retour ${momH(T.end)}.`);
   return {...r,pb}}
-function momApply(d,r,m){const old=JSON.stringify(plan),p=r.xa.p;d.steps=r.steps;d.mod=true;undoPlan=old;remember(`${p.nom} : ${MOML[m]}.`);
+function momApply(d,r,m){const old=JSON.stringify(plan),p=r.xa.p;d.steps=r.steps;d.mod=true;undoPlan=old;remember(`L'étape « ${p.nom} » est maintenant prévue ${MOML[m]}.`);
   savePlan();renderDay();renderFav();toast(`${p.nom} : ${MOML[m]}, vers ${hm(r.xa.st)}`);momShow(p.id)}
 function momShow(id){const c=$('dlist').querySelector('.pgc[data-id="'+id+'"]');if(!c)return;c.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});c.focus({preventScroll:true})}
 function momSet(d,k,m){const s=d.steps[k],p=byId(s.id),x=timeline(d).L.find(y=>y.s===s);
-  if(m==='auto'){const old=JSON.stringify(plan);delete s.mom;delete s.force;momClean(d);d.mod=true;undoPlan=old;remember(`${p.nom} : moment automatique.`);savePlan();renderDay();toast(`${p.nom} : moment automatique`);momShow(p.id);return}
+  if(m==='auto'){const old=JSON.stringify(plan);delete s.mom;delete s.force;momClean(d);d.mod=true;undoPlan=old;remember(`Le moment de l'étape « ${p.nom} » est de nouveau choisi automatiquement.`);savePlan();renderDay();toast(`${p.nom} : moment automatique`);momShow(p.id);return}
   if(s.mom===m&&pgMom(x.st)[0]===m)return;
   if(pgMom(x.st)[0]===m){s.mom=m;s.lock=true;d.mod=true;savePlan();renderDay();toast(`${p.nom} restera ${MOML[m]}`);momShow(p.id);return}
   const r=momTry(d,k,m);if(!r.pb.length)return momApply(d,r,m);

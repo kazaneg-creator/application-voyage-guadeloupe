@@ -96,6 +96,7 @@ for root, _, fs in os.walk(D):
         rel = os.path.relpath(os.path.join(root, f), D)
         if rel in ('sw.js', 'LISEZ-MOI.md') or rel.endswith('LICENSE'): continue
         if rel.replace(os.sep, '/').startswith('img/fond/hd/'): continue  # tuiles HD gardées au fil de l'eau (choix de l'utilisateur, 22/12/2026)
+        if rel.replace(os.sep, '/').startswith('img/x/'): continue  # photos HD : tablette et ordinateur seulement, avec du réseau (choix de l'utilisateur, 24/12/2026)
         files.append('./' + rel.replace(os.sep, '/'))
 files.sort()
 h = hashlib.sha1(b''.join(open(os.path.join(D, f[2:]), 'rb').read() for f in files)).hexdigest()[:8]
@@ -127,6 +128,11 @@ self.addEventListener('fetch', e => {{
       try {{ const res = await fetch(req); if (res.ok) c.put(req, res.clone()); return res; }}
       catch (err) {{ return new Response('', {{ status: 504 }}); }}
     }}));
+    return;
+  }}
+  if (url.pathname.includes('/img/x/')) {{
+    // photos HD : réseau seulement ; sans réseau, l'appli garde la taille moyenne
+    e.respondWith(fetch(req).catch(() => new Response('', {{ status: 504 }})));
     return;
   }}
   if (url.hostname === 'tile.openstreetmap.org') {{

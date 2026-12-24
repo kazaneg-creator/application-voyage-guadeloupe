@@ -8,3 +8,5 @@ __pycache__/
 node_modules/
 .env
 .DS_Store
+# copies des images actuelles, refaites par docs/photos-a-recreer/gen.py
+docs/photos-a-recreer/img/

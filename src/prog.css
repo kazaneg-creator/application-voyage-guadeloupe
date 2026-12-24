@@ -105,6 +105,24 @@
 .pgsumc .fi,.pgs .fi,.pga .fi,.pgfr .leg .fi,.pgmap summary .fi{color:light-dark(var(--sea),#7fd3cf)}
 .pgfr .leg a,.pglink,.pgd.add,.pgtb[aria-expanded=true]{color:light-dark(var(--sea),#7fd3cf)}
 
+/* fenêtre « Changer de jour » */
+.mvb{overflow:visible;padding-top:0;gap:6px}.mvtop{position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.mvtop .dh{margin:0 0 6px;align-items:center;flex-wrap:nowrap}.mvtop .dh h2{font-size:26px}.mvtop p{margin:0}.mvtop .row{margin-top:10px}
+.mvw{font-size:16px;margin:16px 2px 8px}.mvnote{margin:8px 2px 0;font-size:14px}.mvl{display:grid;gap:8px;margin-top:8px}
+.mvd{display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-align:left}
+.mvd:not(:disabled):hover{border-color:var(--sea);background:var(--sea2)}.mvd:disabled{cursor:default}.mvd:disabled:not(.cur){background:none;border-style:dashed}.mvd:disabled:not(.cur) .pgdi{opacity:.45}.mvd.cur{border-color:var(--sea);background:var(--sea2)}.mvd.cur .tag{background:var(--sea);color:#fff}
+.mvt{flex:1;display:flex;flex-direction:column;gap:2px}.mvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.mvh b{font:700 18px/1.25 Outfit,sans-serif}.mvh span{font-size:14px;color:var(--mute)}.mvi{font-size:14px;font-weight:600}
+.mvd small{font-size:13px;line-height:1.4;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mvg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.mvg:not(:empty){margin-top:4px}.mvn{font-size:13px;color:var(--mute)}
+/* menu d'une étape : choix de la durée */
+.pglb{flex:1;padding-left:10px;font-size:14px;font-weight:600}
+.pgdu{display:grid;gap:8px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.pgduh{display:flex;align-items:baseline;gap:8px}.pgdue{padding-right:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+.pgdus{display:flex;align-items:center;justify-content:space-between;padding:4px;border-radius:14px;background:var(--sea2)}.pgdus b{font:700 20px/1.2 Outfit,sans-serif}
+.pgdus button{width:44px;height:44px;padding:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:22px;line-height:1}.pgdus button:disabled{opacity:.35}
+.pgdug{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.pgdug button{min-height:42px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;white-space:nowrap}
+.pgdug button:hover,.pgdus button:not(:disabled):hover{border-color:var(--sea)}.pgdug button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
 .pgwhy{display:block;font-size:12.5px;line-height:1.35;opacity:.92;margin-top:4px}
 
 /* invitation au profil (programme vide tant que le profil n'est pas fait) */
@@ -118,6 +136,14 @@
 .pgfr .leg a.pgiti{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;padding:0 14px 0 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font:700 14px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 .pgfr .leg a.pgiti:hover{background:var(--sea2)}.pgfr .leg a.pgiti svg{width:26px;height:26px;flex:none}
 .pgiti .pgit1{fill:currentColor}.pgiti .pgit2{fill:none;stroke:var(--card);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* mobile : pastille fine sur la ligne du trajet, zone tactile de 44 px conservée */
+@media(max-width:759px){
+ .pgfr .leg:has(>.pgiti)>span:not(.pgtipt){flex:1 1 0}
+ .pgfr .leg a.pgiti{position:relative;flex:none;gap:5px;min-height:30px;padding:0 10px 0 6px;border:0;background:var(--sea2);font-size:13px;font-weight:600}
+ .pgfr .leg a.pgiti::after{content:"";position:absolute;inset:-7px 0}
+ .pgfr .leg a.pgiti svg{width:18px;height:18px}
+ .pgiti .pgit2{stroke:var(--sea2)}
+}
 
 /* aller et retour (22/12/2026) */
 .pgdep.need{background:#fff;color:#1d2b36;border:1.5px dashed #9aa5a8}.pgdep.need span{flex:1;display:flex;flex-direction:column}.pgdep.need small{color:#5b6b72;font-size:12.5px}.pgdep.need .btn{flex:none}

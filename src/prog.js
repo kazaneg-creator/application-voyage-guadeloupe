@@ -55,6 +55,25 @@ function pgSwap(d,k){const st=d.steps,cur=byId(st[k].id),inPlan=new Set(plan.day
    <div class="pgswl">${L.map(([p,dk])=>`<button type="button" class="pgsw" data-sw="${p.id}"><img src="${cImg(p)}" alt=""><span><b>${esc(p.nom)}</b><small>${CG[grpOf(p.cat)][0]} · ${dk<1?'à côté':'≈ '+Math.round(dk*1.35)+' km'} · ${match(p)} % pour toi</small></span></button>`).join('')||'<p class="empty">Pas d\'autre lieu proche disponible.</p>'}</div></div>`;
   $('swx').onclick=()=>sh.close();sh.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{st[k]={id:+b.dataset.sw,d:null,lock:true};d.mod=true;savePlan();sh.close();renderDay();renderFav();toast(cur.nom+' remplacé par '+byId(+b.dataset.sw).nom)});
   if(!sh.open)sh.showModal()}
+/* changer une étape de jour : tous les jours du séjour avec date, île et étapes déjà prévues (24/12/2026) */
+function pgMove(d,k){const s=d.steps[k],p=byId(s.id),sh=$('sheet'),D=plan.days,tid=todayId(),t0=tid?D.findIndex(x=>x.id===tid):-1,act=!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche';let only=false;
+  const poss=new Set(hoDays(p,d));
+  const R=D.map((x,i)=>{const LL=x.steps.map(y=>byId(y.id)).filter(Boolean),cur=x===d,ok=cur||isleOk(p.id,x),full=act&&hoActs(x)>=hoMax(),
+      near=p.lat?LL.filter(q=>q.lat&&q!==p&&zone(q)===zone(p)).map(q=>tmin(p,q)).sort((a,b)=>a-b)[0]:null;
+    return {x,i,LL,cur,ok,full,near,shut:hoShut(p,x),good:!cur&&poss.has(x)&&!full&&(!LL.length||(near!=null&&near<=30))}});
+  const n=R.filter(r=>r.good).length;
+  const row=r=>{const {x,i,LL}=r,m=pgMain(LL),is=pgIsl(LL)[0],kd={arr:'arrivée',last:'départ',rest:'repos',move:'changement de logement'}[kindOf(i)],tg=[];
+    if(r.cur)tg.push('<span class="tag">Jour actuel de l\'étape</span>');else if(!r.ok)tg.push('<span class="tag">Impossible : autre île ce jour-là</span>');
+    else{if(r.good)tg.push('<span class="tag okt">Conseillé</span>');if(r.shut)tg.push('<span class="tag tw">Fermé ce jour-là</span>');if(r.full)tg.push('<span class="tag tw">Journée déjà remplie</span>');if(t0>=0&&i<t0)tg.push('<span class="tag">Jour passé</span>');
+      if(r.near!=null)tg.push(`<span class="mvn">${r.near<=5?'à côté d\'une étape':'≈ '+dur(Math.round(r.near))+' de l\'étape la plus proche'}</span>`)}
+    return `<button type="button" class="mvd${r.cur?' cur':''}" data-mvd="${x.id}" ${r.cur||!r.ok?'disabled':''}><span class="pgdi" style="${m?`background-image:url(${cImg(m)})`:''}"></span><span class="mvt"><span class="mvh"><b>${dayLabel(x)}${x.id===tid?' · aujourd\'hui':''}</b>${plan.date?`<span>${esc(dateOf(x))}</span>`:''}</span><span class="mvi">${is?esc(is===ILETS?'Îlets':is):'Jour libre'}${kd?' · '+kd:''}</span>${LL.length?`<small>${LL.map(q=>esc(q.nom)).join(' · ')}</small>`:''}<span class="mvg">${tg.join('')}</span></span></button>`};
+  sh.innerHTML=`<div class="body mvb"><div class="mvtop"><div class="dh"><h2 id="sname">Changer de jour</h2><button type="button" class="btn" id="mvx">Fermer</button></div><p>Où placer <b>${esc(p.nom)}</b> ?</p>${n?`<div class="row"><button type="button" class="chip" data-mvf="0">Tous les jours</button><button type="button" class="chip" data-mvf="1">Jours conseillés (${n})</button></div>`:''}</div><div id="mvlist"></div></div>`;
+  const draw=()=>{const V=only?R.filter(r=>r.good):R,W=[];V.forEach(r=>{const w=Math.floor(r.i/7);(W[w]=W[w]||[]).push(r)});
+    $('mvlist').innerHTML=(only?'<p class="mute mvnote">Ouvert selon les horaires trouvés, journée pas encore remplie, et libre ou à moins de 30 min d\'une étape.</p>':'')+W.map((L,w)=>L?`${D.length>7?`<h3 class="mvw">Semaine ${w+1}</h3>`:''}<div class="mvl">${L.map(row).join('')}</div>`:'').join('');
+    sh.querySelectorAll('[data-mvf]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mvf==='1')===only));
+    sh.querySelectorAll('[data-mvd]').forEach(b=>b.onclick=()=>{const o=D.find(x=>x.id===b.dataset.mvd);if(!o||!isleOk(p.id,o))return;const r={...s,lock:true};delete r.mom;delete r.km;delete r.force;sh.close();hoPut(r,o,d)})};
+  $('mvx').onclick=()=>sh.close();sh.querySelectorAll('[data-mvf]').forEach(b=>b.onclick=()=>{only=b.dataset.mvf==='1';draw();sh.scrollTop=0});
+  draw();if(!sh.open)sh.showModal();sh.scrollTop=0;const c=sh.querySelector('.mvd.cur');if(c)c.scrollIntoView({block:'center'})}
 function pgListSheet(title,L,txt){const sh=$('sheet');sh.innerHTML=`<div class="body"><div class="dh"><h2>${title}</h2><button class="btn" id="plx">Fermer</button></div>${txt?`<p class="mute" style="margin:0;font-size:14px">${txt}</p>`:''}<div class="list">${L.map(card).join('')||'<div class="empty">Rien pour l\'instant.</div>'}</div></div>`;
   $('plx').onclick=()=>sh.close();bindOpen(sh);if(!sh.open)sh.showModal()}
 
@@ -112,7 +131,7 @@ renderDay=function(){
   $('daymap').innerHTML=pgMap(T);$('dmapn').textContent=L.length?`${L.length} étape${L.length>1?'s':''}${T.H?' · départ du logement':''}`:'';
   $('daymap').querySelectorAll('.pgpin').forEach(g=>{const go=()=>{const c=$('dlist').querySelector(`.pgst[data-k="${g.dataset.k}"]`);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   /* frise */
-  let mom=null,sunDone=false;const TIP='Temps de route estimés : distance à vol d\'oiseau × 1,35, à 40 km/h (20 km/h dans les petites îles), plus 5 min pour se garer. Vérifie avec « Itinéraire ».';let tipShown=false;
+  let mom=null,sunDone=false;const TIP='Temps de route estimés. Vérifie avec « Itinéraire ».';let tipShown=false;
   const legRow=(lg,a,b,k,home)=>{const ic=lg.t==='bateau'?'boat':lg.t==='pied'?'walk':'car',tx=lg.t==='bateau'?'Traversée en bateau · horaires à vérifier (environ 2 h avec l\'attente)':lg.t==='pied'?'À pied, quelques minutes':`≈ ${dur(lg.min)} de route · ${lg.km} km`;
     const tip=lg.t==='route'&&!tipShown?(tipShown=true,`<button type="button" class="pgtip" aria-label="Comment sont estimés les temps de route" data-tip="${esc(TIP)}">${pgi('info')}</button>`):'';
     if(lg.emb)return embRows(lg,a,b);
@@ -140,8 +159,11 @@ renderDay=function(){
       ${p.lat?`<a class="pga" href="${dirUrl(p)}" target="_blank" rel="noopener">${pgi('go')}M'y rendre</a>`:''}
       <button type="button" class="pga done-b" data-a="done" aria-pressed="${dn}">${pgi('check')}${dn?'Fait (annuler)':'Marquer fait'}</button>
       ${momRow(x)}
-      <div class="pgar"><button type="button" class="pga" data-a="up" aria-label="Monter" ${k?'':'disabled'}>${pgi('up2')}</button><button type="button" class="pga" data-a="down" aria-label="Descendre" ${k<T.L.length-1?'':'disabled'}>${pgi('down')}</button><button type="button" class="pga" data-a="minus" aria-label="Réduire la durée">−30</button><span class="dv">${dur(x.du)}</span><button type="button" class="pga" data-a="plus" aria-label="Allonger la durée">+30</button></div>
-      <select data-a="move" aria-label="Déplacer vers un autre jour"><option value="">Changer de jour…</option>${plan.days.filter(o=>o.id!==d.id).map(o=>`<option value="${o.id}">${dayLabel(o)}</option>`).join('')}</select>
+      <div class="pgar"><span class="pglb">Ordre</span><button type="button" class="pga" data-a="up" aria-label="Placer avant l'étape précédente" ${k?'':'disabled'}>${pgi('up2')}Avant</button><button type="button" class="pga" data-a="down" aria-label="Descendre" ${k<T.L.length-1?'':'disabled'}>${pgi('down')}Après</button></div>
+      <div class="pgdu" role="group" aria-label="Durée sur place"><div class="pgduh"><span class="pglb">Durée sur place</span><span class="pgdue">fin à ${hm(x.en)}</span></div>
+       <div class="pgdus"><button type="button" data-a="minus" aria-label="Réduire de 30 minutes" ${x.du<=15?'disabled':''}>−</button><b>${dur(x.du)}</b><button type="button" data-a="plus" aria-label="Allonger de 30 minutes">+</button></div>
+       <div class="pgdug">${[30,60,90,120,150,180,240,360].map(v=>`<button type="button" data-a="dur" data-m="${v}" aria-pressed="${v===x.du}">${dur(v)}</button>`).join('')}</div></div>
+      <button type="button" class="pga" data-a="move">${pgi('cal')}Changer de jour</button>
       <button type="button" class="pga" data-a="swap">${pgi('swap')}Remplacer</button><button type="button" class="pga del" data-a="del">${pgi('trash')}Retirer</button></div></details></div></div>`});
   if(T.L.length&&!sunDone&&T.end>sun.set)h+=sunRow();
   if(T.back&&T.L.length&&T.back.arr){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);

@@ -85,12 +85,12 @@ function lxNow(){const el=$('lxnow'),L=lxNowList();lxAroundBar();if(!L.length){e
   if(x.inDay)W.push(`<li>Déjà prévu au ${esc(dayLabel(d))}</li>`);
   if(isDone(p.id))W.push('<li>Déjà fait</li>');
   const ctx=`${late?'Demain matin':esc(mo[0])} · ${late?'il est '+hm(rn.getHours()*60+rn.getMinutes()):hm(now.getHours()*60+now.getMinutes())} · ${pluie?'il pleut':'pas de pluie signalée'}${H?' · autour de '+esc(H.nom):''}${late?'<small>Il est tard : voici une idée pour demain matin.</small>':''}`;
-  el.innerHTML=`<div class="lxnimg">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}<span class="lxtape lxhand">Ici et maintenant</span><span class="lxsx yes">J'aime</span><span class="lxsx no">Une autre</span><span class="lxswh" aria-hidden="true">← glisse →</span></div>
+  el.innerHTML=`<div class="lxnimg">${IMG[p.id]?`<img src="${bigImg(p)}" alt="" draggable="false">`:illus(p,'tart')}${lxAi(p)}<span class="lxtape lxhand">Ici et maintenant</span><span class="lxsx yes">J'aime</span><span class="lxsx no">Une autre</span></div>
    <div class="lxnc"><p class="lxctx">${ctx}${tid||lxAround==='me'?'':`<small>Voyage pas encore commencé : je pars du logement du ${esc(dayLabel(d))}.</small>`}</p>
     <h2 class="lxnt">${esc(p.nom)}</h2><p class="lxnm">${esc(p.lieu)}${p.lieu===p.ile?'':' · '+esc(p.ile)} · ${esc(p.duree||'Durée [À VÉRIFIER]')} · ${lxTarif(p)}</p>
     ${lxWord(p,'lxhand')}
     <details class="lxwhy"><summary>Pourquoi lui ?</summary><ul>${W.join('')}</ul><p>Suggestion calculée par l'application (recommandé), pas un avis vérifié.</p></details>
-    <div class="lxna"><button class="btn go" data-lxo="${p.id}">Découvrir le lieu</button><button class="btn ghost" id="lxnext" type="button">Une autre idée <small>${lxNowK%L.length+1}/${L.length}</small></button>${favBtn(p)}<button class="lxadd" data-lxadd="${p.id}" type="button" aria-label="Ajouter ${esc(p.nom)} au programme" title="Ajouter au programme">+</button></div>
+    <div class="lxna"><button class="btn go" data-lxo="${p.id}">Découvrir le lieu</button>${favBtn(p)}<button class="lxadd" data-lxadd="${p.id}" type="button" aria-label="Ajouter ${esc(p.nom)} au programme" title="Ajouter au programme">+</button></div>
    </div>`}
 
 function lxCom(c){const L=P.filter(p=>p.lieu===c&&p.lat);if(!L.length)return null;return {lat:L.reduce((a,p)=>a+p.lat,0)/L.length,lon:L.reduce((a,p)=>a+p.lon,0)/L.length}}
@@ -155,7 +155,7 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
    <g id="lxpuck" class="lxpuck${set?'':' idle'}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" tabindex="0" role="button" aria-label="Aiguille de la boussole : ${esc(lxDialTxt())}. Flèches pour déplacer, Échap pour recentrer"><circle r="22" class="pk0"/><g class="pkr" style="transform:rotate(${ang.toFixed(0)}deg)"><path d="M0-17L5 0 0 17-5 0z" class="pk1"/><path d="M0-17L5 0H-5z" class="pk2"/></g><circle r="3" class="pk3"/></g>
   </svg>
   <p class="lxdr lxhand" id="lxdr">${esc(lxDialTxt())}</p>
-  <div class="lxdbt"><button class="lxdice" id="lxdice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="8" cy="16" r="1.4"/></svg>Surprends-moi</button>${set?'<button class="lxdc" id="lxdc" type="button">Recentrer</button>':''}</div>
+  <div class="lxdbt"><button class="lxdice" id="lxdice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="8" cy="16" r="1.4"/></svg>Surprends-moi</button>${set?'<button class="lxdc" id="lxdc" type="button"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" class="dc0"/><path d="M18 6l3.500 12L18 30l-3.500-12z" class="dc1"/><path d="M18 6l3.500 12h-7z" class="dc2"/><circle cx="18" cy="18" r="2.200" class="dc3"/></svg><span><b>Recentrer</b></span></button>':''}</div>
   <div class="lxprev" id="lxprev" aria-live="polite">${lxPrevHTML(R)}</div>`;
   lxDialBind()}
 function lxDialTxt(){if(LX.x==null)return 'Touche le cadran pour donner ton envie';const a=LX.x,b=LX.y,w=v=>Math.abs(v)<.18?'':Math.abs(v)<.55?'plutôt ':'très ';
@@ -166,8 +166,12 @@ function lxSetPuck(x,y,live){const r=Math.hypot(x,y);if(r>.95){x*=.95/r;y*=.95/r
   if(live){lxShort();const t=Date.now();if(t-lxDT>140){lxDT=t;lxDialLive(lxResults(true));lxShort()}}else{lxSave();lxRender()}}
 function lxDialBind(){const sv=$('lxdsvg'),g=$('lxpuck');let drag=false;
   const at=e=>{const m=sv.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [(q.x-150)/118,(150-q.y)/118]};
-  sv.addEventListener('pointerdown',e=>{drag=true;sv.setPointerCapture(e.pointerId);const [x,y]=at(e);lxSetPuck(x,y,true)});
-  sv.addEventListener('pointermove',e=>{if(!drag)return;const [x,y]=at(e);lxSetPuck(x,y,true)});
+  /* seul le disque réagit (bord extérieur : rayon 146) ; autour, le doigt fait défiler la page */
+  const inside=e=>{const [x,y]=at(e);return Math.hypot(x,y)*118<=146};
+  sv.addEventListener('touchstart',e=>{if(e.cancelable&&inside(e.changedTouches[0]))e.preventDefault()},{passive:false});
+  sv.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+  sv.addEventListener('pointerdown',e=>{if(!inside(e))return;drag=true;sv.setPointerCapture(e.pointerId);const [x,y]=at(e);lxSetPuck(x,y,true)});
+  sv.addEventListener('pointermove',e=>{if(!drag){sv.style.cursor=inside(e)?'pointer':'';return}const [x,y]=at(e);lxSetPuck(x,y,true)});
   const end=()=>{if(!drag)return;drag=false;lxSave();lxRender()};
   sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
   g.addEventListener('keydown',e=>{const st={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
@@ -296,16 +300,17 @@ function lxDeckDraw(){const d=$('lxdeck'),k=lxDk,left=k.L.length-k.i,tg=lxTarget
     $('lxdx').onclick=$('lxdok').onclick=()=>d.close();const r=$('lxdre');if(r)r.onclick=()=>{lxPass.clear();store.set('lxpass',[]);lxDeckOpen()};
     const pl=$('lxdplace');if(pl)pl.onclick=()=>{k.placed=lxPlace(k.K);lxDeckDraw()};return}
   d.innerHTML=head+`<div class="lxstack" id="lxstack">${k.L.slice(k.i,k.i+3).map((p,j)=>lxCard(p,j)).reverse().join('')}</div>
-   <p class="lxhint">→ J'aime ♥ · ← Pas pour moi · ↑ Au programme</p>
-   <div class="lxdb"><button type="button" class="lxdbn no" id="lxdno" aria-label="Passer">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
+   <p class="lxhint"><span>← Pas pour moi</span><span>↑ Au programme</span><span>J'aime ♥ →</span></p>
+   <div class="lxdb"><button type="button" class="lxdbn no" id="lxdno" aria-label="Pas pour moi">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button>
     <button type="button" class="lxdbn up" id="lxdup" aria-label="Ajouter au programme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     <button type="button" class="lxdbn yes" id="lxdyes" aria-label="J'aime : garder en favori">${lxSvg('fav')}</button></div>
    <label class="lxdd">Ajouter au programme du <select id="lxdday">${plan.days.map(x=>`<option value="${x.id}"${x.id===tg?' selected':''}>${esc(dayLabel(x))}</option>`).join('')}</select></label>`;
   $('lxdx').onclick=()=>d.close();$('lxdno').onclick=()=>lxFling('no');$('lxdyes').onclick=()=>lxFling('yes');$('lxdup').onclick=()=>lxFling('up');
   $('lxdday').onchange=e=>store.set('lxday',e.target.value);
   const c=d.querySelector('.lxcard[data-k="0"]');if(c){lxDrag(c);c.querySelector('.lxcf').onclick=e=>{e.stopPropagation();openSheet(+e.currentTarget.dataset.lxo)};if(k.i===0)setTimeout(()=>{if(lxDk===k&&k.i===0&&!c.classList.contains('drag'))lxDemo(c)},450)}}
-function lxDemo(c){if(!c.isConnected)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : → j\'aime, ← pas pour moi, ↑ au programme');return}
-  const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';st.appendChild(h)}
+var LXHANDI='<svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.5 0-4-1-5.5-3L4 13.5a1.5 1.5 0 0 1 2.3-1.9L9 14V11"/></svg>';
+function lxDemo(c){if(!c.isConnected)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Glisse la carte : ← pas pour moi, ↑ au programme, → j\'aime');return}
+  const st=$('lxstack');let h=st.querySelector('.lxhandi');if(!h){h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML=LXHANDI;st.appendChild(h)}
   c.classList.remove('demo');h.classList.remove('demo');void c.offsetWidth;c.classList.add('demo');h.classList.add('demo');
   const stop=()=>{c.classList.remove('demo');h.classList.remove('demo')};c.addEventListener('pointerdown',stop,{once:true});setTimeout(stop,4300)}
 function lxPlace(ids){if(!progGate(ids))return '';const out=[];for(const id of ids){const p=byId(id);if(!p)continue;const inD=plan.days.find(d=>d.steps.some(s=>s.id===id));if(inD){out.push([p,inD,1]);continue}
@@ -333,7 +338,22 @@ function lxFling(a){const k=lxDk;if(!k||k.i>=k.L.length)return;const p=k.L[k.i],
 
 /* ---------- coup de foudre : pile visible, glisser « Ici et maintenant », bloc Accueil ---------- */
 const LXLEG=`<ul class="lxleg"><li><span class="r">→</span>J'aime ♥ <small>en favori</small></li><li><span class="l">←</span>Pas pour moi</li><li><span class="u">↑</span>Au programme</li></ul>`;
-function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)return;let x0=0,y0=0,dx=0,on=false,id=0;
+/* démo de la glisse : à chaque ouverture de « Maintenant », quand la photo est visible, puis après 5 s sans aucune action (24/12/2026) */
+var lxNowSeen=false,lxNowOff=0,lxNowIdT=0;
+function lxNowPlay(im){lxNowSeen=true;clearTimeout(lxNowOff);
+  if(!im.querySelector('.lxhandi')){const h=document.createElement('span');h.className='lxhandi';h.setAttribute('aria-hidden','true');h.innerHTML=LXHANDI;im.appendChild(h)}
+  im.classList.remove('demo');void im.offsetWidth;im.classList.add('demo');lxNowOff=setTimeout(()=>im.classList.remove('demo'),3300);lxNowIdle(8300)}
+function lxNowIdle(ms){clearTimeout(lxNowIdT);lxNowIdT=setTimeout(()=>{const im=document.querySelector('#lxnow .lxnimg'),r=im&&im.getBoundingClientRect();
+  if(r&&r.height&&!document.hidden&&!im.style.transform&&!document.querySelector('dialog[open]')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>=r.height*.6)lxNowPlay(im);else lxNowIdle(5000)},ms)}
+['pointerdown','pointermove','pointerup','touchmove','wheel','scroll','keydown'].forEach(n=>addEventListener(n,e=>{
+  if(n==='pointerdown'&&e.target.closest){const im=e.target.closest('#lxnow .lxnimg');if(im)im.classList.remove('demo')}
+  lxNowIdle(5000)},{passive:true,capture:true}));
+lxNowIdle(5000);
+function lxNowDemo(im){if(lxNowSeen||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=0,used=false;
+  const io=new IntersectionObserver(E=>{clearTimeout(t);if(!E[E.length-1].isIntersecting)return;
+    t=setTimeout(()=>{if(lxNowSeen||used||!im.isConnected)return;lxNowPlay(im)},450)},{threshold:.6});
+  im.addEventListener('pointerdown',()=>{used=true;lxNowSeen=true;im.classList.remove('demo');io.disconnect();clearTimeout(t)},{once:true});io.observe(im)}
+function lxNowSwipe(){const im=document.querySelector('#lxnow .lxnimg');if(!im)return;lxNowDemo(im);let x0=0,y0=0,dx=0,on=false,id=0;
   im.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;on=true;x0=e.clientX;y0=e.clientY;dx=0;id=e.pointerId});
   im.addEventListener('pointermove',e=>{if(!on||e.pointerId!==id)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dx)<12){return}
     if(Math.abs(dx)>8&&!im.hasPointerCapture(id))im.setPointerCapture(id);im.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`;im.style.setProperty('--yes',Math.max(0,Math.min(1,dx/90)));im.style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)))});
@@ -350,6 +370,7 @@ function lxResetFrom(){LX=Object.assign(lxD0(),{x:LX.x,y:LX.y});const q=$('lxq')
 /* onglets internes : pendant le séjour « Maintenant », sinon « Explorer » ; le dernier choix est gardé pendant la session */
 function lxTabDef(){const v=sessionStorage.getItem('gwada.lxtab');return v==='now'||v==='exp'?v:(todayId()?'now':'exp')}
 function lxTab(t,keep){if(keep)sessionStorage.setItem('gwada.lxtab',t);const n=t==='now';
+  if(n&&$('lxpnow').hidden){lxNowSeen=false;const im=document.querySelector('#lxnow .lxnimg');if(im)lxNowDemo(im)}
   $('lxpnow').hidden=!n;$('lxpexp').hidden=n;$('lxtabnow').setAttribute('aria-selected',n);$('lxtabexp').setAttribute('aria-selected',!n);
   $('lxtabnow').tabIndex=n?0:-1;$('lxtabexp').tabIndex=n?-1:0}
 function lxAroundBar(){const el=$('lxar');if(!el)return;const B=lxHome();
@@ -376,7 +397,7 @@ renderBan=function(){};
 {const V=$('v-lieux');let qT=0;
   V.addEventListener('click',e=>{const o=e.target.closest('[data-lxo]');if(o){openSheet(+o.dataset.lxo);return}
     const a=e.target.closest('[data-lxadd]');if(a){const id=+a.dataset.lxadd,tg=lxTarget();addTo(id,tg);return}
-    if(e.target.closest('#lxnext')){lxNowK++;lxNow();lxNowSwipe();lxAlt();return}
+
     const ar=e.target.closest('[data-ar]');if(ar){if(ar.dataset.ar==='me'){if(lxGeo&&lxAround!=='me'){lxGeoMsg='';lxSetAround('me')}else lxAskGeo()}else{lxGeoMsg='';lxSetAround('home')}return}
     const tb=e.target.closest('[data-lxt]');if(tb){lxTab(tb.dataset.lxt,1);return}
     if(e.target.closest('#lxsrb')){const sr=$('lxsr'),o=sr.hidden;sr.hidden=!o;$('lxsrb').setAttribute('aria-expanded',o);if(o){lxTab('exp',1);$('lxq').focus()}else if(LX.s){LX.s='';$('lxq').value='';lxSave();lxRender()}return}
