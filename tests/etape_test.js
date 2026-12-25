@@ -1,0 +1,12 @@
+/* programme : étapes et trajets allégés */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),err=[],S=process.argv[2],W=[];
+await Promise.all([[390,0,0],[390,'2027-01-11',1],[320,'2027-01-11',1],[820,0,1]].map(async([w,date,home])=>{const p=await b.newPage({viewport:{width:w,height:1000}}),n=w+(date?'d':'')+(home?'h':'');p.setDefaultTimeout(8000);p.on('pageerror',e=>err.push(n+' '+e.message));
+await p.goto('file://'+require('path').resolve(__dirname,'../app/_t.html')+'#programme');await p.waitForTimeout(600);await p.click('#pinvfast');await p.waitForTimeout(300);
+await p.evaluate(([d,h])=>__t(`(()=>{if(${JSON.stringify(d)})plan.date=${JSON.stringify(d)};if(${h})setBase(plan.days[0],{n:'Le Gosier',lab:'Mon logement au Gosier',lat:16.206,lon:-61.492});plan.days.forEach(x=>pgGo(x.id))})()`),[date||'',home]);
+for(const id of await p.evaluate(()=>__t('plan.days.map(d=>d.id)'))){await p.evaluate(i=>__t(`pgGo('${i}')`),id);await p.waitForTimeout(60);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+const r=await p.evaluate(()=>{const V=[...document.querySelectorAll('.pgc')].map(c=>({why:(c.querySelector('.pgwhy')||{}).textContent||'',t:c.innerText,cat:c.querySelector('.pgcat').textContent}));
+ const L=[...document.querySelectorAll('#dlist .leg')].filter(l=>!l.matches('.pause,.wait')).map(l=>{const s=l.querySelector('span');return {t:s.innerText,h:Math.round(s.getBoundingClientRect().height),i:!!l.querySelector('.pgtip'),n:l.querySelector('.fi')?1:0}});return {V,L,sw:document.documentElement.scrollWidth-innerWidth}});
+r.V.forEach(v=>{if(/coup de cœur|Plages et mer|Randos et nature|Saveurs|Culture et soirées|pour un duo|\[/i.test(v.why))err.push(n+id+' '+v.why);W.push(v.why);if(!date&&/Fermé /.test(v.t))err.push(n+id+' fermeture générale sur la photo')});
+r.L.forEach(l=>{if(l.h>24)err.push(n+id+' trajet sur plusieurs lignes : '+l.t+' '+l.h)});if(r.sw>0)err.push(n+id+' déborde');
+if(S&&['J2','J3','J5','J8','J12','J14'].includes(id)&&w===390){if(id==='J2'){const t=await p.$('#dlist .pgtip');if(t){await t.click();if(!await p.$('#dlist .pgtipt'))err.push('détail fermé')}}await p.evaluate(()=>{document.querySelectorAll('nav').forEach(x=>x.style.display='none')});await p.waitForTimeout(400);await(await p.$('#dlist')).screenshot({path:`${S}/et_${n}${id}.png`})}}}));
+if(S)console.log([...new Set(W)].slice(0,40).join('\n'));console.log(err.length?'ERREURS '+[...new Set(err)].join(' | '):'étapes : tout est bon');await b.close()})()

@@ -587,7 +587,6 @@ rep("x.p.cat==='soiree'&&!x.s.mom&&x.st<1080)", "x.p.cat==='soiree'&&!dayBar(x.p
 rep("$('ddate').addEventListener('change',e=>{plan.date=e.target.value||null;savePlan();renderDay()});", "$('ddate').addEventListener('change',e=>setDate(e.target.value));")
 rep("$('dbase').innerHTML=staleBox()+mixBox(d)+", "$('dbase').innerHTML=hoDateBox()+staleBox()+mixBox(d)+")
 rep("bindBase(d);bindStale();bindMix(d);", "bindBase(d);bindStale();bindMix(d);{const b=$('hodate');if(b)b.onclick=()=>pedSheet('date')}")
-rep("</span></span>`:''}${d.auto?`<span class=\"pgwhy\">", "</span></span>`:''}${hoUnk(p)||(!plan.date&&hoDaysTxt(p))?`<span class=\"pgmeta\"><span class=\"pghu\">${pgi('time')}${hoUnk(p)?(CT[p.id]?.tel?.length?'Horaires non trouvés : appelle avant':'Horaires non trouvés : renseigne-toi avant'):esc(hoDaysTxt(p))}</span></span>`:''}${d.auto?`<span class=\"pgwhy\">")
 # ajouts et déplacements à la main
 rep("  d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}\n/* un lieu", "  return hoPut({id,d:null,lock:true},d)}\n/* un lieu")
 rep("const r=st.splice(k,1)[0];delete r.mom;delete r.km;delete r.force;momClean(d);r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}", "const r={...st[k],lock:true};delete r.mom;delete r.km;delete r.force;hoPut(r,o,d);return}")

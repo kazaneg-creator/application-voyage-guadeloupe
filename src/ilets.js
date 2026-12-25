@@ -25,20 +25,20 @@ function dayPath(T){const out=[];if(T.H)out.push(T.H);T.L.forEach(x=>{if(!x.p.la
   const back=[];if(T.back&&(T.He||T.H)&&out.length){const lp=T.L.filter(x=>x.p.lat).pop();if(lp){back.push(lp.p);if(T.back.arr)back.push(T.back.arr);if(T.back.port)back.push(T.back.port);if(T.back.port2)back.push(T.back.port2);back.push(T.He||T.H)}}
   return {go:out,back}}
 /* lignes de la frise pour un îlet */
-function embRows(lg,a,b){const cr=(p,isl,dir)=>`<div class="leg">${pgi('boat')}<span>Traversée ${dir} ${esc(isl.nom)} · ${esc(p.xt)}</span></div>`,
-  rd=(from,to,via)=>`<div class="leg">${pgi('car')}<span>≈ ${dur(lg.road.min)} de route · ${lg.road.km} km ${from===via?'depuis':'jusqu\'à'} : ${esc(via.nom)}</span><a href="${legUrl(from,to)}" target="_blank" rel="noopener">trajet</a></div>`;
-  const ga=p=>p===EMBS.gos?`<div class="leg pt arr">${pgi('boat')}<span><b>Arrivée : ponton de l'îlet du Gosier</b>, puis à pied</span></div>`:''; /* ponton : OpenStreetMap (16.20032, -61.49184) */
+function embRows(lg,a,b){const cr=(p,isl,dir)=>`<div class="leg">${pgi('boat')}<span>Traversée ${dir==='vers'?'aller':'retour'}</span>${legTip((dir==='vers'?'Vers : ':'Depuis : ')+isl.nom+' · '+p.xt)}</div>`,
+  rd=(from,to,via)=>`<div class="leg">${pgi('car')}<span>≈ ${dur(lg.road.min)} · ${lg.road.km} km</span>${legTip((from===via?'Depuis : ':'Jusqu\'à : ')+via.nom)}<a href="${legUrl(from,to)}" target="_blank" rel="noopener">trajet</a></div>`;
+  const ga=p=>p===EMBS.gos?`<div class="leg pt arr">${pgi('boat')}<span><b>Arrivée au ponton</b></span>${legTip('Ponton de l\'îlet du Gosier, puis à pied.')}</div>`:''; /* ponton : OpenStreetMap (16.20032, -61.49184) */
   if(lg.emb==='to')return rd(a,lg.port,lg.port)+cr(lg.port,b,'vers')+ga(lg.port);
   if(lg.emb==='from')return cr(lg.port,a,'depuis')+rd(lg.port,b,lg.port);
   return cr(lg.port,a,'depuis')+rd(lg.port,lg.port2,lg.port)+cr(lg.port2,b,'vers')+ga(lg.port2)}
 
 /* frise : port de départ, traversée, arrivée au port de l'île, route sur l'île (23/12/2026) */
 function portRows(lg,a,b,t0,back){const isl={S:'Les Saintes',D:'La Désirade',M:'Marie-Galante'}[lg.arr.z]||"l'île";
-  const row=(ic,tx,u)=>`<div class="leg pt">${pgi(ic)}<span>${tx}</span>${u?`<a href="${u}" target="_blank" rel="noopener">trajet</a>`:''}</div>`;
-  const rd=(r,from,to,lab)=>row(r.t==='pied'?'walk':'car',(r.t==='pied'?'À pied, quelques minutes':'≈ '+dur(r.min)+' de route · '+r.km+' km')+' '+lab,legUrl(from,to));
+  const row=(ic,tx,u,tip)=>`<div class="leg pt">${pgi(ic)}<span>${tx}</span>${tip?legTip(tip):''}${u?`<a href="${u}" target="_blank" rel="noopener">trajet</a>`:''}</div>`;
+  const rd=(r,from,to,lab)=>row(r.t==='pied'?'walk':'car',(r.t==='pied'?'À pied':'≈ '+dur(r.min)+' · '+r.km+' km'),legUrl(from,to),lab);
   const P1=back?lg.arr:lg.port,P2=back?lg.port:lg.arr,rA=back?lg.road2:lg.road,rB=back?lg.road:lg.road2,tDep=t0+rA.min+lg.wait,tArr=tDep+lg.cross;
-  return rd(rA,a,P1,"jusqu'à : "+esc(P1.nom))
-   +row('time',`Attente et embarquement ≈ ${lg.wait} min`)
-   +row('boat',`<b>${hm(tDep)}</b> Bateau ${back?'depuis':'vers'} ${isl} · traversée ≈ ${dur(lg.cross)} · horaires à vérifier [À VÉRIFIER]`)
-   +`<div class="leg pt arr">${pgi('boat')}<span><b>${hm(tArr)} Arrivée : ${esc(P2.nom)}</b></span></div>`
-   +rd(rB,P2,b,back?'jusqu\'au logement':'jusqu\'à l\'étape')}
+  return rd(rA,a,P1,"Jusqu'à : "+P1.nom)
+   +row('time',`Embarquement ≈ ${lg.wait} min`,'','Attente au port comprise.')
+   +row('boat',`<b>${hm(tDep)}</b> Bateau · ≈ ${dur(lg.cross)}`,'',`${back?'Depuis':'Vers'} ${isl}. Horaires à vérifier auprès de la compagnie.`)
+   +`<div class="leg pt arr">${pgi('boat')}<span><b>${hm(tArr)} Arrivée au port</b></span>${legTip(P2.nom)}</div>`
+   +rd(rB,P2,b,back?'Jusqu\'au logement.':'Jusqu\'à l\'étape.')}
