@@ -74,18 +74,21 @@ function fBar(p){const dj=daysOf(p.id),isF=fav.has(p.id),dn=isDone(p.id);
 function fDayMenu(ids,anchor){const m=$('fdm');if(!m.hidden){m.hidden=true;return}
   m.innerHTML=`<p>Ajouter au programme</p>${plan.days.map(d=>{const has=ids.every(id=>d.steps.some(s=>s.id===id));return `<button type="button" role="menuitem" data-fd="${d.id}"${has?' aria-checked="true"':''}><b>${dayLabel(d)}</b><span>${has?'déjà prévu':d.steps.length+' étape'+(d.steps.length>1?'s':'')}</span></button>`}).join('')}`;
   m.hidden=false;m.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{let ask=0;ids.forEach(id=>{if(!ask&&addTo(id,b.dataset.fd)==='ask')ask=1});m.hidden=true;if(!ask)openSheet(fList[fIdx],1)})}
-/* plusieurs photos : elles défilent toutes seules, points et pause (25/12/2026, choix de l'utilisateur) ; le doigt, lui, change toujours de lieu */
-let fCT=0,fCP=false,fCI=[0,0];const FCS=4500;
+/* aucune phrase sur les photos (25/12/2026, choix de l'utilisateur) : seulement la pastille « IA » si l'image est générée ;
+   un auteur à citer (licence libre) l'est en bas de la fiche */
+heroOf=function(p){const im=IMG[p.id];return im?`<img class="art" src="${im[0][0]}" alt="${esc(im[0][1])}"><i class="lxai" title="Image générée par IA"${/IA/.test(im[0][2])?'':' hidden'}>IA</i>`:illus(p)};
+function fCred(p){const L=(IMG[p.id]||[]).filter(x=>!/IA|transmise/.test(x[2]));return L.length?`<p class="fcap fcred">${L.length>1?'Photos du haut':'Photo du haut'} : ${L.map(x=>esc(x[1].replace(/^Photo : /,''))+', '+esc(x[2])).join(' ; ')}.</p>`:''}
+/* plusieurs photos : elles défilent toutes seules (25/12/2026, choix de l'utilisateur) ; pas de bouton ; le doigt, lui, change toujours de lieu.
+   Réglage « Réduire les animations » de l'appareil : le carrousel reste à l'arrêt. */
+let fCT=0,fCI=[0,0];const FCS=4500;
 function fCar(d,p){clearInterval(fCT);const L=IMG[p.id],h=d.querySelector('.fhero');if(!L||L.length<2){fCI=[p.id,0];return}
-  const n=L.length,bd=h.querySelector('.badge'),im=[h.querySelector('img.art')];let k=fCI[0]===p.id?fCI[1]:0,stop=fCP||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const n=L.length,ia=h.querySelector('.lxai'),im=[h.querySelector('img.art')];let k=fCI[0]===p.id?fCI[1]:0;
   h.classList.add('fcar');L.slice(1).forEach(x=>{const a=new Image();a.className='art';a.alt=x[1];a.decoding='async';a.src=x[0];im[im.length-1].after(a);im.push(a)});
-  h.insertAdjacentHTML('beforeend',`<div class="fdots"><span aria-hidden="true">${'<i></i>'.repeat(n)}</span><button type="button" id="fcpa"></button></div>`);
-  const pa=$('fcpa'),pts=[...h.querySelectorAll('.fdots i')],
-    voir=()=>{fCI=[p.id,k];im.forEach((a,i)=>{a.classList.toggle('on',i===k);a.setAttribute('aria-hidden',i!==k)});pts.forEach((x,i)=>x.classList.toggle('on',i===k));bd.innerHTML=`<b>${k+1} / ${n}</b> · ${esc(L[k][2])}`},
-    but=()=>{pa.innerHTML=stop?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>';pa.setAttribute('aria-label',stop?'Faire défiler les photos':'Mettre les photos en pause')},
-    va=()=>{clearInterval(fCT);if(!stop)fCT=setInterval(()=>{if(!pa.isConnected||!d.open){clearInterval(fCT);return}if(document.hidden)return;const j=(k+1)%n;if(!im[j].complete)return;k=j;voir()},FCS)};
-  pa.onclick=e=>{e.stopPropagation();fCP=stop=!stop;but();if(!stop){k=(k+1)%n;voir()}va()};
-  voir();but();va()}
+  h.insertAdjacentHTML('beforeend',`<div class="fdots" aria-hidden="true">${'<i></i>'.repeat(n)}</div>`);
+  const pts=[...h.querySelectorAll('.fdots i')],
+    voir=()=>{fCI=[p.id,k];im.forEach((a,i)=>{a.classList.toggle('on',i===k);a.setAttribute('aria-hidden',i!==k)});pts.forEach((x,i)=>x.classList.toggle('on',i===k));ia.hidden=!/IA/.test(L[k][2])};
+  voir();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  fCT=setInterval(()=>{if(!h.isConnected||!d.open){clearInterval(fCT);return}if(document.hidden)return;const j=(k+1)%n;if(!im[j].complete)return;k=j;voir()},FCS)}
 openSheet=function(id,keep){
   const p=P.find(x=>x.id===id);if(!p)return;const d=$('sheet');
   if(!keep||!fList.includes(id)){fList=fListFrom(id)}fIdx=fList.indexOf(id);
@@ -106,6 +109,7 @@ openSheet=function(id,keep){
     ${fPhotos(p)}
     ${fCombo(p)}
     ${p.url||p.alt?`<div class="flinks">${p.url?`<a class="btn sea" href="${esc(p.url)}" target="_blank" rel="noopener">Découvrir le lieu</a>`:''}${p.alt?`<a class="btn" href="${esc(p.alt)}" target="_blank" rel="noopener">Une autre source</a>`:''}</div>`:''}
+    ${fCred(p)}
    </div></div>${fBar(p)}`;
   const sc=$('fsc');
   $('sx').onclick=()=>d.close();

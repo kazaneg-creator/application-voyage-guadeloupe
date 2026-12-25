@@ -54,7 +54,7 @@ function banPick(){const sc=p=>avg(webR(p))||p.note||0,has=p=>!!IMG[p.id];
 function renderBan(){const el=$('lban');if(!el)return;const key=lisl+'|'+P.length;if(key===bKey)return;bKey=key;BAN=banPick();bIdx=0;clearInterval(bTimer);
   if(!BAN.length){el.innerHTML='';return}
   const t=lisl||'Toutes les îles',n=lisl?P.filter(p=>p.ile===lisl).length:P.length;
-  el.innerHTML=`<div class="lban" id="lbanr" aria-roledescription="carrousel" aria-label="Photos : ${esc(t)}">${BAN.map((p,k)=>`<figure class="hs${k?'':' on'}" data-k="${k}"><img src="${IMG[p.id][0][0]}" alt="${esc(IMG[p.id][0][1])}" ${k?'loading="lazy"':''} decoding="async"></figure>`).join('')}<span class="badge" id="lbbadge"></span>
+  el.innerHTML=`<div class="lban" id="lbanr" aria-roledescription="carrousel" aria-label="Photos : ${esc(t)}">${BAN.map((p,k)=>`<figure class="hs${k?'':' on'}" data-k="${k}"><img src="${IMG[p.id][0][0]}" alt="${esc(IMG[p.id][0][1])}" ${k?'loading="lazy"':''} decoding="async"></figure>`).join('')}<i class="lxai" id="lbbadge" title="Image générée par IA">IA</i>
    <div class="lbov"><h2>${esc(t)}</h2><p>${n} lieux</p><div class="lbfoot"><button class="hcap" id="lbcap"></button><div class="hdots">${BAN.map((p,k)=>`<button aria-label="Photo ${k+1} sur ${BAN.length}" aria-selected="${!k}" data-k="${k}"></button>`).join('')}</div></div></div></div>`;
   const r=$('lbanr');r.querySelectorAll('.hdots button').forEach(b=>b.onclick=()=>{bShow(+b.dataset.k);bPlay()});
   $('lbcap').onclick=()=>openSheet(BAN[bIdx].id);
@@ -63,7 +63,7 @@ function renderBan(){const el=$('lban');if(!el)return;const key=lisl+'|'+P.lengt
 function bShow(k){const r=$('lbanr');if(!r||!BAN.length)return;bIdx=(k+BAN.length)%BAN.length;
   r.querySelectorAll('.hs').forEach(f=>f.classList.toggle('on',+f.dataset.k===bIdx));
   r.querySelectorAll('.hdots button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.k===bIdx));
-  const p=BAN[bIdx];$('lbcap').innerHTML=`${esc(p.nom)}${lisl?'':' · '+esc(p.ile)} <span aria-hidden="true">›</span>`;$('lbbadge').textContent=IMG[p.id][0][2]}
+  const p=BAN[bIdx];$('lbcap').innerHTML=`${esc(p.nom)}${lisl?'':' · '+esc(p.ile)} <span aria-hidden="true">›</span>`;$('lbbadge').hidden=!/IA/.test(IMG[p.id][0][2])}
 function bPlay(){clearInterval(bTimer);if(BAN.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;bTimer=setInterval(()=>{if(!document.hidden&&document.body.dataset.v==='lieux')bShow(bIdx+1)},6000)}
 
 /* ---------- en-tête de Lieux simplifié : profil repliable, favoris et tri en icônes ---------- */

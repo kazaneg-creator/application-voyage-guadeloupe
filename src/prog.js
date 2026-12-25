@@ -91,7 +91,7 @@ function whyLine(p,d,x){const k=kindOf(dIdx(d)),w=prefs.interets||DEF.interets,g
   if(H&&H.cat==='home'&&!H.virt&&p.lat){const t=tmin(H,p);o.push(t<=5?'à côté du logement':'≈ '+dur(t)+' du logement')}
   return o.join(' · ')}
 renderDay=function(){
-  {const np=!profDone();$('v-programme').classList.toggle('noprof',np);if(np){$('pinv').innerHTML=`<div class="pgiv"><div class="pgivi"><img src="img/h/26.jpg" alt=""><span class="pgcr">Image générée par IA</span></div>
+  {const np=!profDone();$('v-programme').classList.toggle('noprof',np);if(np){$('pinv').innerHTML=`<div class="pgiv"><div class="pgivi"><img src="img/h/26.jpg" alt=""><i class="lxai" title="Image générée par IA">IA</i></div>
     <div class="pgivb"><p class="stk">Ton programme</p><h2>Ton programme t'attend</h2><p>Réponds à 6 petites questions, en une minute, et le carnet construit un programme jour par jour à ta mesure : tes envies, ton rythme, ton logement, la durée du séjour.</p>
     <button type="button" class="btn go" id="pinvgo">Faire mon profil</button><button type="button" class="pglink" id="pinvfast">Pas le temps ? Programme avec les choix recommandés ★</button></div></div>`;
     $('pinvgo').onclick=()=>location.hash='profil';$('pinvfast').onclick=()=>{stSave();renderDay();scrollTo(0,0);toast('Programme calculé avec les choix recommandés ★ · modifiable dans Profil')};return}}
@@ -101,7 +101,7 @@ renderDay=function(){
   $('nbjh').textContent=N;$('nadr').textContent=P.length+' adresses';
   /* page de garde du jour */
   const im=main&&IMG[main.id],CI=CISL.find(c=>c[1]===(isl[0]===ILETS?'Basse-Terre':isl[0]));
-  $('dhimg').innerHTML=im?`<img src="${im[0][0]}" alt="${esc(im[0][1])}"><span class="pgcr">${esc(im[0][2])}</span>`:CI?`<img src="${CI[2]}" alt="">`:'';
+  $('dhimg').innerHTML=im?`<img src="${im[0][0]}" alt="${esc(im[0][1])}">${/IA/.test(im[0][2])?'<i class="lxai" title="Image générée par IA">IA</i>':''}`:CI?`<img src="${CI[2]}" alt="">`:'';
   $('dhimg').className='pgimg'+(pgGo.dir>0?' fr':pgGo.dir<0?' fl':'');pgGo.dir=0;
   $('dnum').innerHTML=`<span>${dayLabel(d)} <small>/ ${N}</small></span>${plan.date?`<em>${esc(dateOf(d))}</em>`:''}${pgi('down')}`;
   $('dprev').disabled=!i;$('dnext').disabled=i>=N-1;$('dtoday').hidden=!tid||tid===d.id;

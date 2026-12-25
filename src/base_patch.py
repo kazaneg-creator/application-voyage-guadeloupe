@@ -541,7 +541,7 @@ rep("return {L,end:t,actEnd,visit,road,boat,H,back}}", "return {L,end:t,actEnd,v
 import re as _re
 _m=_re.search(r'<header>\n <div class="top">.*?</header>',S,_re.S);assert _m
 _btn=_re.search(r'<button class="rainbtn" id="rain" aria-pressed="false">(<svg.*?</svg>)',_m.group(0),_re.S).group(1)
-S=S[:_m.start()]+'<header class="hpc">\n <span class="hpcr">Image générée par IA</span>\n <div class="top"><div class="hpct"><span class="hpck">Carnet de route</span><h1>Bienvenue en Gwada !</h1><p id="hmsg">5 îles à découvrir</p><span hidden><span id="nadr"></span><span id="nbjh">15</span></span></div><button class="rainbtn" id="rain" aria-pressed="false" aria-label="Il pleut : lieux à l\'abri en premier" title="Il pleut">'+_btn+'</button></div>\n <div class="madras" aria-hidden="true"></div>\n</header>'+S[_m.end():]
+S=S[:_m.start()]+'<header class="hpc">\n <span class="hpcr" title="Image générée par IA">IA</span>\n <div class="top"><div class="hpct"><span class="hpck">Carnet de route</span><h1>Bienvenue en Gwada !</h1><p id="hmsg">5 îles à découvrir</p><span hidden><span id="nadr"></span><span id="nbjh">15</span></span></div><button class="rainbtn" id="rain" aria-pressed="false" aria-label="Il pleut : lieux à l\'abri en premier" title="Il pleut">'+_btn+'</button></div>\n <div class="madras" aria-hidden="true"></div>\n</header>'+S[_m.end():]
 rep("/* ---------- routage ---------- */", open(SP + 'entete.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'entete.css').read() + "</style>")
 # ---- « N min de route » affiché : compte aussi la route jusqu'à l'embarcadère (23/12/2026) ; T.road (planning) ne change pas ----
