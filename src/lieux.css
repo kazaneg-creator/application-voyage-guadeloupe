@@ -358,33 +358,39 @@
 .lxopt:hover{background:light-dark(rgba(7,94,104,.07),rgba(255,255,255,.06))}
 .lxopt[aria-checked=true]{background:light-dark(rgba(7,94,104,.1),rgba(127,216,207,.12))}
 .lxopt>svg{width:20px;height:20px;fill:none;stroke:var(--c,var(--sea));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lxck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;background:var(--card,#fff)}
-.lxopt[aria-checked=true] .lxck{background:var(--sea);border-color:var(--sea)}
-.lxck svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .lxopt:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
 /* Type en cartes photo (24/12/2026) */
 .lxtyh{margin:2px 6px 10px;color:var(--ink)}.lxtyh b{display:block;font-size:28px;line-height:1.05}.lxtyh small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
-#lxtype [role=menu]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#lxtype .lxty{position:relative;display:block;height:136px;padding:0;border-radius:18px;overflow:hidden;isolation:isolate;background:#0d3b40;color:#fff;transition:transform .2s,box-shadow .2s}
-#lxtype .lxty>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:filter .2s,transform .4s}
-#lxtype .lxty::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,30,34,.08) 25%,rgba(6,30,34,.86))}
-#lxtype .lxty:hover>img{transform:scale(1.05)}#lxtype .lxty:active{transform:scale(.97)}
+:is(#lxtype,#lxmine) [role=menu]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:is(#lxtype,#lxmine) .lxty{position:relative;display:block;height:136px;padding:0;border-radius:18px;overflow:hidden;isolation:isolate;background:#0d3b40;color:#fff;transition:transform .2s,box-shadow .2s}
+:is(#lxtype,#lxmine) .lxty>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:filter .2s,transform .4s}
+:is(#lxtype,#lxmine) .lxty::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,30,34,.08) 25%,rgba(6,30,34,.86))}
+:is(#lxtype,#lxmine) .lxty:hover>img{transform:scale(1.05)}:is(#lxtype,#lxmine) .lxty:active{transform:scale(.97)}
 .lxtyi{position:absolute;left:10px;top:10px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fffdf8;color:var(--c)}
 .lxtyi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lxtyt{position:absolute;left:12px;right:10px;bottom:10px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .lxtyt b{display:block;font-size:25px;line-height:1;color:#fff}.lxtyt small{display:block;margin-top:3px;font:600 12.5px/1.25 Inter,sans-serif;color:#f1f6f5}
-#lxtype .lxty .lxai{position:absolute;top:8px;right:8px;bottom:auto;left:auto;height:auto}
+:is(#lxtype,#lxmine) .lxty .lxai{position:absolute;top:8px;right:8px;bottom:auto;left:auto;height:auto}
 .lxtys{position:absolute;right:12px;top:34px;padding:2px 10px;border:2.5px solid var(--hib);border-radius:6px;background:rgba(255,253,248,.94);color:#b72c4b;font:800 13px Outfit,sans-serif;transform:rotate(-9deg);animation:lxtys .28s cubic-bezier(.3,1.5,.5,1)}
 @keyframes lxtys{from{opacity:0;transform:rotate(-9deg) scale(1.7)}}
-#lxtype .lxty[aria-checked=true]{box-shadow:0 0 0 3px var(--sun)}
-#lxtype [role=menu]:has([aria-checked=true]) [aria-checked=false]>img{filter:saturate(.45)}
-#lxtype .lxty:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
-@media (min-width:720px){#lxtype [role=menu]{grid-template-columns:repeat(4,minmax(0,1fr))}#lxtype .lxty{height:170px}}
+:is(#lxtype,#lxmine) .lxty[aria-checked=true]{box-shadow:0 0 0 3px var(--sun)}
+:is(#lxtype,#lxmine) [role=menu]:has([aria-checked=true]) [aria-checked=false]>img{filter:saturate(.45)}
+:is(#lxtype,#lxmine) .lxty:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+@media (min-width:720px){:is(#lxtype,#lxmine) [role=menu]{grid-template-columns:repeat(4,minmax(0,1fr))}:is(#lxtype,#lxmine) .lxty{height:170px}}
 /* téléphone : titre au-dessus puis 2 cartes par ligne (25/12/2026) */
 .lxtyh .court{display:none}
-@media (max-width:719px){#lxtype:not([hidden]){display:block}#lxtype .lxty{height:150px}.lxtyt b{font-size:24px}.lxtyh .long{display:none}.lxtyh .court{display:block}}
+@media (max-width:719px){:is(#lxtype,#lxmine):not([hidden]){display:block}:is(#lxtype,#lxmine) .lxty{height:150px}.lxtyt b{font-size:24px}.lxtyh .long{display:none}.lxtyh .court{display:block}}
 @media (prefers-reduced-motion:reduce){.lxtys{animation:none}}
-.lxoptn{margin:6px 12px 4px;font-size:13px;color:var(--mute)}
+/* Mes lieux en cartes photo (25/12/2026) */
+.lxmo{position:absolute;inset:0;z-index:-2;display:grid;gap:2px}.lxmo img{width:100%;height:100%;min-height:0;min-width:0;object-fit:cover;display:block}
+.lxmo.n2,.lxmo.n3,.lxmo.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.lxmo.n3,.lxmo.n4{grid-template-rows:repeat(2,minmax(0,1fr))}.lxmo.n3 img:first-child{grid-row:span 2}
+.lxmn{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 10px;border-radius:19px;background:#fffdf8;color:var(--c);font:800 18px Outfit,sans-serif}
+.lxmn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.m-fav .lxmn svg{fill:currentColor}
+.lxmp{display:block;height:9px;margin:9px 2px 3px 0;border-radius:9px;background:rgba(255,253,248,.45);overflow:hidden}.lxmp i{display:block;height:100%;border-radius:9px;background:var(--sun)}
+.lxmy:disabled{cursor:default}.lxmy:disabled .lxmo{filter:saturate(.3)}
+:is(#lxtype,#lxmine) .lxmy.lxm0{grid-column:1/-1}.lxmb{display:inline-flex;align-items:center;gap:7px;min-height:38px;margin-top:9px;padding:0 15px;border-radius:99px;background:#fffdf8;color:#b72c4b;font:700 14px Inter,sans-serif;text-shadow:none}.lxmb svg{width:17px;height:17px;fill:currentColor}
+@media (min-width:720px){#lxmine [role=menu]{grid-template-columns:repeat(3,minmax(0,1fr))}#lxmine .lxmy.lxm0{grid-column:auto}}
+@media (max-width:719px){:is(#lxtype,#lxmine) .lxmy.m-faits{grid-column:1/-1;height:118px}#lxmine .lxm0~.lxmy.m-faits{grid-column:auto;height:150px}}
 /* boussole rose des vents (22/12/2026) */
 .lxdrw .lxdial{touch-action:auto}.lxdial svg#lxdsvg{width:min(84vw,340px);cursor:default;touch-action:auto}
 .lxring0{fill:light-dark(#f4e3bd,#3a3326);stroke:light-dark(#c9a45c,#8c7444);stroke-width:2}
