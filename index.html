@@ -1175,30 +1175,39 @@ dialog.fiche[open]{display:flex}
 .lxopt:hover{background:rgba(7,94,104,.07);background:light-dark(rgba(7,94,104,.07),rgba(255,255,255,.06))}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .lxopt:hover{background:rgba(255,255,255,.06)}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .lxopt:hover{background:rgba(255,255,255,.06)}}}
 .lxopt[aria-checked=true]{background:rgba(7,94,104,.1);background:light-dark(rgba(7,94,104,.1),rgba(127,216,207,.12))}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .lxopt[aria-checked=true]{background:rgba(127,216,207,.12)}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .lxopt[aria-checked=true]{background:rgba(127,216,207,.12)}}}
 .lxopt>svg{width:20px;height:20px;fill:none;stroke:var(--c,var(--sea));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lxck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;background:var(--card,#fff)}
-.lxopt[aria-checked=true] .lxck{background:var(--sea);border-color:var(--sea)}
-.lxck svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .lxopt:focus-visible{outline:2px solid var(--sea);outline-offset:1px}
 /* Type en cartes photo (24/12/2026) */
 .lxtyh{margin:2px 6px 10px;color:var(--ink)}.lxtyh b{display:block;font-size:28px;line-height:1.05}.lxtyh small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
-#lxtype [role=menu]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#lxtype .lxty{position:relative;display:block;height:136px;padding:0;border-radius:18px;overflow:hidden;isolation:isolate;background:#0d3b40;color:#fff;transition:transform .2s,box-shadow .2s}
-#lxtype .lxty>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:filter .2s,transform .4s}
-#lxtype .lxty::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,30,34,.08) 25%,rgba(6,30,34,.86))}
-#lxtype .lxty:hover>img{transform:scale(1.05)}#lxtype .lxty:active{transform:scale(.97)}
+:is(#lxtype,#lxmine) [role=menu]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:is(#lxtype,#lxmine) .lxty{position:relative;display:block;height:136px;padding:0;border-radius:18px;overflow:hidden;isolation:isolate;background:#0d3b40;color:#fff;transition:transform .2s,box-shadow .2s}
+:is(#lxtype,#lxmine) .lxty>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:filter .2s,transform .4s}
+:is(#lxtype,#lxmine) .lxty::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,30,34,.08) 25%,rgba(6,30,34,.86))}
+:is(#lxtype,#lxmine) .lxty:hover>img{transform:scale(1.05)}:is(#lxtype,#lxmine) .lxty:active{transform:scale(.97)}
 .lxtyi{position:absolute;left:10px;top:10px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fffdf8;color:var(--c)}
 .lxtyi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lxtyt{position:absolute;left:12px;right:10px;bottom:10px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .lxtyt b{display:block;font-size:25px;line-height:1;color:#fff}.lxtyt small{display:block;margin-top:3px;font:600 12.5px/1.25 Inter,sans-serif;color:#f1f6f5}
-#lxtype .lxty .lxai{position:absolute;top:8px;right:8px;bottom:auto;left:auto;height:auto}
+:is(#lxtype,#lxmine) .lxty .lxai{position:absolute;top:8px;right:8px;bottom:auto;left:auto;height:auto}
 .lxtys{position:absolute;right:12px;top:34px;padding:2px 10px;border:2.5px solid var(--hib);border-radius:6px;background:rgba(255,253,248,.94);color:#b72c4b;font:800 13px Outfit,sans-serif;transform:rotate(-9deg);animation:lxtys .28s cubic-bezier(.3,1.5,.5,1)}
 @keyframes lxtys{from{opacity:0;transform:rotate(-9deg) scale(1.7)}}
-#lxtype .lxty[aria-checked=true]{box-shadow:0 0 0 3px var(--sun)}
-#lxtype [role=menu]:has([aria-checked=true]) [aria-checked=false]>img{filter:saturate(.45)}
-#lxtype .lxty:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
-@media (min-width:720px){#lxtype [role=menu]{grid-template-columns:repeat(4,minmax(0,1fr))}#lxtype .lxty{height:170px}}
+:is(#lxtype,#lxmine) .lxty[aria-checked=true]{box-shadow:0 0 0 3px var(--sun)}
+:is(#lxtype,#lxmine) [role=menu]:has([aria-checked=true]) [aria-checked=false]>img{filter:saturate(.45)}
+:is(#lxtype,#lxmine) .lxty:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+@media (min-width:720px){:is(#lxtype,#lxmine) [role=menu]{grid-template-columns:repeat(4,minmax(0,1fr))}:is(#lxtype,#lxmine) .lxty{height:170px}}
+/* téléphone : titre au-dessus puis 2 cartes par ligne (25/12/2026) */
+.lxtyh .court{display:none}
+@media (max-width:719px){:is(#lxtype,#lxmine):not([hidden]){display:block}:is(#lxtype,#lxmine) .lxty{height:150px}.lxtyt b{font-size:24px}.lxtyh .long{display:none}.lxtyh .court{display:block}}
 @media (prefers-reduced-motion:reduce){.lxtys{animation:none}}
-.lxoptn{margin:6px 12px 4px;font-size:13px;color:var(--mute)}
+/* Mes lieux en cartes photo (25/12/2026) */
+.lxmo{position:absolute;inset:0;z-index:-2;display:grid;gap:2px}.lxmo img{width:100%;height:100%;min-height:0;min-width:0;object-fit:cover;display:block}
+.lxmo.n2,.lxmo.n3,.lxmo.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.lxmo.n3,.lxmo.n4{grid-template-rows:repeat(2,minmax(0,1fr))}.lxmo.n3 img:first-child{grid-row:span 2}
+.lxmn{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 10px;border-radius:19px;background:#fffdf8;color:var(--c);font:800 18px Outfit,sans-serif}
+.lxmn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.m-fav .lxmn svg{fill:currentColor}
+.lxmp{display:block;height:9px;margin:9px 2px 3px 0;border-radius:9px;background:rgba(255,253,248,.45);overflow:hidden}.lxmp i{display:block;height:100%;border-radius:9px;background:var(--sun)}
+.lxmy:disabled{cursor:default}.lxmy:disabled .lxmo{filter:saturate(.3)}
+:is(#lxtype,#lxmine) .lxmy.lxm0{grid-column:1/-1}.lxmb{display:inline-flex;align-items:center;gap:7px;min-height:38px;margin-top:9px;padding:0 15px;border-radius:99px;background:#fffdf8;color:#b72c4b;font:700 14px Inter,sans-serif;text-shadow:none}.lxmb svg{width:17px;height:17px;fill:currentColor}
+@media (min-width:720px){#lxmine [role=menu]{grid-template-columns:repeat(3,minmax(0,1fr))}#lxmine .lxmy.lxm0{grid-column:auto}}
+@media (max-width:719px){:is(#lxtype,#lxmine) .lxmy.m-faits{grid-column:1/-1;height:118px}#lxmine .lxm0~.lxmy.m-faits{grid-column:auto;height:150px}}
 /* boussole rose des vents (22/12/2026) */
 .lxdrw .lxdial{touch-action:auto}.lxdial svg#lxdsvg{width:min(84vw,340px);cursor:default;touch-action:auto}
 .lxring0{fill:#f4e3bd;fill:light-dark(#f4e3bd,#3a3326);stroke:#c9a45c;stroke:light-dark(#c9a45c,#8c7444);stroke-width:2}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) .lxring0{fill:#3a3326;stroke:#8c7444}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) .lxring0{fill:#3a3326;stroke:#8c7444}}}
@@ -1218,7 +1227,9 @@ dialog.fiche[open]{display:flex}
 .c-n circle,.c-n svg{stroke:#3f8a3a}.c-e circle,.c-e svg{stroke:#3f7d34}.c-s circle,.c-s svg{stroke:#c56b2e}.c-w circle,.c-w svg{stroke:#1d8aa3}
 .c-n circle{stroke:#b5562f}.c-n svg{stroke:#b5562f}
 .lxcl{font:700 19px Caveat,cursive;fill:var(--ink2)}
-.lxpuck .pk0{fill:#1d2b36;stroke:url(#lxgold);stroke-width:3.5;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.lxpuck .pk0{fill:#1d2b36;stroke:url(#lxgold);stroke-width:3.5;filter:none}
+.lxpuck.drag,.lxpuck.drag .pkr{transition:none}
+.lxpuck:focus{outline:none}
 .lxpuck .pkr{transition:transform .25s ease}.lxpuck .pk1{fill:#fff8e1}.lxpuck .pk2{fill:url(#lxgold)}.lxpuck .pk3{fill:#D93A5B}
 .lxdbt{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
 .lxdice{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#F2B705;color:#1d2b36;font:700 15px Inter,sans-serif;cursor:pointer;box-shadow:0 3px 0 #c99400}
@@ -3507,9 +3518,10 @@ const LXSV={
   abri:'<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v7a2 2 0 0 0 4 0"/>',
   ouvert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   fav:'<path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/>',
-  afaire:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6"/>',
+  afaire:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  faits:'<path d="M5 13l4 4L19 7"/>',
   coeur:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'};
-const LXIC=[['mer','Plages et mer'],['rando','Randos et nature'],['gout','Saveurs'],['cult','Culture et soirées'],['gratuit','Gratuit'],['abri','À l\'abri'],['ouvert','Ouvert maintenant'],['fav','Mes favoris'],['afaire','Pas encore fait'],['coeur','Coups de cœur de l’auteur']];
+const LXIC=[['mer','Plages et mer'],['rando','Randos et nature'],['gout','Saveurs'],['cult','Culture et soirées'],['gratuit','Gratuit'],['abri','À l\'abri'],['ouvert','Ouvert maintenant'],['fav','Mes favoris'],['afaire','À découvrir'],['faits','Déjà faits'],['coeur','Coups de cœur de l’auteur']];
 const lxIcL=k=>(LXIC.find(x=>x[0]===k)||[k,k])[1];
 const lxSvg=(k,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${LXSV[k]||''}</svg>`;
 
@@ -3592,6 +3604,7 @@ function lxList(){const H=lxHome(),now=new Date(),R=[],ic=LX.ic,th=ic.filter(k=>
     if(ic.includes('ouvert')&&lxOpen(p,now)!==1)continue;
     if(ic.includes('fav')&&!fav.has(p.id))continue;
     if(ic.includes('afaire')&&isDone(p.id))continue;
+    if(ic.includes('faits')&&!isDone(p.id))continue;
     if(ic.includes('coeur')&&p.note!==5)continue;
     if(!lxIslOk(p))continue;
     if(cc&&(!p.lat||km(cc,p)>8))continue;
@@ -3618,8 +3631,8 @@ function lxBest(R){return LX.x==null?[]:R.slice(0,3).map(x=>x.p)}
 function lxPastHTML(R){return lxBest(R).map((p,k)=>{const a=lxAx(p),[x,y]=lxPt(a.jx,a.jy),im=IMG[p.id]?IMG[p.id][0][3]||IMG[p.id][0][0]:'';
   return `<g class="lxpast" style="--d:${k*60}ms" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="15" class="lxpr"/>${im?`<clipPath id="lxcp${k}"><circle r="13"/></clipPath><image href="${im}" x="-13" y="-13" width="26" height="26" preserveAspectRatio="xMidYMid slice" clip-path="url(#lxcp${k})"/>`:`<circle r="13" fill="${CG[grpOf(p.cat)][1]}"/>`}<text y="4" class="lxpn2">${k+1}</text><title>${esc(p.nom)}</title></g>`}).join('')}
 function lxPrevHTML(R){const B=lxBest(R);return B.length?`<p class="lxpvh">Ça colle le mieux</p><div class="lxpv">${B.map((p,k)=>`<button type="button" class="lxpvc" data-lxo="${p.id}"><span class="lxpvi">${thumb(p)}<b>${k+1}</b></span><span class="lxpvt">${esc(p.nom)}</span></button>`).join('')}</div>`:''}
-function lxDialLive(R){const g=$('lxpasts');if(g)g.innerHTML=lxPastHTML(R);const v=$('lxprev');if(v)v.innerHTML=lxPrevHTML(R)}
-function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set?lxPt(LX.x,LX.y):[150,150],ang=set?Math.atan2(LX.x,LX.y)*180/Math.PI:0;
+function lxDialLive(R){const g=$('lxpasts'),k=lxBest(R).map(p=>p.id).join();if(g&&g.dataset.k===k)return;if(g)g.dataset.k=k;if(g)g.innerHTML=lxPastHTML(R);const v=$('lxprev');if(v)v.innerHTML=lxPrevHTML(R)}
+function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set?lxPt(LX.x,LX.y):[150,150],ang=set?Math.atan2(LX.x,LX.y)*180/Math.PI:0;lxAng=ang;lxCTM=null;
   const dots=P.filter(p=>!p.na).map(p=>{const a=lxAx(p),[x,y]=lxPt(a.jx,a.jy),near=set&&Math.hypot(a.mt-LX.x,a.fa-LX.y)<.42;
     return `<circle data-id="${p.id}" class="lxdot${ok.has(p.id)?' on':''}${near&&ok.has(p.id)?' nr':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${near?3.4:2.2}"><title>${esc(p.nom)}</title></circle>`}).join('');
   const star=(r1,r2,n,rot)=>{let d='';for(let k=0;k<n*2;k++){const r=k%2?r2:r1,t=(k*180/n+rot-90)*Math.PI/180;d+=(k?'L':'M')+(150+r*Math.cos(t)).toFixed(1)+' '+(150+r*Math.sin(t)).toFixed(1)}return d+'Z'};
@@ -3630,6 +3643,7 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
    <defs><radialGradient id="lxgc" cx="50%" cy="50%" r="50%"><stop offset=".15" stop-color="#fffdf6"/><stop offset=".75" stop-color="#fffdf6" stop-opacity="0"/></radialGradient>
     <filter id="lxwc"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
     <clipPath id="lxdisc"><circle cx="150" cy="150" r="124"/></clipPath>
+    <radialGradient id="lxomb"><stop offset=".62" stop-opacity=".42"/><stop offset="1" stop-opacity="0"/></radialGradient>
     <linearGradient id="lxgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a100"/></linearGradient></defs>
    ${bg?`<image class="lxbgi" href="${bg}" x="-24" y="-24" width="348" height="348" preserveAspectRatio="none" pointer-events="none"/>`:`<circle cx="150" cy="150" r="146" class="lxring0"/><circle cx="150" cy="150" r="137" class="lxring1"/>
    <path d="${ticks}" class="lxtick"/>`}
@@ -3639,9 +3653,9 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
     ${bg?'':`<circle cx="150" cy="150" r="124" fill="url(#lxgc)"/>
     <path d="${star(118,14,4,0)}" class="lxrose1"/><path d="${star(78,10,4,45)}" class="lxrose2"/>
     <circle cx="150" cy="150" r="62" class="lxmid"/>`}
-    <g>${dots}</g><g id="lxpasts">${lxPastHTML(R)}</g></g>
+    <g>${dots}</g><g id="lxpasts" data-k="${lxBest(R).map(p=>p.id).join()}">${lxPastHTML(R)}</g></g>
    ${ico('n',150,-2,'Aventure','c-n')}${ico('e',302,150,'Terre','c-e')}${ico('s',150,302,'Farniente','c-s')}${ico('w',-2,150,'Mer','c-w')}
-   <g id="lxpuck" class="lxpuck${set?'':' idle'}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" tabindex="0" role="button" aria-label="Aiguille de la boussole : ${esc(lxDialTxt())}. Flèches pour déplacer, Échap pour recentrer"><circle r="22" class="pk0"/><g class="pkr" style="transform:rotate(${ang.toFixed(0)}deg)"><path d="M0-17L5 0 0 17-5 0z" class="pk1"/><path d="M0-17L5 0H-5z" class="pk2"/></g><circle r="3" class="pk3"/></g>
+   <g id="lxpuck" class="lxpuck${set?'':' idle'}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)})" tabindex="0" role="button" aria-label="Aiguille de la boussole : ${esc(lxDialTxt())}. Flèches pour déplacer, Échap pour recentrer"><circle cy="4" r="30" fill="url(#lxomb)" pointer-events="none"/><circle r="22" class="pk0"/><g class="pkr" style="transform:rotate(${ang.toFixed(0)}deg)"><path d="M0-17L5 0 0 17-5 0z" class="pk1"/><path d="M0-17L5 0H-5z" class="pk2"/></g><circle r="3" class="pk3"/></g>
   </svg>
   <p class="lxdr lxhand" id="lxdr">${esc(lxDialTxt())}</p>
   <div class="lxdbt"><button class="lxdice" id="lxdice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="16" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="8" cy="16" r="1.4"/></svg>Surprends-moi</button>${set?'<button class="lxdc" id="lxdc" type="button"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" class="dc0"/><path d="M18 6l3.500 12L18 30l-3.500-12z" class="dc1"/><path d="M18 6l3.500 12h-7z" class="dc2"/><circle cx="18" cy="18" r="2.200" class="dc3"/></svg><span><b>Recentrer</b></span></button>':''}</div>
@@ -3649,19 +3663,42 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
   lxDialBind()}
 function lxDialTxt(){if(LX.x==null)return 'Touche le cadran pour donner ton envie';const a=LX.x,b=LX.y,w=v=>Math.abs(v)<.18?'':Math.abs(v)<.55?'plutôt ':'très ';
   const L=[];if(Math.abs(a)>=.18)L.push(w(a)+(a<0?'mer':'terre'));if(Math.abs(b)>=.18)L.push(w(b)+(b<0?'farniente':'aventure'));return L.length?L.join(' · ').replace(/^./,c=>c.toUpperCase()):'Un peu de tout'}
+/* son et vibreur quand l'aiguille passe sur un lieu (25/12/2026, choix de l'utilisateur) : 'ka' = petite frappe de tambour ka, 'cran' = tic de molette.
+   Sons fabriqués par le navigateur, aucun fichier. L'iPhone ne permet pas la vibration aux applis web : le son seul. */
+var LXSON='ka',lxAC=null;let lxTP=null,lxTSet=new Set(),lxTD=null,lxTT=0;
+function lxSonPret(){if(!$('lxdsvg'))return;try{if(!lxAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(navigator.audioSession)try{navigator.audioSession.type='ambient'}catch(e){}lxAC=new C()}if(lxAC.state!=='running')lxAC.resume().catch(()=>{})}catch(e){}}
+['pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,lxSonPret,{passive:true}));
+function lxSon(ac,t,fort,genre){const v=1+(Math.random()-.5)*.08,out=ac.createGain();out.connect(ac.destination);
+  const bruit=(f,q,d,g)=>{const n=Math.ceil(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),k=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;k.type='bandpass';k.frequency.value=f;k.Q.value=q;a.gain.value=g;s.connect(k).connect(a).connect(out);s.start(t)};
+  if(genre==='cran'){out.gain.value=fort?.8:.4;bruit(fort?2100:2900,2.5,.018,1);return}
+  out.gain.value=fort?.42:.17;const d=fort?.2:.09,f=(fort?205:310)*v;
+  [['sine',1,1],['triangle',1.59,.35]].forEach(([w,m,g])=>{const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f*m*1.5,t);o.frequency.exponentialRampToValueAtTime(f*m,t+.035);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.003);a.gain.exponentialRampToValueAtTime(.0001,t+d/(m>1?1.8:1));o.connect(a).connect(out);o.start(t);o.stop(t+d+.02)});
+  bruit(fort?1100:1700,.9,.022,fort?.5:.4)}
+function lxTac(x,y){const sv=$('lxdsvg');if(!sv)return;if(!lxTD||lxTD.sv!==sv)lxTD={sv,L:[...sv.querySelectorAll('.lxdot')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),c])};
+  const [bx,by]=lxPt(x,y),[ax,ay]=lxTP||[bx,by],vx=bx-ax,vy=by-ay,n=vx*vx+vy*vy,hit=[],dans=new Set();lxTP=[bx,by];
+  for(const [cx,cy,c] of lxTD.L){const k=n?Math.max(0,Math.min(1,((cx-ax)*vx+(cy-ay)*vy)/n)):0,id=c.dataset.id;if(Math.hypot(bx-cx,by-cy)<8)dans.add(id);if(Math.hypot(ax+vx*k-cx,ay+vy*k-cy)<6&&!lxTSet.has(id)){hit.push(c);dans.add(id)}}
+  lxTSet=dans;const now=performance.now();if(!hit.length||now-lxTT<55)return;lxTT=now;const fort=hit.some(c=>c.classList.contains('nr'));
+  if(lxAC&&lxAC.state==='running')try{lxSon(lxAC,lxAC.currentTime+.001,fort,LXSON)}catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate(fort?22:10)}catch(e){}}
 let lxDT=0;
 function lxSetPuck(x,y,live){const r=Math.hypot(x,y);if(r>.95){x*=.95/r;y*=.95/r}LX.x=+x.toFixed(2);LX.y=+y.toFixed(2);
-  const g=$('lxpuck');if(g){const [px,py]=lxPt(LX.x,LX.y);g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)})`);g.classList.remove('idle');const r=g.querySelector('.pkr');if(r)r.style.transform=`rotate(${(Math.atan2(LX.x,LX.y)*180/Math.PI).toFixed(0)}deg)`;$('lxdr').textContent=lxDialTxt()}
-  if(live){lxShort();const t=Date.now();if(t-lxDT>140){lxDT=t;lxDialLive(lxResults(true));lxShort()}}else{lxSave();lxRender()}}
+  const g=$('lxpuck');if(g){const [px,py]=lxPt(LX.x,LX.y);g.setAttribute('transform',`translate(${px.toFixed(1)} ${py.toFixed(1)})`);g.classList.remove('idle');const r=g.querySelector('.pkr');if(r){const t=Math.atan2(LX.x,LX.y)*180/Math.PI;lxAng+=((t-lxAng)%360+540)%360-180;r.style.transform=`rotate(${lxAng.toFixed(0)}deg)`}$('lxdr').textContent=lxDialTxt()}
+  lxTac(LX.x,LX.y);
+  if(live)lxLive();else{clearTimeout(lxLT);clearTimeout(lxGT);lxLT=0;lxSave();lxRender()}}
+/* pendant le geste (25/12/2026, latence sur tablette) : la flèche bouge tout de suite ; points, compteur et trio de tête suivent au plus toutes les 140 ms ;
+   la galerie de photos, lourde, attend une pause du doigt ou la fin du geste */
+let lxLT=0,lxGT=0,lxCTM=null,lxAng=0;
+function lxLive(){clearTimeout(lxGT);lxGT=setTimeout(()=>{if($('lxdsvg')){lxDialLive(lxResults(true));lxCTM=null}},350);
+  if(lxLT)return;lxLT=setTimeout(()=>{lxLT=0;lxDT=Date.now();const L=lxList();lxDots(L.R);lxCompte(L.R.length);lxDialLive(L.R);lxShort(false,L.R);lxCTM=null},Math.max(16,140-(Date.now()-lxDT)))}
 function lxDialBind(){const sv=$('lxdsvg'),g=$('lxpuck');let drag=false;
-  const at=e=>{const m=sv.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [(q.x-150)/118,(150-q.y)/118]};
+  const at=e=>{const m=lxCTM||(lxCTM=sv.getScreenCTM().inverse()),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [(q.x-150)/118,(150-q.y)/118]};
   /* seul le disque réagit (bord extérieur : rayon 146) ; autour, le doigt fait défiler la page */
-  const inside=e=>{const [x,y]=at(e);return Math.hypot(x,y)*118<=146};
+  const inside=e=>{if(!drag)lxCTM=null;const [x,y]=at(e);return Math.hypot(x,y)*118<=146};
   sv.addEventListener('touchstart',e=>{if(e.cancelable&&inside(e.changedTouches[0]))e.preventDefault()},{passive:false});
   sv.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
-  sv.addEventListener('pointerdown',e=>{if(!inside(e))return;drag=true;sv.setPointerCapture(e.pointerId);const [x,y]=at(e);lxSetPuck(x,y,true)});
-  sv.addEventListener('pointermove',e=>{if(!drag){sv.style.cursor=inside(e)?'pointer':'';return}const [x,y]=at(e);lxSetPuck(x,y,true)});
-  const end=()=>{if(!drag)return;drag=false;lxSave();lxRender()};
+  sv.addEventListener('pointerdown',e=>{lxCTM=null;if(!inside(e))return;drag=true;lxTP=null;lxTSet=new Set();lxSonPret();sv.setPointerCapture(e.pointerId);const [x,y]=at(e);lxSetPuck(x,y,true)});
+  sv.addEventListener('pointermove',e=>{if(!drag){lxCTM=null;sv.style.cursor=inside(e)?'pointer':'';return}g.classList.add('drag');const [x,y]=at(e);lxSetPuck(x,y,true)});
+  const end=()=>{if(!drag)return;drag=false;g.classList.remove('drag');clearTimeout(lxLT);clearTimeout(lxGT);lxLT=0;lxSave();requestAnimationFrame(()=>setTimeout(lxRender))};
   sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
   g.addEventListener('keydown',e=>{const st={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();LX.x=LX.y=null;lxSave();lxRender();$('lxpuck').focus();return}
@@ -3671,7 +3708,7 @@ function lxDialBind(){const sv=$('lxdsvg'),g=$('lxpuck');let drag=false;
 let lxSpin=0;
 function lxSurprise(){if(lxSpin)return;const zs=['e','ne','n','nw','w','sw','s','se'].filter(z=>z!==lxAmbKey()),z=zs[Math.floor(Math.random()*zs.length)],t1=['e','ne','n','nw','w','sw','s','se'].indexOf(z)*45*Math.PI/180,r1=.55+Math.random()*.3;
   const tx=r1*Math.cos(t1),ty=r1*Math.sin(t1);if(matchMedia('(prefers-reduced-motion: reduce)').matches){lxSetPuck(tx,ty,false);return}
-  const a0=LX.x==null?Math.PI/2:Math.atan2(LX.y,LX.x),turns=2*Math.PI*1.5,a1=t1+Math.ceil((a0-t1+turns)/(2*Math.PI))*2*Math.PI,T=1100,st=performance.now();lxSpin=1;
+  const a0=LX.x==null?Math.PI/2:Math.atan2(LX.y,LX.x),turns=2*Math.PI*1.5,a1=t1+Math.ceil((a0-t1+turns)/(2*Math.PI))*2*Math.PI,T=1100,st=performance.now();lxSpin=1;lxTP=null;
   const step=n=>{const k=Math.min(1,(n-st)/T),e=1-Math.pow(1-k,3),a=a0+(a1-a0)*e,r=.75+(r1-.75)*e;lxSetPuck(r*Math.cos(a),r*Math.sin(a),true);
     if(k<1)requestAnimationFrame(step);else{lxSpin=0;lxSetPuck(tx,ty,false);const p=$('lxpuck');if(p)p.focus({preventScroll:true})}};requestAnimationFrame(step)}
 
@@ -3690,15 +3727,23 @@ let lxDrw='';
 const LXTAG={env:['#d93a5b','<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'],
  type:['#075e68','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
  mine:['#c98a00','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>']};
-const LXTYPE=['mer','rando','gout','cult'],LXMINE=['fav','afaire'];/* deux listes déroulantes (22/12/2026) */
-function lxBar(){const ne=LX.x!=null,nf=fav.size,tp=LX.ic.filter(k=>LXTYPE.includes(k)),mn=LX.ic.filter(k=>LXMINE.includes(k));
+const LXTYPE=['mer','rando','gout','cult'],LXMINE=['fav','afaire','faits'];/* deux listes déroulantes (22/12/2026) */
+/* « Mes lieux » en cartes photo (25/12/2026, proposition A choisie par l'utilisateur) : favoris, à découvrir avec barre d'avancée, déjà faits */
+function lxMine(){const V=P.filter(p=>!p.na&&!hideReason(p)),F=[...fav].reverse().map(byId).filter(p=>p&&V.includes(p)),D=V.filter(p=>isDone(p.id)).sort((a,b)=>(done[b.id].t||0)-(done[a.id].t||0)),N=V.length,nd=D.length;
+  const ph=(L,def)=>{const S=[...new Set(L.map(p=>IMG[p.id]?imgOf(p.id):'').filter(Boolean))].slice(0,4);return S.length?S:[def]};
+  const carte=(k,n,S,sub,c,lab,off)=>{const on=LX.ic.includes(k),cr=S.map(lxCred);return `<button type="button" class="lxopt lxty lxmy m-${k}" role="menuitemcheckbox" data-ic="${k}" aria-checked="${on}" aria-label="${esc(lab)}"${off&&!on?' disabled':''} style="--c:${c}"><span class="lxmo n${S.length}" aria-hidden="true">${S.map(u=>`<img src="${u}" alt="" decoding="async">`).join('')}</span><span class="lxmn" aria-hidden="true">${lxSvg(k)}${n}</span><span class="lxtyt"><b class="lxhand">${lxIcL(k)}</b>${sub}</span>${on?'<span class="lxtys" aria-hidden="true">Affichés</span>':''}<i class="lxai" aria-hidden="true" title="${esc([...new Set(cr)].join(', '))}">${cr.some(x=>/IA/.test(x))?'IA':'Photo'}</i></button>`};
+  $('lxmine').innerHTML=`<p class="lxtyh"><b class="lxhand">Tes lieux à toi</b><small>Touche une carte pour ne voir que ces lieux.</small></p><div role="menu" aria-label="Mes lieux">${
+   fav.size?carte('fav',F.length,ph(F,'img/26.jpg'),'<small>Les lieux que tu as gardés</small>','#c22f50',`Mes favoris : ${F.length}`)
+    :`<button type="button" class="lxopt lxty lxmy lxm0" role="menuitem" data-deck><img src="img/26.jpg" alt="" decoding="async"><span class="lxtyt"><b class="lxhand">Ton premier coup de cœur t'attend</b><span class="lxmb">${lxSvg('fav')}Tirer des cartes</span></span><i class="lxai" aria-hidden="true">${/IA/.test(lxCred('img/26.jpg'))?'IA':'Photo'}</i></button>`}${
+   carte('afaire',N-nd,['img/45.jpg'],`<span class="lxmp" aria-hidden="true"><i style="width:${nd?Math.max(4,nd/N*100).toFixed(1):0}%"></i></span>`,'#075e68',`À découvrir : ${N-nd}. ${nd} lieu${nd>1?'x':''} fait${nd>1?'s':''} sur ${N}`)}${
+   carte('faits',nd,ph(D,'img/42.jpg'),`<small>${nd?'Tes souvenirs du voyage':'Marque un lieu « Fait » pour le revoir ici'}</small>`,'#a84a14',`Déjà faits : ${nd}`,!nd)}</div>`}
+function lxBar(){const ne=LX.x!=null,tp=LX.ic.filter(k=>LXTYPE.includes(k)),mn=LX.ic.filter(k=>LXMINE.includes(k));
   const dd=(k,l,on,o)=>`<button type="button" class="lxbc dd tag${on?' on':''}" data-drw="${k}" aria-expanded="${o}" aria-controls="lx${k}" style="--tc:${LXTAG[k][0]}"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${LXTAG[k][1]}</svg>${l}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
   const lab=(L,base)=>L.length===1?base+' : '+esc(lxIcL(L[0])):L.length?base+' · '+L.length:base;
   $('lxfbar').innerHTML=dd('env',ne?esc(lxAmbOf().t):'Envie',ne,lxDrw==='env')+dd('type',lab(tp,'Type'),tp.length>0,lxDrw==='type')+dd('mine',lab(mn,'Mes lieux'),mn.length>0,lxDrw==='mine');
-  const opt=k=>{const on=LX.ic.includes(k);return `<button type="button" class="lxopt" role="menuitemcheckbox" data-ic="${k}" aria-checked="${on}" style="${CG[k]?'--c:'+CG[k][1]:''}"><span class="lxck" aria-hidden="true">${on?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':''}</span>${lxSvg(k)}<span>${lxIcL(k)}${k==='fav'?' · '+nf:''}</span></button>`};
   const tuile=k=>{const on=LX.ic.includes(k),src=imgOf(STIMG[k]),cr=lxCred(src),e=ENV.find(x=>x[0]===k);return `<button type="button" class="lxopt lxty" role="menuitemcheckbox" data-ic="${k}" aria-checked="${on}" style="--c:${CG[k][1]}"><img src="${src}" alt="" decoding="async"><span class="lxtyi" aria-hidden="true">${lxSvg(k)}</span><span class="lxtyt"><b class="lxhand">${lxIcL(k)}</b><small>${e?esc(e[2]):''}</small></span>${on?'<span class="lxtys" aria-hidden="true">J\'ai envie !</span>':''}<i class="lxai" aria-hidden="true" title="${esc(cr)}">${/IA/.test(cr)?'IA':'Photo'}</i></button>`};
-  $('lxtype').innerHTML=`<p class="lxtyh"><b class="lxhand">Qu'est-ce qui te tente ?</b><small>Choisis une ou plusieurs cartes, touche encore pour retirer.</small></p><div role="menu" aria-label="Type de lieu">${LXTYPE.map(tuile).join('')}</div>`;
-  $('lxmine').innerHTML=`<div role="menu" aria-label="Mes lieux">${LXMINE.map(opt).join('')}</div>${!nf?'<p class="lxoptn">Pas encore de favori : touche le cœur sur une photo pour en garder un.</p>':''}`;
+  $('lxtype').innerHTML=`<p class="lxtyh"><b class="lxhand">Qu'est-ce qui te tente ?</b><small class="long">Choisis une ou plusieurs cartes, touche encore pour retirer.</small><small class="court">Une ou plusieurs cartes, comme tu veux.</small></p><div role="menu" aria-label="Type de lieu">${LXTYPE.map(tuile).join('')}</div>`;
+  lxMine();
   $('lxenv').hidden=lxDrw!=='env';$('lxtype').hidden=lxDrw!=='type';$('lxmine').hidden=lxDrw!=='mine'}
 /* photo d'ambiance au-dessus de la boussole : 8 zones + centre (choix de l'utilisateur, 22/12/2026).
    Images de la banque de l'app (générées par IA ou transmises par l'utilisateur), crédit affiché. */
@@ -3716,7 +3761,7 @@ function lxCred(src){const id=+((src.match(/img\/(?:[thx]\/)?(\d+)\.jpg/)||[])[1
 function lxAmbKey(){if(LX.x==null||Math.hypot(LX.x,LX.y)<.18)return 'c';const a=Math.atan2(LX.y,LX.x)*180/Math.PI;return ['e','ne','n','nw','w','sw','s','se'][Math.round(((a+360)%360)/45)%8]}
 function lxAmbOf(){const k=lxAmbKey(),[t,d,src]=LXAMB[k];return {k,t,d,src}}
 let lxAmbK='';
-function lxShort(force){const el=$('lxshort');if(!el)return;const a=lxAmbOf(),set=LX.x!=null,n=set?lxList().R.filter(x=>x.cd!=null&&x.cd<.42).length:0,cr=lxCred(a.src),cta=set?(n>1?`Voir les ${n} lieux qui collent ›`:n?'Voir le lieu qui colle ›':'Voir les lieux les plus proches ›'):'Glisse l\'aiguille ou lance le dé';
+function lxShort(force,R0){const el=$('lxshort');if(!el)return;const a=lxAmbOf(),set=LX.x!=null,n=set?(R0||lxList().R).filter(x=>x.cd!=null&&x.cd<.42).length:0,cr=lxCred(a.src),cta=set?(n>1?`Voir les ${n} lieux qui collent ›`:n?'Voir le lieu qui colle ›':'Voir les lieux les plus proches ›'):'Glisse l\'aiguille ou lance le dé';
   if(force||a.k!==lxAmbK||!el.firstChild){if(lxAmbK&&a.k!==lxAmbK&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}lxAmbK=a.k;
    el.innerHTML=`<button type="button" class="lxamb" id="lxamb" data-amb aria-label="${esc(a.t)} : ${esc(a.d)}. ${set?cta:'Glisse l\'aiguille de la boussole pour choisir ton envie'}"><img src="${a.src}" alt="" decoding="async"><span class="lxambt"><b class="lxhand">${esc(a.t)}</b><small>${esc(a.d)}</small></span><span class="lxambc" id="lxambc">${cta}</span><i class="lxai" title="${esc(cr)}">${/IA/.test(cr)?'IA':'Photo'}</i></button>`}
   else{const c=$('lxambc');if(c)c.textContent=cta}}
@@ -3738,13 +3783,15 @@ function lxChips(){const C=[];if(LX.s)C.push(['s','« '+LX.s+' »']);LX.ic.forEa
   LX.t.forEach(w=>C.push(['t:'+w,'« '+w+' »']));
   $('lxund').innerHTML=(C.length?`<span class="lxul">Filtres :</span>${C.map(([k,l])=>`<button type="button" class="lxch" data-rm="${esc(k)}" aria-label="Retirer : ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('')}`:'')
    +(LX.nt.length?`<span class="lxnt2">Pas compris : ${LX.nt.map(esc).join(', ')}</span>`:'')}
+function lxCompte(n){$('lxcount').innerHTML=n?`${n} lieu${n>1?'x':''} pour toi`:'Aucun lieu ne correspond'}
+function lxDots(R){const ok=new Set(R.map(x=>x.p.id));document.querySelectorAll('#lxdial .lxdot').forEach(c=>{const id=+c.dataset.id,a=lxAx(byId(id)),nr=LX.x!=null&&ok.has(id)&&Math.hypot(a.mt-LX.x,a.fa-LX.y)<.42;c.classList.toggle('on',ok.has(id));c.classList.toggle('nr',nr);c.setAttribute('r',nr?5.4:3.6)})}
 function lxResults(live){const {R,hid,unk}=lxList(),n=R.length;
-  $('lxcount').innerHTML=n?`${n} lieu${n>1?'x':''} pour toi`:'Aucun lieu ne correspond';
+  lxCompte(n);
   const hs=[...new Set(hid)];
   $('lxhid').textContent=(hid.length?hid.length+' masqué(s) selon ton profil ('+hs.join(', ')+'). ':'')+(unk?unk+' au tarif inconnu exclus par le budget.':'');
   const M=lxMore?R:R.slice(0,24);
   $('lxboard').innerHTML=n?M.map(lxPol).join('')+(R.length>M.length?`<button class="btn ghost lxmore" id="lxmore" type="button">Voir les ${R.length-M.length} autres</button>`:''):`<div class="lxempty"><p class="lxhand">Rien ici…</p><p>Retire un filtre, recentre la boussole ou change ta recherche.</p><button class="btn" id="lxclear2" type="button">Tout effacer</button></div>`;
-  if(live){const ok=new Set(R.map(x=>x.p.id));document.querySelectorAll('#lxdial .lxdot').forEach(c=>{const id=+c.dataset.id,a=lxAx(byId(id)),nr=LX.x!=null&&ok.has(id)&&Math.hypot(a.mt-LX.x,a.fa-LX.y)<.42;c.classList.toggle('on',ok.has(id));c.classList.toggle('nr',nr);c.setAttribute('r',nr?5.4:3.6)});lxChips()}
+  if(live){lxDots(R);lxChips()}
   return R}
 
 /* ---------- passeport et défis ---------- */
@@ -3894,7 +3941,8 @@ renderBan=function(){};
     const dw=e.target.closest('[data-drw]');if(dw){lxDrw=lxDrw===dw.dataset.drw?'':dw.dataset.drw;if(lxDrw==='env')lxAmbLoad();lxBar();return}
     if(e.target.closest('[data-amb]')){if(LX.x==null){const d=$('lxpuck');if(d)d.focus();return}lxDrw='';lxBar();const h=$('lxcount');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}
     if(e.target.closest('#lxdgo')){$('lxdeck').close();return}
-    const ic=e.target.closest('[data-ic]');if(ic){const k=ic.dataset.ic;LX.ic=LX.ic.includes(k)?LX.ic.filter(x=>x!==k):LX.ic.concat(k);lxMore=false;lxSave();lxRender();V.querySelector(`[data-ic="${k}"]`).focus();return}
+    if(e.target.closest('[data-deck]')){lxDeckOpen();return}
+    const ic=e.target.closest('[data-ic]');if(ic){const k=ic.dataset.ic;LX.ic=LX.ic.includes(k)?LX.ic.filter(x=>x!==k):LX.ic.filter(x=>x!=={afaire:'faits',faits:'afaire'}[k]).concat(k);lxMore=false;lxSave();lxRender();V.querySelector(`[data-ic="${k}"]`).focus();return}
     const il=e.target.closest('.lxil');if(il){lxTogIsl(il.dataset.i);return}
     const rm=e.target.closest('[data-rm]');if(rm){const k=rm.dataset.rm;
       LX.q='';if(k==='s'){LX.s='';$('lxq').value=''}else if(k.startsWith('ic:'))LX.ic=LX.ic.filter(x=>x!==k.slice(3));else if(k.startsWith('isl:'))LX.isl=LX.isl.filter(x=>x!==k.slice(4));else if(k.startsWith('t:'))LX.t=LX.t.filter(x=>x!==k.slice(2));
@@ -3904,7 +3952,7 @@ renderBan=function(){};
     if(e.target.closest('#lxclear2')||e.target.closest('#lxclear')){LX=lxD0();$('lxq').value='';$('lxtools').hidden=true;$('lxtoolsb').setAttribute('aria-expanded','false');lxSave();lxRender();return}
     if(e.target.closest('#lxunpass')){lxPass.clear();store.set('lxpass',[]);toast('Les cartes passées reviennent dans le tirage');lxRender();return}
     if(e.target.closest('#lxtoolsb')){const t=$('lxtools'),o2=t.hidden;t.hidden=!o2;$('lxtoolsb').setAttribute('aria-expanded',o2);return}
-    if(e.target.closest('[data-fav]'))setTimeout(()=>{if(LX.ic.includes('fav'))lxResults()},0)});
+    if(e.target.closest('[data-fav]'))setTimeout(()=>{if(LX.ic.includes('fav'))lxResults();if(lxDrw==='mine')lxBar()},0)});
   V.addEventListener('keydown',e=>{const t=e.target.closest('[data-lxt]');if(t&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const n=t.dataset.lxt==='now'?'exp':'now';lxTab(n,1);$(n==='now'?'lxtabnow':'lxtabexp').focus()}});
   const q=$('lxq'),go=()=>{LX.s=q.value.trim();lxMore=false;lxSave();lxRender()};
   q.addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(go,650)});q.addEventListener('change',()=>{clearTimeout(qT);go()});
