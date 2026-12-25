@@ -3651,7 +3651,18 @@ function lxSliders(){const H=lxHome(),row=(k,lab,L,v,note,dis)=>`<label class="l
     i.onchange=()=>{lxSave();lxRender()}})}
 /* barre de puces (21/12/2026) : Envie ▾ (boussole), 4 types, filtres simples, Plus ▾ (curseurs). « Mes favoris » est dans l'onglet Profil. */
 const LXBAR=[];/* « Mes favoris » ajouté (22/12/2026) *//* Gratuit, À l'abri, Ouvert maintenant, Coups de cœur de Marc et Plus retirés (22/12/2026) */
-let lxDrw='';
+let lxDrw='',lxBk=null;
+/* étiquette touchée au milieu de la liste : on remonte au menu ; touchée une 2e fois, on revient où l'on était (25/12/2026, choix de l'utilisateur) */
+const lxSig=()=>JSON.stringify([LX,lxAround]);
+function lxDrwGo(k){const bar=$('lxfbar'),bas=()=>bar.getBoundingClientRect().bottom,el=x=>x?$('lx'+x):null,
+    vu=el(lxDrw)&&el(lxDrw).getBoundingClientRect().bottom>bas()+24,
+    aller=(n,d)=>scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-d),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(!vu){const c=[...$('lxboard').children].find(x=>x.getBoundingClientRect().bottom>bas()+40),t=$('lxcount').getBoundingClientRect().top;
+    lxBk=c&&t<bas()?{c,d:c.getBoundingClientRect().top,g:lxSig()}:null}
+  const ferme=vu&&lxDrw===k;lxDrw=ferme?'':k;if(lxDrw==='env')lxAmbLoad();lxBar();
+  if(ferme){const b=lxBk;lxBk=null;if(b){if(b.g===lxSig()&&b.c.isConnected)aller(b.c,b.d);else aller($('lxcount'),bar.offsetHeight+8)}}
+  else if(el(k).getBoundingClientRect().top<bas()-4)aller(el(k),bar.offsetHeight+4);
+  const n=bar.querySelector(`[data-drw="${k}"]`);if(n)n.focus({preventScroll:true})}
 /* boutons de filtre en « étiquettes du carnet » (choix de l'utilisateur, 22/12/2026) : icône et couleur par bouton */
 const LXTAG={env:['#d93a5b','<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'],
  type:['#075e68','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
@@ -3867,7 +3878,7 @@ renderBan=function(){};
     const ar=e.target.closest('[data-ar]');if(ar){if(ar.dataset.ar==='me'){if(lxGeo&&lxAround!=='me'){lxGeoMsg='';lxSetAround('me')}else lxAskGeo()}else{lxGeoMsg='';lxSetAround('home')}return}
     const tb=e.target.closest('[data-lxt]');if(tb){lxTab(tb.dataset.lxt,1);return}
     if(e.target.closest('#lxsrb')){const sr=$('lxsr'),o=sr.hidden;sr.hidden=!o;$('lxsrb').setAttribute('aria-expanded',o);if(o){lxTab('exp',1);$('lxq').focus()}else if(LX.s){LX.s='';$('lxq').value='';lxSave();lxRender()}return}
-    const dw=e.target.closest('[data-drw]');if(dw){lxDrw=lxDrw===dw.dataset.drw?'':dw.dataset.drw;if(lxDrw==='env')lxAmbLoad();lxBar();return}
+    const dw=e.target.closest('[data-drw]');if(dw){lxDrwGo(dw.dataset.drw);return}
     if(e.target.closest('[data-amb]')){if(LX.x==null){const d=$('lxpuck');if(d)d.focus();return}lxDrw='';lxBar();const h=$('lxcount');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}
     if(e.target.closest('#lxdgo')){$('lxdeck').close();return}
     if(e.target.closest('[data-deck]')){lxDeckOpen();return}
