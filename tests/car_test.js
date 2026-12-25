@@ -1,0 +1,17 @@
+/* fiche : carrousel automatique, pause, glisser = lieu suivant */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),err=[],S=process.argv[2];
+await Promise.all([[390,844],[320,640],[820,1180],[1280,860]].map(async([w,h],z)=>{const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:S?2:1,hasTouch:true}),p=await c.newPage();p.setDefaultTimeout(8000);const ko=(x,m)=>{if(!x)err.push(w+' '+m)};p.on('pageerror',e=>err.push(w+' '+e.message));
+await p.addInitScript(()=>localStorage.setItem('gwada.profok','true'));await p.goto('file://'+require('path').resolve(__dirname,'../app/_t.html')+'#lieux');await p.waitForTimeout(500);
+const st=()=>p.evaluate(()=>{const h=document.querySelector('.fhero'),A=[...h.querySelectorAll('img.art')],r=x=>x?x.getBoundingClientRect():{left:-9,right:-9,top:-9,bottom:-9},q=s=>h.querySelector(s);const o=(a,b)=>!(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top);return {n:A.length,k:A.findIndex(a=>a.classList.contains('on')),dot:[...h.querySelectorAll('.fdots i')].findIndex(x=>x.classList.contains('on')),t:q('.badge').textContent,nom:document.getElementById('sname').textContent,chev:q('.fdots')?[o(r(q('.badge')),r(q('.fnav'))),o(r(q('.badge')),r(q('.x'))),o(r(q('.badge')),r(q('.fcat'))),o(r(q('.fdots span')),r(q('.fht p')))].some(Boolean):false,hs:q('.hsw')}});
+/* toutes les fiches à plusieurs photos : pas de chevauchement */
+const ids=await p.evaluate(()=>__t("P.filter(p=>IMG[p.id]&&IMG[p.id].length>1).map(p=>p.id)"));ko(ids.length>=13,'fiches '+ids.length);
+for(const id of ids){await p.evaluate(i=>__t(`openSheet(${i})`),id);await p.waitForTimeout(30);const s=await st();ko(!s.chev&&!s.hs&&s.k===0&&s.t.startsWith('1 / '+s.n),'fiche '+id+' '+JSON.stringify(s))}
+await p.evaluate(()=>__t('openSheet(121)'));await p.waitForTimeout(600);if(S)await p.screenshot({path:`${S}/ca${w}a.png`});
+await p.waitForTimeout(5300);let s=await st();ko(s.k===1&&s.dot===1&&s.t.startsWith('2 / 3'),'pas avancé '+JSON.stringify(s));if(S)await p.screenshot({path:`${S}/ca${w}b.png`});
+await p.click('#fcpa');await p.waitForTimeout(5000);s=await st();ko(s.k===1,'pause ignorée '+s.k);
+await p.click('#fv');await p.waitForTimeout(200);s=await st();ko(s.k===1,'favori : photo perdue');
+await p.click('#fcpa');s=await st();ko(s.k===2&&/IA/.test(s.t),'reprise '+JSON.stringify(s));await p.waitForTimeout(4800);s=await st();ko(s.k===0,'boucle '+s.k);
+const cd=await c.newCDPSession(p),T=(t,x)=>cd.send('Input.dispatchTouchEvent',{type:t,touchPoints:t==='touchEnd'?[]:[{x,y:180}]});const q=await p.evaluate(()=>{const r=document.querySelector('.fhero').getBoundingClientRect();return r.left+r.width/2});await T('touchStart',q+70);for(let i=1;i<8;i++)await T('touchMove',q+70-i*20);await T('touchEnd');await p.waitForTimeout(400);const s2=await st();ko(s2.nom!==s.nom,'glisser ne change plus de lieu')}));
+/* mouvement réduit : à l'arrêt */
+{const c=await b.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'}),p=await c.newPage();await p.addInitScript(()=>localStorage.setItem('gwada.profok','true'));await p.goto('file://'+require('path').resolve(__dirname,'../app/_t.html')+'#lieux');await p.waitForTimeout(400);await p.evaluate(()=>__t('openSheet(121)'));await p.waitForTimeout(5200);if(!(await p.textContent('.fhero .badge')).startsWith('1 / 3'))err.push('mouvement réduit ignoré')}
+console.log(err.length?'ERREURS '+err.join(' | '):'carrousel : tout est bon');await b.close()})()

@@ -74,6 +74,18 @@ function fBar(p){const dj=daysOf(p.id),isF=fav.has(p.id),dn=isDone(p.id);
 function fDayMenu(ids,anchor){const m=$('fdm');if(!m.hidden){m.hidden=true;return}
   m.innerHTML=`<p>Ajouter au programme</p>${plan.days.map(d=>{const has=ids.every(id=>d.steps.some(s=>s.id===id));return `<button type="button" role="menuitem" data-fd="${d.id}"${has?' aria-checked="true"':''}><b>${dayLabel(d)}</b><span>${has?'déjà prévu':d.steps.length+' étape'+(d.steps.length>1?'s':'')}</span></button>`}).join('')}`;
   m.hidden=false;m.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{let ask=0;ids.forEach(id=>{if(!ask&&addTo(id,b.dataset.fd)==='ask')ask=1});m.hidden=true;if(!ask)openSheet(fList[fIdx],1)})}
+/* plusieurs photos : elles défilent toutes seules, points et pause (25/12/2026, choix de l'utilisateur) ; le doigt, lui, change toujours de lieu */
+let fCT=0,fCP=false,fCI=[0,0];const FCS=4500;
+function fCar(d,p){clearInterval(fCT);const L=IMG[p.id],h=d.querySelector('.fhero');if(!L||L.length<2){fCI=[p.id,0];return}
+  const n=L.length,bd=h.querySelector('.badge'),im=[h.querySelector('img.art')];let k=fCI[0]===p.id?fCI[1]:0,stop=fCP||matchMedia('(prefers-reduced-motion:reduce)').matches;
+  h.classList.add('fcar');L.slice(1).forEach(x=>{const a=new Image();a.className='art';a.alt=x[1];a.decoding='async';a.src=x[0];im[im.length-1].after(a);im.push(a)});
+  h.insertAdjacentHTML('beforeend',`<div class="fdots"><span aria-hidden="true">${'<i></i>'.repeat(n)}</span><button type="button" id="fcpa"></button></div>`);
+  const pa=$('fcpa'),pts=[...h.querySelectorAll('.fdots i')],
+    voir=()=>{fCI=[p.id,k];im.forEach((a,i)=>{a.classList.toggle('on',i===k);a.setAttribute('aria-hidden',i!==k)});pts.forEach((x,i)=>x.classList.toggle('on',i===k));bd.innerHTML=`<b>${k+1} / ${n}</b> · ${esc(L[k][2])}`},
+    but=()=>{pa.innerHTML=stop?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>';pa.setAttribute('aria-label',stop?'Faire défiler les photos':'Mettre les photos en pause')},
+    va=()=>{clearInterval(fCT);if(!stop)fCT=setInterval(()=>{if(!pa.isConnected||!d.open){clearInterval(fCT);return}if(document.hidden)return;const j=(k+1)%n;if(!im[j].complete)return;k=j;voir()},FCS)};
+  pa.onclick=e=>{e.stopPropagation();fCP=stop=!stop;but();if(!stop){k=(k+1)%n;voir()}va()};
+  voir();but();va()}
 openSheet=function(id,keep){
   const p=P.find(x=>x.id===id);if(!p)return;const d=$('sheet');
   if(!keep||!fList.includes(id)){fList=fListFrom(id)}fIdx=fList.indexOf(id);
@@ -107,9 +119,9 @@ openSheet=function(id,keep){
   d.querySelectorAll('[data-fadd]').forEach(b=>b.onclick=e=>{e.stopPropagation();const q=+b.dataset.fadd,dj=daysOf(id)[0];if(dj){if(addTo(q,dj)!=='ask')openSheet(id,1)}else fDayMenu([q])});
   sc.onscroll=()=>{$('fmini').classList.toggle('on',sc.scrollTop>200)};
   /* balayage vers la fiche voisine */
-  let sx=null,sy=0;sc.addEventListener('touchstart',e=>{if(e.target.closest('.fph,.fcb,.hsw'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  let sx=null,sy=0;sc.addEventListener('touchstart',e=>{if(e.target.closest('.fph,.fcb'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
   sc.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)fGo(dx<0?1:-1)},{passive:true});
-  if(!d.open)d.showModal();sc.scrollTop=0;
+  fCar(d,p);if(!d.open)d.showModal();sc.scrollTop=0;
   if(keep&&fGo.dir){sc.classList.add(fGo.dir>0?'fin-r':'fin-l');fGo.dir=0}
 };
 function fGo(k){const j=fIdx+k;if(j<0||j>=fList.length)return;fGo.dir=k;openSheet(fList[j],1)}

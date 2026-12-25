@@ -166,19 +166,27 @@ function lxDialTxt(){if(LX.x==null)return 'Touche le cadran pour donner ton envi
 /* son et vibreur quand l'aiguille passe sur un lieu (25/12/2026, choix de l'utilisateur) : 'ka' = petite frappe de tambour ka, 'cran' = tic de molette.
    Sons fabriqués par le navigateur, aucun fichier. L'iPhone ne permet pas la vibration aux applis web : le son seul. */
 var LXSON='ka',lxAC=null;let lxTP=null,lxTSet=new Set(),lxTD=null,lxTT=0;
-function lxSonPret(){if(!$('lxdsvg'))return;try{if(!lxAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(navigator.audioSession)try{navigator.audioSession.type='ambient'}catch(e){}lxAC=new C()}if(lxAC.state!=='running')lxAC.resume().catch(()=>{})}catch(e){}}
+function lxSonPret(){if(!$('lxdsvg'))return;try{if(!lxAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(navigator.audioSession)try{navigator.audioSession.type='ambient'}catch(e){}lxAC=new C();
+    /* un son vide joué pendant le toucher : l'iPhone ouvre alors vraiment la sortie audio */
+    const s=lxAC.createBufferSource();s.buffer=lxAC.createBuffer(1,64,lxAC.sampleRate);s.connect(lxAC.destination);s.start(0)}
+  if(lxAC.state!=='running')lxAC.resume().catch(()=>{})}catch(e){}}
+/* retour dans l'application : l'iPhone peut avoir coupé la sortie, on la rouvre */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lxAC&&lxAC.state!=='running')lxAC.resume().catch(()=>{})});
 ['pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,lxSonPret,{passive:true}));
-function lxSon(ac,t,fort,genre){const v=1+(Math.random()-.5)*.08,out=ac.createGain();out.connect(ac.destination);
+/* tambour pensé pour les petits haut-parleurs (25/12/2026) : corps entre 400 et 1 000 Hz, plus long et plus fort, limiteur contre la saturation */
+function lxSortie(ac){if(!ac.lxo){const c=ac.createDynamicsCompressor();c.threshold.value=-4;c.knee.value=3;c.ratio.value=14;c.attack.value=.001;c.release.value=.06;c.connect(ac.destination);ac.lxo=c}return ac.lxo}
+function lxSon(ac,t,fort,genre){const v=1+(Math.random()-.5)*.08,out=ac.createGain();out.connect(lxSortie(ac));
   const bruit=(f,q,d,g)=>{const n=Math.ceil(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=ac.createBufferSource(),k=ac.createBiquadFilter(),a=ac.createGain();s.buffer=b;k.type='bandpass';k.frequency.value=f;k.Q.value=q;a.gain.value=g;s.connect(k).connect(a).connect(out);s.start(t)};
-  if(genre==='cran'){out.gain.value=fort?.8:.4;bruit(fort?2100:2900,2.5,.018,1);return}
-  out.gain.value=fort?.42:.17;const d=fort?.2:.09,f=(fort?205:310)*v;
-  [['sine',1,1],['triangle',1.59,.35]].forEach(([w,m,g])=>{const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f*m*1.5,t);o.frequency.exponentialRampToValueAtTime(f*m,t+.035);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.003);a.gain.exponentialRampToValueAtTime(.0001,t+d/(m>1?1.8:1));o.connect(a).connect(out);o.start(t);o.stop(t+d+.02)});
-  bruit(fort?1100:1700,.9,.022,fort?.5:.4)}
+  if(genre==='cran'){out.gain.value=fort?1:.5;bruit(fort?2100:2900,2.5,.018,1);return}
+  out.gain.value=fort?1.02:.8;const d=fort?.24:.13,f=(fort?235:350)*v;
+  [['sine',1,.7],['triangle',2.02,.75],['triangle',3.4,.4]].forEach(([w,m,g])=>{const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f*m*1.4,t);o.frequency.exponentialRampToValueAtTime(f*m,t+.035);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+.003);a.gain.exponentialRampToValueAtTime(.0001,t+d/(m>1?m*.7:1));o.connect(a).connect(out);o.start(t);o.stop(t+d+.02)});
+  bruit(fort?1300:1900,.8,.03,fort?.9:.7)}
 function lxTac(x,y){const sv=$('lxdsvg');if(!sv)return;if(!lxTD||lxTD.sv!==sv)lxTD={sv,L:[...sv.querySelectorAll('.lxdot')].map(c=>[+c.getAttribute('cx'),+c.getAttribute('cy'),c])};
   const [bx,by]=lxPt(x,y),[ax,ay]=lxTP||[bx,by],vx=bx-ax,vy=by-ay,n=vx*vx+vy*vy,hit=[],dans=new Set();lxTP=[bx,by];
   for(const [cx,cy,c] of lxTD.L){const k=n?Math.max(0,Math.min(1,((cx-ax)*vx+(cy-ay)*vy)/n)):0,id=c.dataset.id;if(Math.hypot(bx-cx,by-cy)<8)dans.add(id);if(Math.hypot(ax+vx*k-cx,ay+vy*k-cy)<6&&!lxTSet.has(id)){hit.push(c);dans.add(id)}}
   lxTSet=dans;const now=performance.now();if(!hit.length||now-lxTT<55)return;lxTT=now;const fort=hit.some(c=>c.classList.contains('nr'));
-  if(lxAC&&lxAC.state==='running')try{lxSon(lxAC,lxAC.currentTime+.001,fort,LXSON)}catch(e){}
+  if(lxAC&&lxAC.state==='running')try{lxSon(lxAC,lxAC.currentTime+.005,fort,LXSON)}catch(e){}
+  else if(lxAC)lxAC.resume().catch(()=>{});
   if(navigator.vibrate)try{navigator.vibrate(fort?22:10)}catch(e){}}
 let lxDT=0;
 function lxSetPuck(x,y,live){const r=Math.hypot(x,y);if(r>.95){x*=.95/r;y*=.95/r}LX.x=+x.toFixed(2);LX.y=+y.toFixed(2);

@@ -293,10 +293,6 @@ rep("function sheetNotes(p){let h='';", "function sheetNotes(p){let h='';if([43,
 open(F, 'w').write(S); print('pt ok')
 S = open(F).read()
 # ---- plusieurs photos par fiche : vignettes pour changer l'image du haut ----
-rep("function heroOf(p){const im=IMG[p.id];return im?`<img class=\"art\" src=\"${im[0][0]}\" alt=\"${esc(im[0][1])}\"><span class=\"badge\">${esc(im[0][2])}</span>`",
-    "function heroOf(p){const im=IMG[p.id];return im?`<img class=\"art\" src=\"${im[0][0]}\" alt=\"${esc(im[0][1])}\"><span class=\"badge\">${esc(im[0][2])}</span>${im.length>1?`<div class=\"hsw\">${im.map((x,i)=>`<button type=\"button\" data-hsw=\"${i}\" data-pid=\"${p.id}\" aria-label=\"Photo ${i+1} sur ${im.length}\" aria-pressed=\"${!i}\"><img src=\"${x[3]||x[0]}\" alt=\"\"></button>`).join('')}</div>`:''}`")
-rep("/* ---------- routage ---------- */", "document.addEventListener('click',e=>{const b=e.target.closest('[data-hsw]');if(!b)return;e.preventDefault();e.stopPropagation();const x=IMG[b.dataset.pid][+b.dataset.hsw],h=b.closest('.hero'),a=h.querySelector('img.art');a.src=x[0];a.alt=x[1];h.querySelector('.badge').textContent=x[2];h.querySelectorAll('[data-hsw]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)))},true);\n/* ---------- routage ---------- */")
-rep("</style>", ".hero .hsw{position:absolute;top:42px;left:12px;z-index:2;display:flex;gap:6px}.hero .hsw button{width:54px;height:36px;padding:0;border:2px solid rgba(255,255,255,.8);border-radius:8px;overflow:hidden;opacity:.8;background:#000;cursor:pointer}.hero .hsw button[aria-pressed=true]{opacity:1;border-color:#f4b400}.hero .hsw img{width:100%;height:100%;object-fit:cover;display:block}\n</style>")
 open(F, 'w').write(S); print('photos ok')
 S = open(F).read()
 # ---- bandeau de photos qui défilent en tête de Lieux ----
