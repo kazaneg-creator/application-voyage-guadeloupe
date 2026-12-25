@@ -64,9 +64,7 @@
 .stc{position:relative}.stm>summary{list-style:none}.stm>summary::-webkit-details-marker{display:none}
 .pgmb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin-top:6px}.pgmb .fi{width:20px;height:20px}
 .stm[open]>.pgmb{background:var(--sea);color:#fff;border-color:var(--sea)}
-.stcm{position:absolute;right:0;top:50px;z-index:20;width:250px;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 16px 40px rgba(7,40,45,.22);animation:pgmo .15s ease-out}@keyframes pgmo{from{transform:translateY(-6px)}}
-/* étape faite : seules la photo et l'heure sont estompées, jamais le menu (25/12/2026) */
-.pgst.isdone{opacity:1}.pgst.isdone>.pgc,.pgst.isdone>.when{opacity:.6}
+.stcm{position:absolute;right:0;top:50px;z-index:20;width:250px;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 16px 40px rgba(7,40,45,.22);animation:pgdn .15s ease-out}
 .pga{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 10px;border-radius:10px;border:0;background:none;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;text-align:left}
 .pga:hover{background:var(--sea2)}.pga .fi{width:18px;height:18px;color:var(--sea)}.pga.del,.pga.del .fi{color:var(--hib)}.pga[aria-pressed=true] .fi{color:#2f8a3b}.pga:disabled{opacity:.35}
 .pgar{display:flex;align-items:center;gap:2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0}.pgar .pga{padding:0 8px;min-width:40px;justify-content:center}.pgar .dv{flex:1;text-align:center;font-size:13px;color:var(--mute)}
