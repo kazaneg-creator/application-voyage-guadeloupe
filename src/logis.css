@@ -69,3 +69,7 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
 .lgnights{display:flex;gap:10px;flex-wrap:wrap}
 .lgnights label{display:flex;align-items:center;gap:6px;font-size:14px}
 .lgok{width:100%;min-height:52px;font-size:17px}
+
+/* île du logement déjà choisi (25/12/2026) */
+.lgi>summary>small{white-space:nowrap}.lgi summary small.lgok1{display:flex;width:fit-content;max-width:100%;margin-top:3px;line-height:1.25;align-items:center;gap:4px;min-width:0;padding:3px 10px 3px 7px;border-radius:999px;background:var(--sea2);color:var(--ink);font-weight:600}.lgok1 .fi{width:15px;height:15px;flex:none;color:#2f8a3b}.lgok1 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:359px){.lgi>summary:has(.lgok1)>small{display:none}}

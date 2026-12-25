@@ -1441,6 +1441,10 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
 .lgnights{display:flex;gap:10px;flex-wrap:wrap}
 .lgnights label{display:flex;align-items:center;gap:6px;font-size:14px}
 .lgok{width:100%;min-height:52px;font-size:17px}
+
+/* île du logement déjà choisi (25/12/2026) */
+.lgi>summary>small{white-space:nowrap}.lgi summary small.lgok1{display:flex;width:fit-content;max-width:100%;margin-top:3px;line-height:1.25;align-items:center;gap:4px;min-width:0;padding:3px 10px 3px 7px;border-radius:999px;background:var(--sea2);color:var(--ink);font-weight:600}.lgok1 .fi{width:15px;height:15px;flex:none;color:#2f8a3b}.lgok1 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:359px){.lgi>summary:has(.lgok1)>small{display:none}}
 /* nouveau voyage (22/12/2026) */
 .rzbox{display:flex;gap:14px;align-items:flex-start;margin:22px 0 10px;padding:16px;border-radius:20px;border:1.5px dashed light-dark(#d9a3ac,#7d4a52);background:#fff6f4;background:light-dark(#fff6f4,#2a1f21)}@supports not (color:light-dark(#000,#fff)){:where(:root[data-theme=dark]) /* nouveau voyage (22/12/2026) */
 .rzbox{background:#2a1f21}@media (prefers-color-scheme:dark){:where(:root:not([data-theme=light])) /* nouveau voyage (22/12/2026) */
@@ -4059,7 +4063,7 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
     <details class="lgopt lgd" id="lgcom"${gpsErr?' open':''}><summary><span class="lgoi">${pgi('map')}</span><span><b>Choisir une commune</b><small>32 communes, ou un quartier par la recherche</small></span><span class="lgch">▾</span></summary>
      <input type="search" id="bq" placeholder="Rechercher : Deshaies, Malendure, Terre-de-Haut…" aria-label="Rechercher une commune ou un quartier">
      <div id="lgres"></div>
-     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"${eff&&lgIsle(eff.lat,eff.lon)===n?' open':''}><summary>${lgThumb(n)}<span class="lgin">${esc(n)}</span><small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
+     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"><summary>${lgThumb(n)}<span class="lgin">${esc(n)}${eff&&lgIsle(eff.lat,eff.lon)===n?`<small class="lgok1">${pgi('check')}<span class="sr">Ton logement : </span>${esc(eff.n.replace(/^.*près de /i,''))}</small>`:''}</span><small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
     </details>
     <details class="lgopt lgd"><summary><span class="lgoi">${pgi('info')}</span><span><b>Coordonnées précises</b><small>Copiées depuis Google Maps ou ta réservation</small></span><span class="lgch">▾</span></summary>
      <p class="mute lgsm">Dans Google Maps, appui long sur le logement, puis copie les chiffres, par exemple 16.2245, -61.3862.</p>
@@ -4070,7 +4074,10 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
   const nearest=(a,b)=>LOC.filter(l=>l[3]<2).reduce((m,l)=>{const x=(l[1]-a)**2+(l[2]-b)**2;return x<m[0]?[x,l[0]]:m},[1e9,''])[1];
   const go=c=>lgStep2(i,c);
   const pick=k=>{const l=LOC[k];go({n:l[0],lat:l[1],lon:l[2],src:'loc'})};
-  sh.querySelectorAll('.lgi').forEach(x=>x.addEventListener('toggle',()=>{if(!x.open)return;x.querySelectorAll('small[data-n]').forEach(s=>{if(s.textContent)return;const l=LOC[+s.dataset.n],k=+s.dataset.n;if(!cnt.has(k))cnt.set(k,lgNear({lat:l[1],lon:l[2]}).length);s.textContent=cnt.get(k)+' lieux à 30 min'})}));
+  sh.querySelectorAll('.lgi').forEach(x=>x.addEventListener('toggle',()=>{if(!x.open)return;
+    /* une seule île ouverte à la fois ; à chaque arrivée sur l'écran, tout est fermé (25/12/2026) */
+    sh.querySelectorAll('.lgi[open]').forEach(y=>{if(y!==x)y.open=false});if(x.getBoundingClientRect().top<sh.getBoundingClientRect().top)x.scrollIntoView({block:'start'});
+    x.querySelectorAll('small[data-n]').forEach(s=>{if(s.textContent)return;const l=LOC[+s.dataset.n],k=+s.dataset.n;if(!cnt.has(k))cnt.set(k,lgNear({lat:l[1],lon:l[2]}).length);s.textContent=cnt.get(k)+' lieux à 30 min'})}));
   sh.querySelectorAll('.lgc').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
   $('bq').oninput=()=>{const q=nrm($('bq').value.trim()),r=$('lgres');$('lggrp').hidden=!!q;if(!q){r.innerHTML='';return}
     const L=LOC.filter(l=>nrm(l[0]).includes(q)).sort((a,b)=>(nrm(a[0]).startsWith(q)?0:1)-(nrm(b[0]).startsWith(q)?0:1)||a[3]-b[3]).slice(0,25);

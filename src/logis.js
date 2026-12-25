@@ -42,7 +42,7 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
     <details class="lgopt lgd" id="lgcom"${gpsErr?' open':''}><summary><span class="lgoi">${pgi('map')}</span><span><b>Choisir une commune</b><small>32 communes, ou un quartier par la recherche</small></span><span class="lgch">▾</span></summary>
      <input type="search" id="bq" placeholder="Rechercher : Deshaies, Malendure, Terre-de-Haut…" aria-label="Rechercher une commune ou un quartier">
      <div id="lgres"></div>
-     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"${eff&&lgIsle(eff.lat,eff.lon)===n?' open':''}><summary>${lgThumb(n)}<span class="lgin">${esc(n)}</span><small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
+     <div id="lggrp">${groups.map(([n,L],gi)=>`<details class="lgi"><summary>${lgThumb(n)}<span class="lgin">${esc(n)}${eff&&lgIsle(eff.lat,eff.lon)===n?`<small class="lgok1">${pgi('check')}<span class="sr">Ton logement : </span>${esc(eff.n.replace(/^.*près de /i,''))}</small>`:''}</span><small>${L.length} commune${L.length>1?'s':''}</small></summary><div class="lgl">${L.map(l=>`<button type="button" class="lgc" data-k="${LOC.indexOf(l)}"><b>${esc(l[0])}</b><small data-n="${LOC.indexOf(l)}"></small></button>`).join('')}</div></details>`).join('')}</div>
     </details>
     <details class="lgopt lgd"><summary><span class="lgoi">${pgi('info')}</span><span><b>Coordonnées précises</b><small>Copiées depuis Google Maps ou ta réservation</small></span><span class="lgch">▾</span></summary>
      <p class="mute lgsm">Dans Google Maps, appui long sur le logement, puis copie les chiffres, par exemple 16.2245, -61.3862.</p>
@@ -53,7 +53,10 @@ function baseSheet(i,gpsErr){const D=plan.days;if(i==null)i=dIdx(curDay());const
   const nearest=(a,b)=>LOC.filter(l=>l[3]<2).reduce((m,l)=>{const x=(l[1]-a)**2+(l[2]-b)**2;return x<m[0]?[x,l[0]]:m},[1e9,''])[1];
   const go=c=>lgStep2(i,c);
   const pick=k=>{const l=LOC[k];go({n:l[0],lat:l[1],lon:l[2],src:'loc'})};
-  sh.querySelectorAll('.lgi').forEach(x=>x.addEventListener('toggle',()=>{if(!x.open)return;x.querySelectorAll('small[data-n]').forEach(s=>{if(s.textContent)return;const l=LOC[+s.dataset.n],k=+s.dataset.n;if(!cnt.has(k))cnt.set(k,lgNear({lat:l[1],lon:l[2]}).length);s.textContent=cnt.get(k)+' lieux à 30 min'})}));
+  sh.querySelectorAll('.lgi').forEach(x=>x.addEventListener('toggle',()=>{if(!x.open)return;
+    /* une seule île ouverte à la fois ; à chaque arrivée sur l'écran, tout est fermé (25/12/2026) */
+    sh.querySelectorAll('.lgi[open]').forEach(y=>{if(y!==x)y.open=false});if(x.getBoundingClientRect().top<sh.getBoundingClientRect().top)x.scrollIntoView({block:'start'});
+    x.querySelectorAll('small[data-n]').forEach(s=>{if(s.textContent)return;const l=LOC[+s.dataset.n],k=+s.dataset.n;if(!cnt.has(k))cnt.set(k,lgNear({lat:l[1],lon:l[2]}).length);s.textContent=cnt.get(k)+' lieux à 30 min'})}));
   sh.querySelectorAll('.lgc').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
   $('bq').oninput=()=>{const q=nrm($('bq').value.trim()),r=$('lgres');$('lggrp').hidden=!!q;if(!q){r.innerHTML='';return}
     const L=LOC.filter(l=>nrm(l[0]).includes(q)).sort((a,b)=>(nrm(a[0]).startsWith(q)?0:1)-(nrm(b[0]).startsWith(q)?0:1)||a[3]-b[3]).slice(0,25);
