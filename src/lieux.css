@@ -380,6 +380,9 @@
 #lxtype [role=menu]:has([aria-checked=true]) [aria-checked=false]>img{filter:saturate(.45)}
 #lxtype .lxty:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 @media (min-width:720px){#lxtype [role=menu]{grid-template-columns:repeat(4,minmax(0,1fr))}#lxtype .lxty{height:170px}}
+/* téléphone : titre au-dessus puis 2 cartes par ligne (25/12/2026) */
+.lxtyh .court{display:none}
+@media (max-width:719px){#lxtype:not([hidden]){display:block}#lxtype .lxty{height:150px}.lxtyt b{font-size:24px}.lxtyh .long{display:none}.lxtyh .court{display:block}}
 @media (prefers-reduced-motion:reduce){.lxtys{animation:none}}
 .lxoptn{margin:6px 12px 4px;font-size:13px;color:var(--mute)}
 /* boussole rose des vents (22/12/2026) */
