@@ -54,6 +54,7 @@ function hoArr(p,t,dow,dt){const S=hoSlots(p,dow,dt);
   if(p.cat==='resto'){if(S)for(const [a,b] of S){const s=restoAt(Math.max(t,a));if(s<=b-30)return s}return restoAt(t)}
   if(S)for(const [a,b] of S){if(t<a)return a-t<=60?a:t;if(t<b)return t}return t}
 hourIssue=function(x,dow){const p=x.p,h=hoursOf(p);if(!h)return '';const cl=hoClosed(p,dow,x.dt);if(cl)return cl;
+  if(h.mi&&x.st>840)return 'Service annoncé le midi seulement';
   const S=hoSlots(p,dow,x.dt),r=p.cat==='resto';
   if(S&&x.st!=null){const n=S.length;
     if(x.st<S[0][0])return `Ouvre à ${hm(S[0][0])} : arrivée prévue trop tôt`;

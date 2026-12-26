@@ -46,6 +46,6 @@ function vlCheck(){vlT=0;if(plan!==vlP)return vlSnap();
 setTimeout(vlSnap,0);
 /* journée calculée par l'application (jamais une journée modifiée à la main) : retire l'étape la moins utile tant que c'est trop long */
 function vlTrim(d){for(let n=0;n<6;n++){d.steps=hoOrder(d);if(!vlSev(timeline(d)))return;let b=null;
-    d.steps.filter(s=>!s.lock&&!s.mom&&!isDone(s.id)).forEach(s=>{const st=d.steps.filter(x=>x!==s),v=vlSev(hoT(d,st)),k=(v?1e5+v*100:0)+match(byId(s.id))+durMin(byId(s.id).duree)/10;if(!b||k<b[0])b=[k,st]});
+    d.steps.filter(s=>!s.lock&&!s.mom&&!isDone(s.id)).forEach(s=>{const st=d.steps.filter(x=>x!==s),v=vlSev(hoT(d,st)),k=(v?1e5+v*100:0)+(dzR(byId(s.id))?500:0)+match(byId(s.id))+durMin(byId(s.id).duree)/10;if(!b||k<b[0])b=[k,st]});
     if(!b)return;d.steps=b[1]}}
 {const _s=savePlan;savePlan=function(){plan.days.forEach(d=>{if(!d.mod&&!d.compo&&d.steps.length&&!vlPast(d)&&(plan!==vlP||!vlS[d.id]||vlS[d.id].g!==vlSig(d))&&vlJ)vlTrim(d)});_s();if(!vlT)vlT=setTimeout(vlCheck,0)}}

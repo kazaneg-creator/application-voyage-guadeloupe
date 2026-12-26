@@ -42,6 +42,7 @@ for(const w of [320,390,820])J.push((async()=>{const p=await open(w),ok=(c,m)=>{
 /* trajets longs, tous les jours, position, date */
 J.push((async()=>{const p=await open(390,844,{geolocation:{latitude:16.33,longitude:-61.70},permissions:['geolocation']}),ok=(c,m)=>{if(!c)err.push('route '+m)};
  await p.evaluate(()=>__t("setDate('2027-01-11')"));
+ /* la question « Où dors-tu ? » d'une île s'ouvre 0,4 s après l'affichage du jour (testée dans isl1 et isl2) : coupée ici, elle masquait parfois le bouton */await T(p,'islAsk=()=>{}');
  for(let j=1;j<=15;j++){await p.evaluate(j=>__t(`(()=>{if($('sheet').open)$('sheet').close();pgGo('J${j}')})()`),j);const a=await sync(p);await p.click('#dcompo');if(await p.locator('#cznone').count())await p.click('#cznone');const n=await T(p,'cpList().length');if(n<3)err.push('J'+j+' '+n+' idées');
   await T(p,"(()=>{const x=cpList().find(x=>!x.w&&!x.cl);cpAdd(x.p.id)})()");ok(await T(p,'CP.steps.length')===1,'J'+j+' ajout');
   ok(await T(p,"(L=>{const k=L.findIndex(x=>x.cl);return k<0||L.slice(k).every(x=>x.cl)})(cpList())"),'J'+j+' fermés pas en dernier');

@@ -57,6 +57,8 @@ function orderFrom(H,ids){
 const TWIN={41:155,155:41,38:156,156:38,61:62,62:61};
 /* même site : une seule des deux fiches par séjour dans les propositions (choix de l'utilisateur, 26/12/2026) */
 const SOLO={61:62,62:61},soloOk=(id,d)=>!SOLO[id]||!isDone(SOLO[id])&&!plan.days.some(x=>x!==d&&x.steps.some(s=>s.id===SOLO[id]));
+/* La Désirade : un déjeuner au restaurant par journée proposée, choisi à parts égales sur la note, le cadre (les deux sont sur la plage) et la proximité des visites (choix de l'utilisateur, 26/12/2026) */
+const dzR=p=>!!p&&p.cat==='resto'&&zone(p)==='D';
 /* remplit une journée : score « Pour vous » moins le temps de route, rayon et route plafonnés selon le rythme, variété, horaires, calendrier */
 function fillDay(d,pool,tg){
   const i=dIdx(d),N=plan.days.length,kind=typeof tg==='string'?tg:kindOf(i)==='arr'?'arr':'',H=hubOf(d);
@@ -79,9 +81,13 @@ function fillDay(d,pool,tg){
   /* vrai trajet du jour (23/12/2026) : départ du logement de la veille ou du jour, arrivée au logement du soir, avec route jusqu'au port et traversée */
   const se=kind==='arr'?null:dayEnds(d),Hs=se&&se[0]||HT,He=se&&se[1]||HT,l0=Hs&&H&&Hs.z!==H.z?legPort(Hs,H):null,pr=l0&&l0.port&&l0.road?l0.road.min:0;
   if(pr&&(!d.mod||d.auto)){const [a,b]=d.start.split(':').map(Number),m=Math.max(390,Math.floor((a*60+b-pr)/5)*5);d.start=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')} /* départ avancé selon la route jusqu'au port, jamais avant 6h30 */
-  const seq=ids=>momOrder(orderFrom(H,ids).map(id=>({id,d:oldD(id),...pinOf(id)})),d.start,Hs,He),pinEnd=pins?timeline({start:d.start,steps:seq(keep)},Hs,He).actEnd:0;
+  const seq0=ids=>momOrder(orderFrom(H,ids).map(id=>({id,d:oldD(id),...pinOf(id)})),d.start,Hs,He);
+  /* place du déjeuner dans la journée : la position qui fait le moins attendre et rouler */
+  const seq=ids=>{const r=ids.find(id=>dzR(byId(id))&&!pinOf(id).mom);if(r==null)return seq0(ids);const o=seq0(ids.filter(x=>x!==r)),m={id:r,d:oldD(r)};let b=null;
+    for(let k=0;k<=o.length;k++){const st=[...o.slice(0,k),m,...o.slice(k)],T=timeline({id:d.id,start:d.start,steps:st},Hs,He),x=T.L.find(x=>x.p.id===r),v=T.actEnd+T.road+(x.st>840?1e4:0);if(!b||v<b[0])b=[v,st]}return b[1]};
+  const pinEnd=pins?timeline({start:d.start,steps:seq(keep)},Hs,He).actEnd:0;
   const test=ids=>{const tmp={start:d.start,steps:seq(ids)},T=timeline(tmp,Hs,He);
-    const day=T.L.filter(x=>!EVE(x.p)),free=day.filter(x=>!x.s.mom),dayEnd=free.length?free[free.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
+    const day=T.L.filter(x=>!EVE(x.p)),free=day.filter(x=>!x.s.mom),dayEnd=free.length?free[free.length-1].en:0,eve=T.L.some(x=>EVE(x.p)&&!dzR(x.p));if(T.L.some(x=>dzR(x.p)&&x.st>840&&!keep.includes(x.p.id)))return null;
     if(dayEnd>18.5*60||T.actEnd>Math.max(pinEnd,(eve?21.5:19.5)*60))return null;
     if(pins&&T.L.some(x=>x.s.mom&&pgMom(x.st)[0]!==x.s.mom)&&ids.length>keep.length)return null;
     if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;
@@ -91,17 +97,17 @@ function fillDay(d,pool,tg){
     if(T.L.some(x=>EMB[x.p.id])&&T.end>20.5*60&&ids.length>keep.length)return null;
     if(T.back&&T.back.port&&(T.actEnd>17*60||T.end>20.5*60)&&ids.length>keep.length)return null; /* aller-retour en bateau dans la journée : fin sur l'île à 17h [À VÉRIFIER], retour au logement à 20h30 au plus tard (choix de l'utilisateur) */
     if(T.road>rmax&&ids.length>keep.length)return null;
-    if(day.filter(x=>x.p.cat!=='gouter'&&x.p.cat!=='marche').length>mx||day.reduce((a,x)=>a+x.du,0)>vmax||T.L.filter(x=>EVE(x.p)).length>emax)return null;
-    if(T.L.length>Math.max(maxSt,keep.length))return null;
+    if(day.filter(x=>x.p.cat!=='gouter'&&x.p.cat!=='marche').length>mx||day.reduce((a,x)=>a+x.du,0)>vmax||T.L.filter(x=>EVE(x.p)&&!dzR(x.p)).length>emax)return null;
+    if(T.L.filter(x=>!dzR(x.p)).length>Math.max(maxSt,keep.length))return null;
     if(T.L.some(x=>!keep.includes(x.p.id)&&(i=>i&&!/trop tôt/.test(i))(hourIssue(x,dow))))return null;
     return tmp};
   const isl=N<=4&&!d.exc?ileAt(H):null,prev=plan.days[i-1],next=plan.days[i+1],noHard=hardRando(prev)||hardRando(next),pm=mainCat(prev),rep2=pm&&pm===mainCat(plan.days[i-2])?pm:'';
   const kidOk=p=>kids==='moins6'?!(p.cat==='rando'&&(durMin(p.duree)>60||/^(dif|mod)/i.test(p.diff||'')))&&p.cat!=='soiree':kids==='6-12'?!(p.cat==='rando'&&/^dif/i.test(p.diff||'')):true;
   const src=kind==='rest'||kind==='last'?new Set([...pool,...P.filter(p=>p.cat==='plage').map(p=>p.id)]):pool;
-  let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)&&islOk(p,isl)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
+  let cand=[...src].map(byId).filter(p=>p&&p.lat&&!isDone(p.id)&&!hideReason(p)&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)&&islOk(p,isl)&&!dzR(p)&&catOk(p)&&kidOk(p)&&!(noHard&&p.cat==='rando'&&/^dif/i.test(p.diff||''))).map(p=>({p,t:tmin(H,p)})).filter(x=>x.t<=rad);
   const cal=p=>{if(dow==null)return 0;const h=hoursOf(p);let v=0;if((p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)v+=8;if(dow===0&&p.cat==='plage')v-=10;return v};
   const used=new Set(plan.days.filter(x=>x!==d).flatMap(x=>x.steps.map(s=>s.id))),x0=p=>tmin(H,p);if(kind==='last'){const fr=cand.filter(x=>!used.has(x.p.id));if(fr.length)cand=fr} /* dernier matin : un lieu pas encore vu si possible, sinon une dernière baignade */
-  let ids=keep.slice(),best=test(ids)||{start:d.start,steps:pins?seq(ids):ids.map(id=>({id,d:oldD(id)}))};
+  const grow=s0=>{let ids=[...keep,...s0],best=test(ids)||(s0.length?null:{start:d.start,steps:pins?seq(ids):ids.map(id=>({id,d:oldD(id)}))});if(!best)return null;
   for(let n=0;n<10;n++){
     const cats={};ids.forEach(id=>{const c=byId(id).cat;cats[c]=(cats[c]||0)+1});
     const pts=ids.map(byId).filter(q=>q&&q.lat),near=p=>Math.min(x0(p),...pts.map(q=>tmin(q,p)));
@@ -109,6 +115,9 @@ function fillDay(d,pool,tg){
     let added=false;
     for(const x of ranked){const r=test([...ids,x.p.id]);if(r){ids.push(x.p.id);best=r;added=true;break}}
     if(!added)break}
+    return {ids,best}};
+  const seeds=H.z==='D'&&kind!=='last'&&!keep.some(id=>dzR(byId(id)))?P.filter(p=>dzR(p)&&!p.na&&!isDone(p.id)&&!used.has(p.id)&&!hideReason(p)&&!hoShut(p,d)&&isleOk(p.id,d)):[];
+  const best=seeds.map(p=>{const g=grow([p.id]);if(!g)return null;const T=timeline(g.best,Hs,He);return {...g,v:g.ids.filter(id=>id!==p.id).reduce((a,id)=>a+match(byId(id)),0)+avg(webR(p))*10-T.road}}).filter(Boolean).sort((a,b)=>b.v-a.v)[0]?.best||grow([]).best;
   if(kind==='last')best.steps.forEach(s=>{const q=byId(s.id);if(q&&q.cat==='plage'&&(s.d??durMin(q.duree))>120)s.d=120}); /* dernier matin : baignade ramenée à 2 h */
   d.steps=best.steps.map(s=>lockOf(s.id)?{...s,lock:true}:s);
   /* 1re étape sur un îlet : départ avancé selon la route jusqu'à l'embarcadère, jamais avant 6h30 (23/12/2026) */

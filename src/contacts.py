@@ -28,4 +28,6 @@ CT = {
  140: dict(tel=['+590 590 28 85 45'], n="numéro tiré d'un annuaire (Wanderlog)"),
  141: dict(tel=['+590 590 84 85 75'], web='https://lakazdudouanier.com/', k='o'),
  145: dict(web='https://www.lesbalancoires.com', k='o'),
+ 157: dict(tel=['+590 590 20 01 29', '+590 690 49 49 33'], n="numéros donnés par Lonely Planet ; le premier figure aussi dans Overture Maps"),
+ 158: dict(tel=['+590 590 20 02 33'], n="numéro donné par Lonely Planet"),
 }

@@ -345,5 +345,23 @@ SUG += [
   "pres": "La plage de la Datcha, au Gosier, cette fois en journée, pour la baignade. Selon Marc, c'est une superbe plage, mais le stationnement est compliqué : choisis bien l'horaire ou arrive tôt. Elle est aussi proposée le soir dans le tableau de Marc.",
   "h": {"t": "Accès libre (plage)", "k": "l", "d": None}},
 ]
+# 26/12/2026 : deux restaurants de La Désirade choisis par l'utilisateur (l'île n'en avait aucun). Données lues dans des résultats de recherche web du 26/12/2026.
+# mi : service annoncé le midi seulement. Les horaires de La Payotte diffèrent selon les sources : jours communs gardés (mercredi à dimanche).
+_DZR = "Retenu par l'utilisateur le 26/12/2026 parmi quatre adresses de La Désirade, sur la qualité et le cadre."
+SUG += [
+ {"id": 157, "nom": "La Payotte", "cat": "resto", "ile": "La Désirade", "lieu": "Beauséjour (plage à Fifi)", "lat": 16.3032, "lon": -61.0704, "gc": "v",
+  "src": "Overture Maps, « Restaurant La Payotte », plage à Fifi", "tarif": "Environ 25 € par personne selon l'office de tourisme [À VÉRIFIER]", "duree": "1h30", "diff": "", "resa": 2, "just": _DZR,
+  "url": "https://lesilesdeguadeloupe.com/tourism/en-gb/restaurants/4202-la-payotte", "st": "Office de tourisme",
+  "pres": "Une terrasse sur le sable de la plage à Fifi, face au lagon, à deux pas du port. On y vient pour le poisson grillé, le court-bouillon et la langouste. Les avis récents saluent la langouste et l'accueil. Appelle avant de venir : les jours et horaires varient selon les sources.",
+  "h": {"t": "Du mercredi au dimanche selon Lonely Planet ; d'autres sources annoncent aussi le lundi et le mardi [À VÉRIFIER] · appeler avant de venir", "d": [0, 3, 4, 5, 6], "k": "u", "s": "Lonely Planet, Tripadvisor, Petit Futé (sources divergentes)"},
+  "r": [{"v": 4.4, "n": 314, "s": "Tripadvisor", "u": "https://www.tripadvisor.co.uk/Restaurant_Review-g3838829-d3418385-Reviews-Restaurant_La_Payotte-La_Desirade_Guadeloupe.html"},
+        {"v": 4.5, "n": 265, "s": "Google (cité par Wanderlog)", "u": "https://wanderlog.com/place/details/7936602/restaurant-la-payotte"}]},
+ {"id": 158, "nom": "La Roulotte", "cat": "resto", "ile": "La Désirade", "lieu": "Plage du Souffleur", "lat": 16.31716, "lon": -61.03786, "gc": "p",
+  "src": "Position de la plage du Souffleur, où se trouve le restaurant (emplacement exact non trouvé)", "tarif": "Plats de 10 à 15 € selon Lonely Planet · menu langouste à 20 € selon Air Caraïbes [À VÉRIFIER]", "duree": "1h30", "diff": "", "resa": 1, "just": _DZR,
+  "url": "https://lesilesdeguadeloupe.com/tourism/en-ca/restaurants/4307-la-roulotte", "st": "Office de tourisme",
+  "pres": "Une adresse simple, les pieds dans le sable, au bord de la plage du Souffleur : idéale après la baignade. Poisson et poulet grillés, fricassée de lambi, langouste, sandwichs. Les avis aiment le cadre, l'accueil et le flan coco. Appelle avant de venir.",
+  "h": {"t": "Le midi, du mardi au dimanche selon Lonely Planet [À VÉRIFIER] · appeler avant de venir", "d": [0, 2, 3, 4, 5, 6], "mi": 1, "k": "u", "s": "Lonely Planet (fiche non datée)"},
+  "r": [{"v": 4.7, "n": 95, "s": "Tripadvisor", "u": "https://www.tripadvisor.co.uk/Restaurant_Review-g3838829-d15617450-Reviews-La_Roulotte-La_Desirade_Guadeloupe.html"}]},
+]
 NOTES_NONE.update({156: "Pas de note propre : le tableau de Marc note la fiche nocturne de la même plage."})
 NOTES_NONE.update({155: "Pas de note propre : le tableau de Marc note la fiche nocturne de la même plage."})

@@ -585,7 +585,7 @@ rep("if(x.p.cat==='resto')g=Math.max(g,restoAt(t));else if(k===L.length-1&&x.p.c
 rep("let [h,m]=(d.start||'08:30').split(':').map(Number),t=h*60+m,visit=0", "const hdt=hoDate(d),hdw=hdt?hdt.getDay():null;let [h,m]=(d.start||'08:30').split(':').map(Number),t=h*60+m,visit=0")
 rep("(i=>i&&!/trop tôt/.test(i))(hourIssue(x,dow))", "hourIssue(x,dow)")
 rep("const test=ids=>{const tmp={start:d.start,steps:seq(ids)},T=", "const test=ids=>{const tmp={id:d.id,start:d.start,steps:seq(ids)};if(T0iss(tmp,keep))tmp.steps=hoOrder(tmp,Hs,He);const T=")
-rep("const seq=ids=>momOrder(orderFrom(H,ids)", "const T0iss=(t,k)=>hoIss(timeline(t,Hs,He),dow).some(x=>!k.includes(x.p.id));const seq=ids=>momOrder(orderFrom(H,ids)")
+rep("const seq0=ids=>momOrder(orderFrom(H,ids)", "const T0iss=(t,k)=>hoIss(timeline(t,Hs,He),dow).some(x=>!k.includes(x.p.id));const seq0=ids=>momOrder(orderFrom(H,ids)")
 rep("&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)", "&&!isPT(p)&&!p.na&&!hoShut(p,d)&&soloOk(p.id,d)&&zone(p)===H.z&&isleOk(p.id,d)")
 rep("const hi=hourIssue(x,dow);if(hi&&!/trop tôt/.test(hi))s+=1000;", "const hi=hourIssue(x,dow);if(hi)s+=1000;")
 rep("x.p.cat==='soiree'&&!x.s.mom&&x.st<1080)", "x.p.cat==='soiree'&&!dayBar(x.p)&&!x.s.mom&&x.st<1080)")
@@ -630,7 +630,7 @@ rep("    if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;", "  
 # ---------- plages de jour : fin à 18h00 (26/12/2026) ----------
 rep("x.du=x.s.d??durMin(x.p.duree);t+=x.du;", "x.du=plDu(x,t);t+=x.du;")
 rep("/* ---------- routage ---------- */", open(SP + 'plage.js').read() + "\n/* ---------- routage ---------- */")
-rep(".some(x=>!k.includes(x.p.id));const seq=ids=>", ".some(x=>!k.includes(x.p.id))||timeline(t,Hs,He).L.some(x=>x.cut);const seq=ids=>")
+rep(".some(x=>!k.includes(x.p.id));const seq0=ids=>", ".some(x=>!k.includes(x.p.id))||timeline(t,Hs,He).L.some(x=>x.cut);const seq0=ids=>")
 # ---------- composer sa journée (26/12/2026) ----------
 rep("/* ---------- routage ---------- */", open(SP + 'compo.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'compo.css').read() + "</style>")
