@@ -82,6 +82,11 @@ function hoOrder(d,Hs,He){const st=d.steps,dow=dowOf(d),run=s=>hoT(d,s,Hs,He);le
       for(let k=0;k<=rest.length;k++){const s=rest.slice(0,k).concat([x.s],rest.slice(k)),t=run(s),b=hoIss(t,dow).length;if(b>=B.length)continue;
         const sc=b*1e4+t.L.filter(y=>y.s.mom&&pgMom(y.st)[0]!==y.s.mom).length*1e5+t.end+t.road;if(!best||sc<best.sc)best={sc,s,t}}}
     if(!best||best.sc>=1e5)break;cur=best.s;T=best.t;B=hoIss(T,dow)}
+  /* plage écourtée à 18h00 : la passer plus tôt si cela ne crée ni problème ni grand détour */
+  for(const x of T.L.filter(x=>x.cut&&!x.s.mom&&!isDone(x.p.id))){const nc=T.L.filter(y=>y.cut).length,rest=cur.filter(s=>s!==x.s);let best=null;
+    for(let k=0;k<=rest.length;k++){const s=rest.slice(0,k).concat([x.s],rest.slice(k)),t=run(s);if(t.L.filter(y=>y.cut).length>=nc||hoIss(t,dow).length>B.length||t.road>T.road+30||t.actEnd>Math.max(T.actEnd+60,1170)||t.L.some(y=>y.s.mom&&pgMom(y.st)[0]!==y.s.mom))continue;
+      const sc=t.road+t.end/4;if(!best||sc<best.sc)best={sc,s,t}}
+    if(best){cur=best.s;T=best.t}}
   return cur}
 /* une journée reste-t-elle raisonnable ? (T0 : journée avant l'ajout) */
 function hoFine(T,T0){const day=T.L.filter(x=>!EVE(x.p)),de=day.length?day[day.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
@@ -92,7 +97,7 @@ function hoFine(T,T0){const day=T.L.filter(x=>!EVE(x.p)),de=day.length?day[day.l
 function hoBest(s,d,strict,on){const p=byId(s.id);if(hoShut(p,d))return null;const dow=dowOf(d),rest=(on||d.steps).filter(y=>y.id!==s.id),T0=hoT(d,rest),b0=hoIss(T0,dow).length;let best=null;
   for(let k=rest.length;k>=0;k--){const st=rest.slice(0,k).concat([s],rest.slice(k)),T=hoT(d,st);if(hoIss(T,dow).length>b0)continue;
     if(T.L.some(y=>y.s.mom&&pgMom(y.st)[0]!==y.s.mom))continue;if(strict&&!hoFine(T,T0))continue;
-    const x=T.L.find(y=>y.s===s),sc=T.road-T0.road+(T.end-T0.end)/4;if(!best||sc<best.sc-.5)best={sc,steps:st,T,x,d}}
+    const x=T.L.find(y=>y.s===s),sc=T.road-T0.road+(T.end-T0.end)/4+60*T.L.filter(y=>y.cut).length;if(!best||sc<best.sc-.5)best={sc,steps:st,T,x,d}}
   return best}
 const hoMax=()=>({calme:2,equilibre:3,intense:5}[RY()]||3);
 const hoActs=d=>d.steps.filter(s=>{const p=byId(s.id);return p&&!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche'}).length;
@@ -128,9 +133,9 @@ function hoFixAll(){const t=todayId(),k0=t?dIdx(plan.days.find(d=>d.id===t)):0,o
 
 /* ---------- ajout ou déplacement à la main : prévenir et proposer mieux ---------- */
 function hoAsk(p,why,alt,yes,force,no){const sh=$('sheet');
-  sh.innerHTML=`<div class="body"><div class="dh"><h2>Fermé à ce moment-là</h2></div><p><b>${esc(p.nom)}</b></p><ul class="mompb"><li>${esc(why)}.</li></ul>
+  sh.innerHTML=`<div class="body"><div class="dh"><h2>${/^Plage/.test(why)?'Trop tard pour la plage':'Fermé à ce moment-là'}</h2></div><p><b>${esc(p.nom)}</b></p><ul class="mompb"><li>${esc(why)}.</li></ul>
    ${alt?`<p>Je te propose le <b>${esc(hoWhen(alt.d,alt.x))}</b>, pendant les horaires d'ouverture trouvés.</p>`:`<p>Je n'ai pas trouvé de créneau ouvert qui convienne dans ton séjour.</p>`}
-   <div class="row" style="margin-top:12px">${alt?`<button class="btn go" id="hoalt">Mettre au ${esc(hoWhen(alt.d,alt.x))}</button>`:''}<button class="btn" id="hoyes">${esc(yes)}</button><button class="btn" id="hono">Annuler</button></div></div>`;
+   <div class="row" style="margin-top:12px">${alt?`<button class="btn go" id="hoalt">Mettre au ${esc(hoWhen(alt.d,alt.x))}</button>`:''}<button class="btn" id="hoyes"${/^Plage/.test(why)?' hidden':''}>${esc(yes)}</button><button class="btn" id="hono">Annuler</button></div></div>`;
   $('hono').onclick=()=>{sh.close();if(no)no()};$('hoyes').onclick=()=>{force();sh.close()};
   if(alt)$('hoalt').onclick=()=>{alt.go();sh.close()};if(!sh.open)sh.showModal()}
 const hoEnd=msg=>{savePlan();renderDay();renderFav();toast(msg)};
@@ -139,6 +144,7 @@ function hoPut(s,d,from){const p=byId(s.id),off=()=>{if(from){from.steps=from.st
     to=(o,st)=>{off();o.steps=st;o.mod=true},vb=from?'Déplacé vers le ':'';
   const say=(o,x)=>from?`Déplacé vers le ${dayLabel(o).toLowerCase()}${x?', à '+hm(x.st):''}`:`${p.nom} ajouté au ${dayLabel(o)}${x?', à '+hm(x.st):''}`;
   const st=d.steps.concat([s]),T=hoT(d,st),x=T.L.find(y=>y.s===s),dow=dowOf(d),T0=timeline(d),why=x&&hourIssue(x,dow);
+  if(!why&&x&&x.cut){const r=hoBest(s,d),ok=r&&!r.T.L.some(y=>y.cut)&&hoFine(r.T,T0);to(d,ok?r.steps:st);hoEnd(ok?say(d,r.x):`${p.nom} : écourtée pour finir à 18h00 (${dur(x.du)} sur place)`);return}
   if(!why){to(d,st);hoEnd(say(d));return}
   const r=hoBest(s,d);if(r&&hoFine(r.T,T0)){to(d,r.steps);hoEnd(say(d,r.x)+' (heures d\'ouverture)');return}
   const f=hoFind(s,d)||hoFind(s,d,1)||hoFind(s,d,9,false),alt=f&&(!from||f.d!==from||f.d.steps.length>1)?f:null;
@@ -150,5 +156,3 @@ function hoSwapCheck(d,old,p){const dow=dowOf(d),was=new Set(hoIss(hoT(d,old),do
   hoAsk(x.p,bad.map(b=>(b===x?'':b.p.nom+' : ')+hourIssue(b,dow)).join('. '),null,'Garder ce nouvel ordre',()=>{d.steps=nw;d.mod=true;hoEnd('Ordre modifié')},back);
   const q=$('sheet').querySelector('.mompb+p');if(q)q.textContent='Avec ce nouvel ordre, l\'étape tombe en dehors des horaires d\'ouverture.';return true}
 
-/* ---------- sans date d'arrivée : rappel bien visible ---------- */
-function hoDateBox(){return plan.date?'':`<div class="note warn hodate">${pgi('time')}<div><b>Indique ta date d'arrivée</b><span>Sans elle, le programme respecte les heures d'ouverture, mais ne peut pas éviter les jours de fermeture.</span><button type="button" class="btn go" id="hodate">Indiquer ma date</button></div></div>`}

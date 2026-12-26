@@ -303,7 +303,7 @@
 .lxsh.av b{font:700 26px Caveat,cursive}.lxsh.av small{font-weight:500;font-size:12.5px;opacity:.9}
 .lxsh.av>i{position:absolute;top:8px;right:8px}
 .lxsh.av[aria-pressed=true]{box-shadow:0 0 0 3px var(--sun)}
-.lxdrw .lxdial{max-width:340px;margin:0 auto}
+.lxdrw .lxdial{max-width:358px;margin:0 auto}
 .lxdrw .lxsls{display:grid;gap:14px}
 .lxalt .lxst{margin:20px 0 10px}
 .lxall{display:grid;gap:10px}
@@ -392,7 +392,7 @@
 @media (min-width:720px){#lxmine [role=menu]{grid-template-columns:repeat(3,minmax(0,1fr))}#lxmine .lxmy.lxm0{grid-column:auto}}
 @media (max-width:719px){:is(#lxtype,#lxmine) .lxmy.m-faits{grid-column:1/-1;height:118px}#lxmine .lxm0~.lxmy.m-faits{grid-column:auto;height:150px}}
 /* boussole rose des vents (22/12/2026) */
-.lxdrw .lxdial{touch-action:auto}.lxdial svg#lxdsvg{width:min(84vw,340px);cursor:default;touch-action:auto}
+.lxdrw .lxdial{touch-action:auto}.lxdial svg#lxdsvg{display:block;width:min(100%,356px);margin:0 auto;cursor:default;touch-action:auto}
 .lxring0{fill:light-dark(#f4e3bd,#3a3326);stroke:light-dark(#c9a45c,#8c7444);stroke-width:2}
 .lxring1{fill:light-dark(#fffaf0,#22292c);stroke:light-dark(#d8bf87,#6d5d3c);stroke-width:1}
 .lxtick{stroke:light-dark(#b8955a,#a08752);stroke-width:1.2;stroke-linecap:round}

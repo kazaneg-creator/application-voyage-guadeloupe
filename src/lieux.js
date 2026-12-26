@@ -137,9 +137,9 @@ function lxDial(R){const ok=new Set(R.map(x=>x.p.id)),set=LX.x!=null,[px,py]=set
     return `<circle data-id="${p.id}" class="lxdot${ok.has(p.id)?' on':''}${near&&ok.has(p.id)?' nr':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${near?3.4:2.2}"><title>${esc(p.nom)}</title></circle>`}).join('');
   const star=(r1,r2,n,rot)=>{let d='';for(let k=0;k<n*2;k++){const r=k%2?r2:r1,t=(k*180/n+rot-90)*Math.PI/180;d+=(k?'L':'M')+(150+r*Math.cos(t)).toFixed(1)+' '+(150+r*Math.sin(t)).toFixed(1)}return d+'Z'};
   const ticks=Array.from({length:72},(_,k)=>{const t=k*5*Math.PI/180,r0=k%18===0?126:k%2?131:129;return `M${(150+r0*Math.sin(t)).toFixed(1)} ${(150-r0*Math.cos(t)).toFixed(1)}L${(150+134*Math.sin(t)).toFixed(1)} ${(150-134*Math.cos(t)).toFixed(1)}`}).join('');
-  const ico=(k,x,y,lab,cls)=>`<g class="lxci ${cls}" transform="translate(${x} ${y})"><circle r="17"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${LXDI[k]}</svg></g><text class="lxcl" x="${x}" y="${y+(k==='n'?-23:36)}" text-anchor="middle">${lab}</text>`;
+  const ico=(k,x,y,lab,cls)=>`<g class="lxci ${cls}" transform="translate(${x} ${y})"><circle r="17"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${LXDI[k]}</svg></g><text class="lxcl" x="${k==='w'?4:k==='e'?296:x}" y="${k==='w'||k==='e'?193:y+(k==='n'?-23:36)}" text-anchor="${k==='w'?'end':k==='e'?'start':'middle'}">${lab}</text>`;
   const bg=lxDialBg();
-  $('lxdial').innerHTML=`<svg viewBox="-24 -44 348 392" id="lxdsvg"${bg?' class="lxbg"':''} role="group" aria-label="Boussole d'envies : touche ou glisse pour choisir entre mer et terre, farniente et aventure">
+  $('lxdial').innerHTML=`<svg viewBox="-32 -44 364 392" id="lxdsvg"${bg?' class="lxbg"':''} role="group" aria-label="Boussole d'envies : touche ou glisse pour choisir entre mer et terre, farniente et aventure">
    <defs><radialGradient id="lxgc" cx="50%" cy="50%" r="50%"><stop offset=".15" stop-color="#fffdf6"/><stop offset=".75" stop-color="#fffdf6" stop-opacity="0"/></radialGradient>
     <filter id="lxwc"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
     <clipPath id="lxdisc"><circle cx="150" cy="150" r="124"/></clipPath>

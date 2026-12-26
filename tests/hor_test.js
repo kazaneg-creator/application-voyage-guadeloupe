@@ -25,7 +25,7 @@ ok(`date indiquée après coup : ${fx} étapes fermées corrigées, reste ${rest
 /* date saisie dans l'écran Programme + rappel */
 await T(`plan.date=null;plan.days.forEach(d=>{delete d.base;d.steps=[]});setNbDays(8,true);setBase(plan.days[0],{n:'Sainte-Anne',lat:16.2265,lon:-61.3836});day='J3';renderDay()`);
 ok('rappel de la date visible',await p.locator('#hodate').isVisible());await p.click('#hodate');ok('bouton : feuille de date',await p.locator('#pdate').isVisible());
-await p.fill('#pdate','2027-02-01');await p.waitForTimeout(200);ok('pas de bandeau Recalculer après la date',!/ont changé/.test(await p.locator('#dbase').innerText()));ok('rappel disparu',!(await p.locator('#hodate').count())&&await T(`plan.date`)==='2027-02-01');
+await p.fill('#pdate','2027-02-01');await p.waitForTimeout(200);ok('pas de bandeau Recalculer après la date',!/ont changé/.test(await p.locator('#dbase').innerText()));ok('date affichée',!(await p.locator('#dbdate.need').count())&&/1er f/.test(await p.locator('#hodate').innerText())&&await T(`plan.date`)==='2027-02-01');
 /* ajout un jour fermé : Mémorial ACTe (14) fermé le lundi ; J8 = lundi */
 const clean=`plan.days.forEach(d=>{d.steps=d.steps.filter(s=>s.id!==14&&s.id!==106)})`;
 await T(clean);const bf=await T(`JSON.stringify(plan.days)`);await T(`addTo(14,'J8')`);let tx=await p.locator('#sheet').innerText();

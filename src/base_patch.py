@@ -585,8 +585,6 @@ rep("const hi=hourIssue(x,dow);if(hi&&!/trop tôt/.test(hi))s+=1000;", "const hi
 rep("x.p.cat==='soiree'&&!x.s.mom&&x.st<1080)", "x.p.cat==='soiree'&&!dayBar(x.p)&&!x.s.mom&&x.st<1080)")
 # date saisie dans le Programme : même correction qu'ailleurs
 rep("$('ddate').addEventListener('change',e=>{plan.date=e.target.value||null;savePlan();renderDay()});", "$('ddate').addEventListener('change',e=>setDate(e.target.value));")
-rep("$('dbase').innerHTML=staleBox()+mixBox(d)+", "$('dbase').innerHTML=hoDateBox()+staleBox()+mixBox(d)+")
-rep("bindBase(d);bindStale();bindMix(d);", "bindBase(d);bindStale();bindMix(d);{const b=$('hodate');if(b)b.onclick=()=>pedSheet('date')}")
 # ajouts et déplacements à la main
 rep("  d.steps.push({id,d:null,lock:true});d.mod=true;savePlan();renderDay();toast(byId(id).nom+' ajouté au '+dayLabel(d))}\n/* un lieu", "  return hoPut({id,d:null,lock:true},d)}\n/* un lieu")
 rep("const r=st.splice(k,1)[0];delete r.mom;delete r.km;delete r.force;momClean(d);r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}", "const r={...st[k],lock:true};delete r.mom;delete r.km;delete r.force;hoPut(r,o,d);return}")
@@ -615,5 +613,14 @@ rep("if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value)
 # ---------- photos nettes : taille choisie selon l'écran (24/12/2026) ----------
 rep("/* ---------- routage ---------- */", open(SP + 'photos.js').read().replace('/*PXT*/{}', open(SP + 'photos_tailles.json').read().strip()) + "\n/* ---------- routage ---------- */")
 rep("(src.match(/img\\/(\\d+)\\.jpg/)", "(src.match(/img\\/(?:[thx]\\/)?(\\d+)\\.jpg/)")
+
+# ---------- plages de jour : fin à 18h00 (26/12/2026) ----------
+rep("x.du=x.s.d??durMin(x.p.duree);t+=x.du;", "x.du=plDu(x,t);t+=x.du;")
+rep("/* ---------- routage ---------- */", open(SP + 'plage.js').read() + "\n/* ---------- routage ---------- */")
+rep(".some(x=>!k.includes(x.p.id));const seq=ids=>", ".some(x=>!k.includes(x.p.id))||timeline(t,Hs,He).L.some(x=>x.cut);const seq=ids=>")
+# ---------- composer sa journée (26/12/2026) ----------
+rep("/* ---------- routage ---------- */", open(SP + 'compo.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'compo.css').read() + "</style>")
+rep("if(o.base)d.base=o.base;return d});", "if(o.base)d.base=o.base;if(o.compo)d.compo=1;return d});")
 
 open(F, 'w').write(S); print('reset ok')

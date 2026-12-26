@@ -83,6 +83,7 @@ function whyLine(p,d,x){const H=hubOf(d),o=[];
   const dow=dowOf(d),h=hoursOf(p);if(dow!=null&&(p.cat==='marche'||p.cat==='soiree')&&h&&h.d&&h.d.includes(dow)&&h.d.length<7)o.push('c\'est le bon jour');
   if(SUNSET(p))o.push('spot de coucher de soleil [À VÉRIFIER]');else if(BUSY(p))o.push('très fréquenté : mieux tôt');else if(wetSeason()&&rainOf(p)==='eviter')o.push('saison des pluies : le matin');
   const fam={'moins6':'adapté aux moins de 6 ans','6-12':'adapté aux 6–12 ans','ados':'adapté aux ados'}[KIDS()];if(fam&&(PROF.famille.includes(p.cat)||p.cat==='rando'))o.push(fam);
+  if(x&&x.cut)o.push('écourtée pour finir à 18h00');
   if(H&&H.cat==='home'&&!H.virt&&p.lat){const t=tmin(H,p);o.push(t<=5?'à côté du logement':'≈ '+dur(t)+' du logement')}
   return o.join(' · ').replace(/^./,c=>c.toUpperCase())}
 /* trajet sur une ligne ; les détails (port, attente…) s'ouvrent avec le « i » */
@@ -110,18 +111,19 @@ renderDay=function(){
   $('days').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>pgGo(b.dataset.d));$('addday').onclick=pgAddDay;
   /* réglages : logement, départ, date */
   const B=baseOf(d);$('bchg').innerHTML=`${B?lgThumb(lgIsle(B.lat,B.lon),'pgth'):pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
-  $('dstart').value=d.start||'08:30';$('ddate').value=plan.date||'';$('ddate').closest('.pgs').classList.toggle('need',!plan.date);
+  $('dstart').value=d.start||'08:30';$('dstartx').textContent=hm((([a,b])=>a*60+b)((d.start||'08:30').split(':').map(Number)));$('ddate').value=plan.date||'';$('dbdate').classList.toggle('need',!plan.date);{const b=$('hodate');b.innerHTML=pgi('cal')+(plan.date?'J1 : '+esc(new Date(plan.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace(/^1 /,'1er ')):'Date ?');b.setAttribute('aria-label',plan.date?'Changer la date d\'arrivée':'Indiquer ma date d\'arrivée, pour éviter les jours de fermeture');b.onclick=()=>pedSheet('date')}
   /* journée libre (aucune étape) : message « Programme recalculé » masqué et carte du jour repliée (demande de l'utilisateur, 21/12/2026) */
-  $('dbase').innerHTML=staleBox()+mixBox(d)+(d.steps.length?undoBox():'');bindBase(d);bindStale();bindMix(d);
+  $('dbase').innerHTML=staleBox()+mixBox(d);pgUndo();bindBase(d);bindStale();bindMix(d);
   {const m=document.querySelector('#v-programme .pgmap');if(m&&pgMapDay!==d.id+':'+!d.steps.length){pgMapDay=d.id+':'+!d.steps.length;m.open=d.steps.length>0}}
   /* bilan et alertes */
   const lastP=L[L.length-1],eve=lastP&&(['resto','soiree'].includes(lastP.cat)||/nocturne/i.test(lastP.nom)),lim=(eve?21.5:19.5)*60,acts=T.L.filter(x=>!EVE(x.p)&&x.p.cat!=='gouter'&&x.p.cat!=='marche').length;
   const warn=[];if(NOTES[d.id]&&!d.mod&&!d.auto)warn.push(NOTES[d.id]);if(T.actEnd>lim)warn.push(`Fin estimée vers ${hm(T.end)} : journée chargée, pense à retirer ou déplacer une étape.`);
+  if(d.mod){const f=cpFar(T,d);if(f)warn.push(f)}
   T.L.filter(x=>x.hi).forEach(x=>warn.push(`Horaires : ${x.p.nom} · ${x.hi}.`));seasonWarn(T).forEach(w=>warn.push(w));if(T.boat)warn.push('Traversée en bateau dans la journée : vérifie les horaires des ferries la veille.');
   T.L.filter(x=>grpOf(x.p.cat)==='rando'&&x.en>sun.set-15).forEach(x=>{x.dark=1;warn.push(`${x.p.nom} : fin estimée vers ${hm(x.en)}, après la tombée de la nuit (coucher du soleil ${hm(sun.set)}). Commence plus tôt ou raccourcis.`)});
   const mx={calme:2,equilibre:3,intense:5}[prefs?.rythme]||3;if(acts>mx)warn.push(`${acts} activités pour un rythme « ${({calme:'tranquille',equilibre:'équilibré',intense:'intense'})[prefs?.rythme]||'équilibré'} » : c'est beaucoup.`);
   const kn=L.filter(priceOk),bud=kn.reduce((a,p)=>a+price(p),0),unk=L.length-kn.length;
-  $('dsumc').innerHTML=L.length?`<span>${pgi('clock')}<b>${T.L[0].free?hm(T.L[0].st-(T.L[0].leg?T.L[0].leg.min:0)-T.L[0].wait):d.start||'08:30'} → ${hm(T.end)}</b></span><span>${pgi('steps')}<b>${L.length} étape${L.length>1?'s':''}</b></span><span>${pgi('car')}<b>${dur(T.drive)}</b>${T.boat?' + bateau':''}</span><span>${pgi('euro')}<b>${bud?'dès '+String(Math.round(bud*10)/10).replace('.',',')+' €':unk?'?':'Gratuit'}</b>${bud&&unk?' + ?':''}${bud?'<small>/pers.</small>':''}</span>`:'<span>Aucune étape pour l\'instant</span>';
+  $('dsumc').innerHTML=L.length?`<span>${pgi('clock')}<b>${T.L[0].free?hm(T.L[0].st-(T.L[0].leg?T.L[0].leg.min:0)-T.L[0].wait):$('dstartx').textContent} → ${hm(T.end)}</b></span><span>${pgi('steps')}<b>${L.length} étape${L.length>1?'s':''}</b></span><span>${pgi('car')}<b>${dur(T.drive)}</b>${T.boat?' + bateau':''}</span><span>${pgi('euro')}<b>${bud?'dès '+String(Math.round(bud*10)/10).replace('.',',')+' €':unk?'?':'Gratuit'}</b>${bud&&unk?' + ?':''}${bud?'<small>/pers.</small>':''}</span>`:'<span>Aucune étape pour l\'instant</span>';
   $('rainday').innerHTML=`${pgi('rain')}<span>${pluie?'Plans B affichés':'Il pleut ?'}</span>`;$('rainday').setAttribute('aria-pressed',!!pluie);
   $('dwarn').innerHTML=warn.map(w=>{const tip=w===NOTES[d.id];return `<div class="note ${tip?'':'warn'}">${pgi(tip?'info':'alert')}<span>${tip?'<b>Conseil :</b> ':''}${esc(w)}</span></div>`}).join('');
   /* carte */
@@ -168,7 +170,7 @@ renderDay=function(){
     h+=`<div class="leg back">${pgi('home')}<span>Retour ${He.virt?'au logement':'en bateau'}</span></div>`+portRows(b,lp,He,T.actEnd,true)+`<div class="leg back">${pgi('home')}<span><b>${hm(T.end)} Arrivée</b></span>${legTip('Arrivée '+(He.virt?'au logement':'à '+He.nom)+' vers '+hm(T.end)+'.')}</div>`}
   else if(T.back&&T.L.length){const b=T.back,lp=T.L[T.L.length-1].p,He=T.He||T.H,nm=He.virt?'au logement':'à '+esc(He.nom);
     h+=`<div class="leg back">${pgi(b.port?'boat':b.t==='pied'?'walk':'car')}<span>Retour${b.port||b.t==='bateau'?' en bateau':''} · <b>${hm(T.end)}</b></span>${legTip('Retour '+(He.virt?'au logement':'à '+He.nom)+', arrivée vers '+hm(T.end)+'.'+(b.t==='route'&&!b.port?' ≈ '+dur(b.min)+' de route.':b.t==='pied'?' À pied.':'')+(b.port?' Traversée'+(b.emb?' ('+b.port.xt+')':'')+', puis ≈ '+dur(b.road.min)+' de route depuis '+b.port.nom+'.':''))}<a href="${legUrl(b.port||lp,He)}" target="_blank" rel="noopener">trajet</a></div>`}
-  $('dlist').innerHTML=T.L.length?h:`<div class="pgempty">${pgi('steps')}<b>Aucune étape ce jour-là.</b><span>Ajoute une activité, pioche dans les idées plus bas, ou ouvre une fiche depuis Lieux.</span></div>`;
+  $('dlist').innerHTML=T.L.length?h:`<div class="pgempty">${pgi('steps')}<b>Aucune étape ce jour-là.</b><span>Touche « Composer ma journée » : les idées tiennent compte de ton logement, de tes favoris et de ton profil.</span></div>`;
   $('dlist').querySelectorAll('.pgc').forEach(c=>{c.onclick=()=>openSheet(+c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(+c.dataset.id)}}});
   $('dlist').querySelectorAll('.leg a').forEach(a=>{if(a.textContent.trim()!=='trajet')return;a.classList.add('pgiti');a.setAttribute('aria-label','Itinéraire dans Google Maps');
     a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pgit1" d="M10.6 1.6a2 2 0 0 1 2.8 0l9 9a2 2 0 0 1 0 2.8l-9 9a2 2 0 0 1-2.8 0l-9-9a2 2 0 0 1 0-2.8z"/><path class="pgit2" d="M8.5 15.5v-3A1.5 1.5 0 0 1 10 11h5.5M13 8l3 3-3 3"/></svg>Itinéraire'});
@@ -181,6 +183,7 @@ renderDay=function(){
     if(a==='minus'||a==='plus'){const cur=st[k].d??durMin(byId(st[k].id).duree);st[k].d=Math.max(15,cur+(a==='plus'?30:-30))}
     if(a==='del'){const r=st.splice(k,1)[0];momClean(d);toast(byId(r.id).nom+' retiré du '+dayLabel(d))}
     if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value);if(!isleOk(st[k].id,o)){toast(isleMsg(st[k].id,o));renderDay();return}const r=st.splice(k,1)[0];delete r.mom;delete r.km;delete r.force;momClean(d);r.lock=true;o.steps.push(r);o.mod=true;toast('Déplacé vers le '+dayLabel(o))}
+    if(a==='plus'||a==='dur'){const y=timeline(d).L.find(y=>y.s===st[k]);if(y&&y.cut){st[k].d=y.du;toast('Plage de jour : fin à 18h00 au plus tard')}}
     d.mod=true;savePlan();renderDay();renderFav()})})});
   {const o=$('dlist').querySelector('.stc[data-k="'+openStep+'"] details');if(o)o.open=true;openStep=-1}
   /* plans B et idées pour compléter */
