@@ -34,7 +34,7 @@ def one(a):
     if k == 'h/des': save(A + 'h/des.jpg', 1800, 80); return
     old = Image.open(f'{A}{k}.jpg').width if os.path.exists(f'{A}{k}.jpg') else 0
     if old < min(1200, int(cw)): save(f'{A}{k}.jpg', 1200, 80)
-    if 'galerie-2-69' in src or 'sentier-montana' in src or 'recadrees' in src: save(f'{A}{k}.jpg', 1200, 80); save(f'{A}t/{k}.jpg', 240, 80)
+    if 'galerie-2-69' in src or 'sentier-montana' in src or 'datcha' in src or 'recadrees' in src: save(f'{A}{k}.jpg', 1200, 80); save(f'{A}t/{k}.jpg', 240, 80)
     if os.path.exists(f'{A}h/{k}.jpg'): save(f'{A}h/{k}.jpg', 1800, 80)
     if cw > 1300: save(f'{A}x/{k}.jpg', 2400, 82)
 

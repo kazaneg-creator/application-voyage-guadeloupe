@@ -336,7 +336,7 @@ SUG += [
   "h": {"t": "Accès libre (plage)", "k": "l", "d": None}},
 ]
 # 26/12/2026 : la plage de la Datcha en journée (demande de l'utilisateur). Le tableau de Marc ne la donne qu'en nocturne (id 38) :
-# mêmes coordonnées, lien et durée que cette fiche ; aucune note ni avis inventés. Photos à venir (créées par l'utilisateur).
+# mêmes coordonnées, lien et durée que cette fiche ; aucune note ni avis inventés. Photos IA créées par l'utilisateur.
 SUG += [
  {"id": 156, "nom": "Plage de la Datcha", "cat": "plage", "ile": "Grande-Terre", "lieu": "Le Gosier", "lat": 16.20473, "lon": -61.49479, "gc": "v",
   "src": "Plage de la Datcha, mêmes coordonnées que la fiche nocturne du tableau de Marc", "tarif": "Gratuit", "duree": "2h", "diff": "",
