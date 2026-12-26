@@ -3,8 +3,10 @@ const {chromium}=require('playwright'),path=require('path');(async()=>{const b=a
 const G={n:'Le Gosier',lat:16.206,lon:-61.492,src:'loc'};
 const open=async(w,h=844,o={})=>{const c=await b.newContext({viewport:{width:w,height:h},...o}),p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>err.push(w+' '+e.message));await p.goto(U+'#programme');await p.waitForTimeout(500);await p.click('#pinvfast');await p.waitForTimeout(200);await p.evaluate(g=>__t(`(()=>{setBase(plan.days[0],${JSON.stringify(g)});pgGo('J3')})()`),G);return p};
 const T=(p,s)=>p.evaluate(s=>__t(s),s),sync=(p)=>T(p,"JSON.stringify(plan)"),ids=(p,j)=>T(p,`plan.days.find(d=>d.id==='${j}').steps.map(s=>s.id).join()`);
-const yes=async p=>{if(await p.locator('#czyes').count())await p.click('#czyes')};
+const yes=async p=>{await fit(p);if(await p.locator('#czyes').count())await p.click('#czyes')};
 const J=[];
+/* journée trop longue : on enlève l'activité ajoutée la première jusqu'à ce que la journée tienne */
+async function fit(p){for(let i=0;i<9&&await p.locator('.vls').count();i++){if(await p.locator('#vlok').isEnabled())return p.click('#vlok');await p.locator('.vlr:not(.off) input:not([disabled])').first().click()}}
 /* parcours complet sur 3 largeurs */
 for(const w of [320,390,820])J.push((async()=>{const p=await open(w),ok=(c,m)=>{if(!c)err.push(w+' '+m)};
  const h=await p.evaluate(()=>({sw:document.documentElement.scrollWidth-innerWidth,r:[...document.querySelectorAll('.pgset>*')].map(e=>Math.round(e.getBoundingClientRect().top)),x:Math.max(...[...document.querySelectorAll('.pgset>*')].map(e=>e.getBoundingClientRect().right)),n:document.querySelector('.pgnav').getBoundingClientRect().bottom,t:document.querySelector('#dtitle').getBoundingClientRect().top}));

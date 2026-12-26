@@ -468,7 +468,7 @@ S = open(F).read()
 # ---- Restaurants : déjeuner 11h–14h ou dîner 19h–22h (début du repas), replacés automatiquement ----
 rep("if(k===L.length-1&&(x.p.cat==='resto'||x.p.cat==='soiree')&&t<19*60)g=Math.max(g,19*60);", "if(x.p.cat==='resto')g=Math.max(g,restoAt(t));else if(k===L.length-1&&x.p.cat==='soiree'&&t<19*60)g=Math.max(g,19*60);")
 rep("x.p.cat==='resto'&&x.st>=690&&x.st<=840", "x.p.cat==='resto'&&x.st>=660&&x.st<=840")
-rep("const savePlan=()=>store.set('plan1',plan);", "const savePlan=()=>{try{restoFixAll()}catch(e){}store.set('plan1',plan)};")
+rep("const savePlan=()=>store.set('plan1',plan);", "let savePlan=()=>{try{restoFixAll()}catch(e){}store.set('plan1',plan)};")
 rep("/* ---------- routage ---------- */", open(SP + 'resto.js').read() + "\n/* ---------- routage ---------- */")
 open(F, 'w').write(S); print('restos ok')
 S = open(F).read()
@@ -614,6 +614,11 @@ rep("if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value)
 rep("/* ---------- routage ---------- */", open(SP + 'photos.js').read().replace('/*PXT*/{}', open(SP + 'photos_tailles.json').read().strip()) + "\n/* ---------- routage ---------- */")
 rep("(src.match(/img\\/(\\d+)\\.jpg/)", "(src.match(/img\\/(?:[thx]\\/)?(\\d+)\\.jpg/)")
 
+# ---------- journées réalistes (26/12/2026) ----------
+rep("/* ---------- routage ---------- */", open(SP + 'volume.js').read() + "\n/* ---------- routage ---------- */")
+rep("</style>", open(SP + 'volume.css').read() + "</style>")
+rep("const hm=m=>{m=Math.round(m);return ", "const hm=m=>{m=Math.round(m);return m>1440?'après minuit':")
+rep("    if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;", "    if(vlSev(T)&&ids.length>keep.length)return null; /* volume du rythme, 20h00, minuit (volume.js) */\n    if(kids==='moins6'&&(HT.virt?T.actEnd:T.end)>17.5*60)return null;")
 # ---------- plages de jour : fin à 18h00 (26/12/2026) ----------
 rep("x.du=x.s.d??durMin(x.p.duree);t+=x.du;", "x.du=plDu(x,t);t+=x.du;")
 rep("/* ---------- routage ---------- */", open(SP + 'plage.js').read() + "\n/* ---------- routage ---------- */")

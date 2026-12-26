@@ -45,7 +45,7 @@ function momSet(d,k,m){const s=d.steps[k],p=byId(s.id),x=timeline(d).L.find(y=>y
   const r=momTry(d,k,m);if(!r.pb.length)return momApply(d,r,m);
   const sh=$('sheet');sh.innerHTML=`<div class="body"><div class="dh"><h2>Passer ${{matin:'au matin',midi:'à midi',apm:'à l\'après-midi',soir:'au soir'}[m]} ?</h2></div><p><b>${esc(p.nom)}</b></p>
    <ul class="mompb">${r.pb.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-   <div class="row" style="margin-top:12px"><button class="btn go" id="momyes">Déplacer quand même</button><button class="btn" id="momno">Annuler</button></div></div>`;
+   <div class="row" style="margin-top:12px"><button class="btn go" id="momyes"${r.pb.some(t=>/au plus tard|après minuit/.test(t))?' hidden':''}>Déplacer quand même</button><button class="btn" id="momno">Annuler</button></div></div>`;
   $('momno').onclick=()=>sh.close();$('momyes').onclick=()=>{sh.close();momApply(d,r,m)};if(!sh.open)sh.showModal()}
 /* boutons du menu ⋯ */
 function momRow(x){const c=pgMom(x.st)[0];return `<div class="momr" role="group" aria-label="Moment de la journée"><span class="momh">Moment de la journée</span><div class="momb">${PGM.map(m=>`<button type="button" data-mom="${m[0]}" aria-pressed="${m[0]===c}">${pgi(m[0]==='soir'?'moon':m[0]==='matin'?'rise':m[0]==='midi'?'sun':'set')}${m[1]}</button>`).join('')}</div>${x.s.mom?'<button type="button" class="momauto" data-mom="auto">Revenir à Automatique</button>':''}</div>`}

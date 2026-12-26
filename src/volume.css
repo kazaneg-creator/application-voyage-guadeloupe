@@ -1,0 +1,12 @@
+
+/* journées réalistes (26/12/2026) */
+.vlbox{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:#fbe0e0;color:#5c1310;border:1.5px solid #d9736c}.vlbox b{font:700 17px Outfit,sans-serif}.vlbox p{margin:4px 0 10px;font-size:14.5px;line-height:1.4}
+dialog:has(>.vls){overflow:hidden}.vls{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh}
+.vlh{flex:none;padding:18px 16px 10px}.vlh h2{margin:0;font:700 23px/1.15 Outfit,sans-serif}.vlh p{margin:5px 0 10px;font-size:14.5px;color:var(--mute)}
+.vlg{--c:#c5342c;padding:11px 13px;border-radius:15px;background:var(--sea2)}.vlg.ok{--c:#2f8a3b}.vlg div{display:flex;align-items:baseline;gap:8px}.vlg b{font:700 21px Outfit,sans-serif}.vlg span{font-size:14px}
+.vlg i,.czvol{display:block;height:8px;margin:7px 0 6px;border-radius:9px;background:rgba(20,60,65,.16);overflow:hidden}.vlg u,.czvol u{display:block;height:100%;border-radius:9px;background:var(--c)}.vlg small{font-size:13px}
+.vll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 12px}
+.vlr{position:relative;display:flex;align-items:center;gap:11px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}.vlr input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.vlr:focus-within{outline:3px solid var(--sun);outline-offset:-1px;border-radius:12px}
+.vlim{flex:none;width:58px;height:58px;border-radius:12px;background:#cfe7e3 center/cover}.vlr.off .vlim{filter:grayscale(1);opacity:.6}.vlr.off b{text-decoration:line-through;opacity:.65}
+.cztg i.yes{background:#d9f0dc;color:#17501f}.vlalt{width:100%;margin:0 0 9px}.czgo:disabled{opacity:.45;cursor:not-allowed}
+.czvol{--c:#7fd3a0;height:6px;margin:0 0 10px;background:rgba(255,255,255,.2)}.czvol.no{--c:#ff8a80}

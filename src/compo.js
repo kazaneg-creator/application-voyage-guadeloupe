@@ -55,11 +55,11 @@ function cpDraw(){if(!CP)return;const me=lxAround==='me'&&!!lxGeo,ref=cpRef(),T=
    ${S.map(x=>{const p=x.p,t=x.t==null?'':x.t<=5?'À côté':dur(x.t);return `<div class="czw${x.cl?' shut':''}"><button type="button" class="czim" data-see="${p.id}" style="background-image:url(${cImg(p)})" aria-label="Voir la fiche : ${esc(p.nom)}"></button><span class="cztx"><b>${esc(p.nom)}</b><small>${t?t+(x.sel?' de tes choix':me?' de ta position':vc?' du secteur du jour':' du logement')+' · ':''}<span class="cznw">${dur(durMin(p.duree))}</span></small><small>${fav.has(p.id)?'<i class="hf">♥</i> ':''}${p.note===5?'<i class="hm">★</i> Marc · ':''}${match(p)} % pour toi</small>${x.w||x.cl?`<span class="cztg">${x.w?`<i>Prévu ${esc(dayLabel(x.w).toLowerCase())}</i>`:''}${x.cl?`<i class="no">${esc(x.cl.replace(/ selon les horaires trouvés/,''))}</i>`:''}</span>`:''}</span><button type="button" class="czp" data-on="${p.id}" aria-label="Ajouter ${esc(p.nom)}">${pgi('plus')}</button></div>`}).join('')||`<p class="cze">${CP.f==='fav'&&!CP.g&&!CP.q?'Pas de favori disponible ce jour-là. Touche le cœur d\'une fiche pour en ajouter.':'Aucun lieu ne correspond. Enlève un filtre.'}</p>`}
    ${L.length>CP.n?`<button type="button" class="btn czmore" id="czmore">Voir plus d'idées (${L.length-CP.n})</button>`:''}`;
   /* pied : bilan, question ou alerte, boutons */
-  const far=T.drive>CPMAX,late=T.L.length&&T.actEnd>1290,w=far?cpWorst(st=>cpOn(d=>timeline(d),st),CP.steps,T.drive):null,A=CP.ask;
+  const far=T.drive>CPMAX,hv=vlSev(T),V=vlVol(T),VM=vlMax(),w=far?cpWorst(st=>cpOn(d=>timeline(d),st),CP.steps,T.drive):null,A=CP.ask;
   $('czb').innerHTML=A?`<div class="czq" role="alertdialog" aria-label="Confirmation"><p>${A.t}</p><div><button type="button" class="czgo" id="czyes">${A.y}</button><button type="button" class="czno" id="cznon">${A.n}</button></div></div>`
-   :`${late?`<div class="czwn" role="status"><b>Journée trop chargée :</b> ${T.end>=1440?'elle finirait après minuit':'fin vers '+hm(T.end)}. Retire une activité.</div>`:''}${far?`<div class="czwn" role="status"><b>Trajets longs : ${dur(T.drive)} de route.</b>${w?` ${esc(w[0].nom)} ajoute ${dur(w[1])}.`:''}${CP.near?'':' <button type="button" id="cznear">Voir des lieux plus proches</button>'}</div>`:''}
-   <button type="button" class="czsum" id="czsum" aria-label="Voir ta journée en haut de la liste"><span>${T.L.length?`${T.L.length} activité${T.L.length>1?'s':''} · ${T.end>=1440?'fin après minuit':'fin vers '+hm(T.end)}`:'Journée vide'}</span><span>${T.L.length?`${dur(T.drive)} de route${T.boat?' + bateau':''}`:''}</span></button>
-   <div class="czbt"><button type="button" class="czno" id="czfill">Complète pour moi</button><button type="button" class="czgo" id="czok">${T.L.length?'Voir ma journée':'Laisser libre'}</button></div>`;
+   :`${far?`<div class="czwn" role="status"><b>Trajets longs : ${dur(T.drive)} de route.</b>${w?` ${esc(w[0].nom)} ajoute ${dur(w[1])}.`:''}${CP.near?'':' <button type="button" id="cznear">Voir des lieux plus proches</button>'}</div>`:''}
+   <button type="button" class="czsum" id="czsum" aria-label="Voir ta journée en haut de la liste"><span>${T.L.length?`${T.L.length>1||V<=VM?`${dur(V)} sur ${dur(VM)}`:`${dur(V)}, une seule activité`}`:'Journée vide'}</span><span>${T.L.length?`${dur(T.drive)} de route${T.boat?' + bateau':''} · fin ${hm(T.end)}`:''}</span></button><i class="czvol${hv?' no':''}"><u style="width:${Math.min(100,V/VM*100)}%"></u></i>
+   <div class="czbt"><button type="button" class="czno" id="czfill">Complète pour moi</button><button type="button" class="czgo" id="czok">${hv?'Alléger ma journée':T.L.length?'Voir ma journée':'Laisser libre'}</button></div>`;
   cpBind()}
 function cpBind(){const all=(s,f)=>$('sheet').querySelectorAll(s).forEach(f),on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   all('[data-f]',b=>b.onclick=()=>{CP.f=b.dataset.f;CP.n=15;cpDraw();cpTop()});all('[data-g]',b=>b.onclick=()=>{CP.g=CP.g===b.dataset.g?'':b.dataset.g;CP.n=15;cpDraw();cpTop()});
@@ -75,7 +75,13 @@ function cpTop(force){const l=$('czl'),y=$('czi').offsetTop-l.offsetTop;if(force
 function cpAsk(t,y,n,f,g){CP.ask={t,y,n,f,g};cpDraw();$('czyes').focus({preventScroll:true})}
 function cpAdd(id,ok){const p=byId(id),d=CP.d,w=plan.days.find(x=>x!==d&&x.steps.some(s=>s.id===id)),cl=hoShut(p,d);
   if(!ok&&(w||cl))return cpAsk(`<b>${esc(p.nom)}</b>${w?` est déjà prévu au ${esc(dayLabel(w).toLowerCase())}. Le déplacer au ${esc(dayLabel(d).toLowerCase())} ?`:''}${cl?` ${w?'Attention, ce':'Ce'} jour-là : ${esc(cl.charAt(0).toLowerCase()+cl.slice(1))}.${w?'':' L\'ajouter quand même ?'}`:''}`,w?'Déplacer':'Ajouter','Non merci',()=>cpAdd(id,1));
-  const o=CP.orig.get(id);if(w)CP.mv[id]=w;CP.steps=cpPlace(CP.steps,o?{...o}:{id,d:null,lock:true});CP.near=false;CP.n=15;CP.q='';if($('czq'))$('czq').value='';cpDraw();cpTop()}
+  const o=CP.orig.get(id);const st=cpPlace(CP.steps,o?{...o}:{id,d:null,lock:true}),go=s=>{if(w&&s.some(x=>x.id===id))CP.mv[id]=w;CP.steps=s;cpMv();CP.near=false;CP.q=''};
+  if(cpOn(d=>vlSev(timeline(d)),st)){const r=w?null:hoFind({id,d:null,lock:true},d)||hoFind({id,d:null,lock:true},d,1);
+    return cpHeavy(st,id,go,r&&{t:`Mettre ${p.nom} au ${hoWhen(r.d,r.x)}`,go:()=>{r.d.steps=r.steps;r.d.mod=true;savePlan();cpShow();toast(`${p.nom} ajouté au ${dayLabel(r.d).toLowerCase()}`)}})}
+  go(st);CP.n=15;CP.q='';if($('czq'))$('czq').value='';cpDraw();cpTop()}
+/* journée trop longue : choisir quoi enlever (volume.js), puis retour à la liste */
+const cpMv=()=>Object.keys(CP.mv).forEach(k=>{if(!CP.steps.some(x=>x.id===+k))delete CP.mv[k]});
+function cpHeavy(st,nw,go,alt){vlSheet({d:CP.d,steps:st,nw,on:cpOn,alt,back:nw?'Ne pas l\'ajouter':'Retour',no:cpShow,ok:s=>{go(s);cpShow()}})}
 function cpOff(id){CP.steps=CP.steps.filter(s=>s.id!==id);delete CP.mv[id];const y=$('czl').scrollTop;cpDraw();$('czl').scrollTop=y}
 /* fiche ouverte depuis la liste : le brouillon revient à la fermeture */
 function cpLeave(fn){const sh=$('sheet'),c=CP,y=$('czl').scrollTop,b=JSON.stringify(plan);fn();
@@ -94,7 +100,7 @@ function cpFill(){const d=CP.d,used=new Set(plan.days.filter(x=>x!==d).flatMap(x
   const add=r.filter(s=>!had.has(s.id));if(!add.length)return toast('Rien à ajouter : ta journée est bien remplie pour ton rythme');
   const old=CP.steps;CP.steps=r;CP.prop=new Set(add.map(s=>s.id));
   cpAsk(`Je te propose <b>${add.map(s=>esc(byId(s.id).nom)).join(', ')}</b>.`,'Garder','Non merci',()=>{CP.prop=null;cpDraw()},()=>{CP.steps=old;CP.prop=null;cpDraw()});$('czl').scrollTop=0}
-function cpOk(){const c=CP,d=c.d;if(!cpDirty()&&JSON.stringify(c.steps)===c.snap)return cpClose();
+function cpOk(){const c=CP,d=c.d;if(cpOn(d=>vlSev(timeline(d))))return cpHeavy(c.steps,null,s=>{CP.steps=s;cpMv()});if(!cpDirty()&&JSON.stringify(c.steps)===c.snap)return cpClose();
   const old=JSON.stringify(plan),exc=cpExc(d,c.steps),gaps=[];
   Object.entries(c.mv).forEach(([id,o])=>{if(!c.steps.some(s=>s.id===+id))return;o.steps=o.steps.filter(s=>s.id!==+id);o.mod=true;momClean(o);gaps.push({o,p:byId(+id),k:0})});
   if(d.exc&&!exc){delete d.exc;if(/^07/.test(d.start||''))d.start=START()}delete d.rest;delete d.mgt;
@@ -109,7 +115,7 @@ function cpGap({o,p}){const inP=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id
   for(const [q,t] of L){const r=hoBest({id:q.id,d:null,lock:true},o,true);if(r)out.push([q,r.x.st,t]);if(out.length>2)break}return out}
 function cpGapSheet(G){const sh=$('sheet'),draw=()=>{const A=G.filter(g=>!g.ok);if(!A.length)return sh.close();
    sh.innerHTML=`<div class="body czgp"><div class="dh"><h2 id="sname">${A.length>1?'Des places se libèrent':'Une place se libère'}</h2></div>${A.map((g,i)=>{const [q,st,t]=g.L[g.k%g.L.length];return `<section><p>Au <b>${esc(dayLabel(g.o).toLowerCase())}</b>, à la place de ${esc(g.p.nom)} :</p><div class="czw"><button type="button" class="czim" style="background-image:url(${cImg(q)})" tabindex="-1" aria-hidden="true"></button><span class="cztx"><b>${esc(q.nom)}</b><small>À ${hm(st)} · ${dur(durMin(q.duree))} sur place</small><small>${match(q)} % pour toi</small></span></div><div class="row"><button type="button" class="btn go" data-gy="${G.indexOf(g)}">Ajouter</button>${g.L.length>1?`<button type="button" class="btn" data-gn="${G.indexOf(g)}">Autre idée</button>`:''}<button type="button" class="btn" data-gx="${G.indexOf(g)}">Laisser libre</button></div></section>`}).join('')}</div>`;
-   sh.querySelectorAll('[data-gy]').forEach(b=>b.onclick=()=>{const g=G[+b.dataset.gy],q=g.L[g.k%g.L.length][0],r=hoBest({id:q.id,d:null,lock:true},g.o,false);if(r){g.o.steps=r.steps;g.o.mod=true;savePlan();renderDay();toast(`${q.nom} ajouté au ${dayLabel(g.o).toLowerCase()}`)}g.ok=1;G.forEach(h=>{if(!h.ok){h.L=cpGap(h);h.k=0;if(!h.L.length)h.ok=1}});draw()});
+   sh.querySelectorAll('[data-gy]').forEach(b=>b.onclick=()=>{const g=G[+b.dataset.gy],q=g.L[g.k%g.L.length][0],r=hoBest({id:q.id,d:null,lock:true},g.o,true);if(r){g.o.steps=r.steps;g.o.mod=true;savePlan();renderDay();toast(`${q.nom} ajouté au ${dayLabel(g.o).toLowerCase()}`)}g.ok=1;G.forEach(h=>{if(!h.ok){h.L=cpGap(h);h.k=0;if(!h.L.length)h.ok=1}});draw()});
    sh.querySelectorAll('[data-gn]').forEach(b=>b.onclick=()=>{G[+b.dataset.gn].k++;draw()});sh.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{G[+b.dataset.gx].ok=1;draw()})};
   draw();if(!sh.open)sh.showModal();sh.scrollTop=0}
 picker=()=>cpOpen();

@@ -90,14 +90,14 @@ function hoOrder(d,Hs,He){const st=d.steps,dow=dowOf(d),run=s=>hoT(d,s,Hs,He);le
   return cur}
 /* une journée reste-t-elle raisonnable ? (T0 : journée avant l'ajout) */
 function hoFine(T,T0){const day=T.L.filter(x=>!EVE(x.p)),de=day.length?day[day.length-1].en:0,eve=T.L.some(x=>EVE(x.p));
-  if(de>18.5*60&&T.end>T0.end)return false;if(T.actEnd>(eve?21.5:19.5)*60&&T.actEnd>T0.actEnd)return false;
+  if(vlSev(T)>vlSev(T0))return false;if(de>18.5*60&&T.end>T0.end)return false;if(T.actEnd>(eve?21.5:19.5)*60&&T.actEnd>T0.actEnd)return false;
   if(T.road>Math.max(ROADMAX(),T0.road))return false;if(T.L.some(x=>EMB[x.p.id]&&x.en>1020))return false;
   return !(T.back&&T.back.port&&T.actEnd>1020&&T.actEnd>T0.actEnd)}
 /* meilleure place d'une étape dans un jour, sans créer d'étape fermée ; null si impossible */
 function hoBest(s,d,strict,on){const p=byId(s.id);if(hoShut(p,d))return null;const dow=dowOf(d),rest=(on||d.steps).filter(y=>y.id!==s.id),T0=hoT(d,rest),b0=hoIss(T0,dow).length;let best=null;
   for(let k=rest.length;k>=0;k--){const st=rest.slice(0,k).concat([s],rest.slice(k)),T=hoT(d,st);if(hoIss(T,dow).length>b0)continue;
     if(T.L.some(y=>y.s.mom&&pgMom(y.st)[0]!==y.s.mom))continue;if(strict&&!hoFine(T,T0))continue;
-    const x=T.L.find(y=>y.s===s),sc=T.road-T0.road+(T.end-T0.end)/4+60*T.L.filter(y=>y.cut).length;if(!best||sc<best.sc-.5)best={sc,steps:st,T,x,d}}
+    const x=T.L.find(y=>y.s===s),sc=T.road-T0.road+(T.end-T0.end)/4+60*T.L.filter(y=>y.cut).length+3*vlSev(T);if(!best||sc<best.sc-.5)best={sc,steps:st,T,x,d}}
   return best}
 const hoMax=()=>({calme:2,equilibre:3,intense:5}[RY()]||3);
 const hoActs=d=>d.steps.filter(s=>{const p=byId(s.id);return p&&!EVE(p)&&p.cat!=='gouter'&&p.cat!=='marche'}).length;
@@ -115,7 +115,7 @@ function hoSub(s,d){const p=byId(s.id),inP=new Set(plan.days.flatMap(x=>x.steps.
   const L=P.filter(q=>q.lat&&!inP.has(q.id)&&!q.na&&!isDone(q.id)&&!hideReason(q)&&zone(q)===zone(p)&&grpOf(q.cat)===g&&(q.cat==='resto')===(p.cat==='resto')&&EVE(q)===EVE(p)&&!hoUnk(q)&&!hoShut(q,d)).map(q=>[q,Math.min(...cl.map(c=>tmin(c,q)))]).filter(x=>x[1]<=40).sort((a,b)=>match(b[0])-b[1]-match(a[0])+a[1]);
   for(const [q] of L.slice(0,12)){const r=hoBest({id:q.id,d:null},d,true,rest);if(r)return [q,r]}return null}
 function hoFixDay(d,out,move=true){d.steps=hoOrder(d);
-  hoIss(timeline(d),dowOf(d)).forEach(x=>{const s=x.s,p=x.p,why=hourIssue(x,dowOf(d));
+  hoIss(timeline(d),dowOf(d)).filter(x=>!vlHi(x)).forEach(x=>{const s=x.s,p=x.p,why=hourIssue(x,dowOf(d));
     if(move){const r=hoFind(s,d);if(r){d.steps=d.steps.filter(y=>y!==s);r.d.steps=r.steps;out.push([p,`passe au ${hoWhen(r.d,r.x)}`]);return}
       /* tous les jours ouverts sont pleins : échange avec une étape proposée par l'application */
       for(const o of hoDays(p,d).sort((a,b)=>Math.abs(dIdx(a)-dIdx(d))-Math.abs(dIdx(b)-dIdx(d))))for(const y of o.steps.filter(y=>!y.lock&&!y.mom&&!isDone(y.id)&&byId(y.id)&&EVE(byId(y.id))===EVE(p)&&isleOk(y.id,d))){
@@ -124,7 +124,7 @@ function hoFixDay(d,out,move=true){d.steps=hoOrder(d);
     if(s.lock||s.mom){out.push([p,`reste au ${dayLabel(d).toLowerCase()} (ton choix) : ${why.charAt(0).toLowerCase()+why.slice(1)}`]);return}
     const q=hoSub(s,d);if(q){d.steps=q[1].steps;out.push([p,`laisse la place à ${q[0].nom}`])}else{d.steps=d.steps.filter(y=>y!==s);out.push([p,'sort du programme : aucun jour d\'ouverture ne convient dans ton programme'])}});
   return out}
-function hoFixAll(){const t=todayId(),k0=t?dIdx(plan.days.find(d=>d.id===t)):0,out=[];plan.days.slice(k0).forEach(d=>{if(d.steps.length&&hoIss(timeline(d),dowOf(d)).length)hoFixDay(d,out)});return out}
+function hoFixAll(){const t=todayId(),k0=t?dIdx(plan.days.find(d=>d.id===t)):0,out=[];plan.days.slice(k0).forEach(d=>{if(d.steps.length&&hoIss(timeline(d),dowOf(d)).some(x=>!vlHi(x)))hoFixDay(d,out)});return out}
 {const _sd=setDate;setDate=function(v){const same=(v||null)===(plan.date||null),fresh=plan.sig===sigNow();_sd(v);if(fresh){plan.sig=sigNow();savePlan();renderDay()} /* seules les étapes fermées sont corrigées : pas de rappel « Recalculer » */if(!v||same||!profDone())return;
   const old=JSON.stringify(plan),out=hoFixAll();if(!out.length)return;
   if(JSON.stringify(plan)!==old)undoPlan=old;savePlan();
@@ -143,7 +143,7 @@ const hoEnd=msg=>{savePlan();renderDay();renderFav();toast(msg)};
 function hoPut(s,d,from){const p=byId(s.id),off=()=>{if(from){from.steps=from.steps.filter(y=>y.id!==s.id);from.mod=true;momClean(from)}},
     to=(o,st)=>{off();o.steps=st;o.mod=true},vb=from?'Déplacé vers le ':'';
   const say=(o,x)=>from?`Déplacé vers le ${dayLabel(o).toLowerCase()}${x?', à '+hm(x.st):''}`:`${p.nom} ajouté au ${dayLabel(o)}${x?', à '+hm(x.st):''}`;
-  const st=d.steps.concat([s]),T=hoT(d,st),x=T.L.find(y=>y.s===s),dow=dowOf(d),T0=timeline(d),why=x&&hourIssue(x,dow);
+  const st=d.steps.concat([s]),T=hoT(d,st),x=T.L.find(y=>y.s===s),dow=dowOf(d),T0=timeline(d),why=x&&!vlHi(x)&&hourIssue(x,dow);
   if(!why&&x&&x.cut){const r=hoBest(s,d),ok=r&&!r.T.L.some(y=>y.cut)&&hoFine(r.T,T0);to(d,ok?r.steps:st);hoEnd(ok?say(d,r.x):`${p.nom} : écourtée pour finir à 18h00 (${dur(x.du)} sur place)`);return}
   if(!why){to(d,st);hoEnd(say(d));return}
   const r=hoBest(s,d);if(r&&hoFine(r.T,T0)){to(d,r.steps);hoEnd(say(d,r.x)+' (heures d\'ouverture)');return}
@@ -151,7 +151,7 @@ function hoPut(s,d,from){const p=byId(s.id),off=()=>{if(from){from.steps=from.st
   if(alt)alt.go=()=>{to(alt.d,alt.steps);day=alt.d.id;hoEnd(say(alt.d,alt.x))};
   hoAsk(p,why,alt,from?'Déplacer quand même':'Ajouter quand même',()=>{to(d,st);hoEnd(say(d))},from?()=>renderDay():null);return 'ask'}
 /* flèches : l'échange ferme-t-il une étape ? */
-function hoSwapCheck(d,old,p){const dow=dowOf(d),was=new Set(hoIss(hoT(d,old),dow).map(x=>x.p.id)),bad=hoIss(timeline(d),dow).filter(x=>!was.has(x.p.id));if(!bad.length)return false;
+function hoSwapCheck(d,old,p){const dow=dowOf(d),was=new Set(hoIss(hoT(d,old),dow).map(x=>x.p.id)),bad=hoIss(timeline(d),dow).filter(x=>!was.has(x.p.id)&&!vlHi(x));if(!bad.length)return false;
   const x=bad[0],nw=d.steps,back=()=>{d.steps=old;renderDay()};d.steps=old;
   hoAsk(x.p,bad.map(b=>(b===x?'':b.p.nom+' : ')+hourIssue(b,dow)).join('. '),null,'Garder ce nouvel ordre',()=>{d.steps=nw;d.mod=true;hoEnd('Ordre modifié')},back);
   const q=$('sheet').querySelector('.mompb+p');if(q)q.textContent='Avec ce nouvel ordre, l\'étape tombe en dehors des horaires d\'ouverture.';return true}
