@@ -8,7 +8,7 @@ const shot=async s=>{if(S){await p.addStyleTag({content:'nav{display:none!import
 let r=await q();ko(!r.bad,n+' textes qui se chevauchent');ko(r.sw<=0,n+' déborde');await shot('');
 if(fav.length){await p.click('[data-ic=fav]');await p.waitForTimeout(250);r=await q();ko(r.on==='fav'&&r.n.startsWith(fav.length+' '),n+' favoris '+JSON.stringify(r));await shot('_on');await p.click('[data-ic=fav]')}
 else{await p.click('[data-deck]');await p.waitForTimeout(300);ko(await p.evaluate(()=>document.getElementById('lxdeck').open),n+' pile non ouverte');await p.click('#lxdx');await p.waitForTimeout(200)}
-await p.click('[data-ic=afaire]');await p.waitForTimeout(200);r=await q();ko(r.n.startsWith((116-done.length)+' '),n+' à découvrir '+r.n);
+await p.click('[data-ic=afaire]');await p.waitForTimeout(200);r=await q();ko(r.n.startsWith((115-done.length)+' '),n+' à découvrir '+r.n);
 if(done.length){await p.click('[data-ic=faits]');await p.waitForTimeout(200);r=await q();ko(r.on==='faits'&&r.n.startsWith(done.length+' '),n+' faits '+JSON.stringify(r));const w=await p.evaluate(()=>parseFloat(document.querySelector('.lxmp i').style.width));ko(w>=4&&w<100,n+' barre '+w)}
 else ko(await p.isDisabled('[data-ic=faits]'),n+' faits actif à vide');await c.close()};
 const F=[26,49,31,42,20,16,62,24],D=[2,5,7,12,29,30,33,46,50,59];

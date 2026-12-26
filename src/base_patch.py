@@ -263,7 +263,7 @@ S = open(F).read()
 rep('<div class="ico" data-th>${thumb(p)}</div>', '<div class="ico" data-th>${thumb(p)}${favBtn(p)}</div>', 2)
 rep("const ISLES=['Grande-Terre','Basse-Terre','Les Saintes','Marie-Galante',", "const ISLES=['Grande-Terre','Basse-Terre','Les Saintes','Marie-Galante','La Désirade',")
 rep("Grande-Terre, Basse-Terre, Les Saintes, Marie-Galante</p>", "Grande-Terre, Basse-Terre, Les Saintes, Marie-Galante, La Désirade</p>")
-rep("RAIN.mi.push(103,104,106,109);", "RAIN.mi.push(103,104,106,109,110);Object.assign(RAINX,{110:'Jardin en plein air : faisable entre deux averses.',111:'Plage : à reporter à un jour sec.',112:'Montée raide et glissante sous la pluie : à reporter.',113:'Plage : à reporter à un jour sec.'});")
+rep("RAIN.mi.push(103,104,106,109);", "RAIN.mi.push(103,104,106,110);Object.assign(RAINX,{110:'Jardin en plein air : faisable entre deux averses.',111:'Plage : à reporter à un jour sec.',112:'Montée raide et glissante sous la pluie : à reporter.',113:'Plage : à reporter à un jour sec.'});")
 rep("function sheetNotes(p){let h='';", "function sheetNotes(p){let h='';if(p.ile==='La Désirade')h+='<div class=\"note\"><b>La Désirade :</b> l\\'île se rejoint en bateau depuis Saint-François. Compagnies et horaires [À VÉRIFIER] la veille. Ses activités ne sont pas ajoutées automatiquement au programme : utilisez « Ajouter au programme » pour choisir le jour.</div>';")
 rep('</style>', '''.ico[data-th]{position:relative}
 .hfav{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(4,30,34,.45);color:#fff;display:grid;place-items:center;padding:0;z-index:2;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:transform .15s}
@@ -614,6 +614,8 @@ rep("if(a==='move'){if(!b.value)return;const o=plan.days.find(x=>x.id===b.value)
 rep("/* ---------- routage ---------- */", open(SP + 'photos.js').read().replace('/*PXT*/{}', open(SP + 'photos_tailles.json').read().strip()) + "\n/* ---------- routage ---------- */")
 rep("(src.match(/img\\/(\\d+)\\.jpg/)", "(src.match(/img\\/(?:[thx]\\/)?(\\d+)\\.jpg/)")
 
+# ---------- lieux fermés (26/12/2026) ----------
+rep("let sugOk=new Set(SUG.map(s=>s.id));", open(SP + 'fermes.js').read() + "let sugOk=new Set(SUG.map(s=>s.id));")
 # ---------- journées réalistes (26/12/2026) ----------
 rep("/* ---------- routage ---------- */", open(SP + 'volume.js').read() + "\n/* ---------- routage ---------- */")
 rep("</style>", open(SP + 'volume.css').read() + "</style>")

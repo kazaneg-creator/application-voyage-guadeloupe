@@ -64,13 +64,8 @@ SUG = [
       pres="Longue plage ombragée à l'eau très peu profonde, idéale avec de jeunes enfants. Pas de toilettes, sargasses possibles selon les jours.",
       h=dict(t="Accès libre (site naturel)", k='l', d=None),
       r=[]),
- dict(id=109, nom="Domaine de Séverin", cat="culture", ile="Basse-Terre", lieu="Sainte-Rose", lat=16.26725, lon=-61.68399, gc="v",
-      src="Overture Maps, « Le Domaine de Séverin »", tarif="", duree="1h30", diff="",
-      pres="Distillerie de rhum agricole avec visite libre ou en petit train (environ 45 min) et restaurant sur place.",
-      h=dict(t="Fermé le dimanche selon une source de 2015 · horaires à confirmer", d=[1,2,3,4,5,6], k='u', s="france.fr (2015), minube"),
-      r=[]),
 ]
-NOTES_NONE = {107: "Trip.com affiche des chiffres contradictoires, aucune moyenne retenue.", 108: "Trip.com compte environ 1 600 avis, mais la moyenne n'était pas lisible.", 109: "Aucune note trouvée."}
+NOTES_NONE = {107: "Trip.com affiche des chiffres contradictoires, aucune moyenne retenue.", 108: "Trip.com compte environ 1 600 avis, mais la moyenne n'était pas lisible."}
 
 # La Désirade : top 4 des lieux les mieux notés (moyenne des notes web, au moins 5 avis au total), relevé du 19/12/2026
 SUG += [

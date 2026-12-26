@@ -113,7 +113,7 @@ renderDay=function(){
   const B=baseOf(d);$('bchg').innerHTML=`${B?lgThumb(lgIsle(B.lat,B.lon),'pgth'):pgi('home')}<span>${B?esc(B.lab||B.n):'Où dors-tu ?'}</span>`;$('bchg').classList.toggle('need',!B);$('bchg').title=B?'Changer de logement':'Indique ton logement : le programme part de là, y revient et se recalcule pour limiter la route.';
   $('dstart').value=d.start||'08:30';$('dstartx').textContent=hm((([a,b])=>a*60+b)((d.start||'08:30').split(':').map(Number)));$('ddate').value=plan.date||'';$('dbdate').classList.toggle('need',!plan.date);{const b=$('hodate');b.innerHTML=pgi('cal')+(plan.date?'J1 : '+esc(new Date(plan.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace(/^1 /,'1er ')):'Date ?');b.setAttribute('aria-label',plan.date?'Changer la date d\'arrivée':'Indiquer ma date d\'arrivée, pour éviter les jours de fermeture');b.onclick=()=>pedSheet('date')}
   /* journée libre (aucune étape) : message « Programme recalculé » masqué et carte du jour repliée (demande de l'utilisateur, 21/12/2026) */
-  $('dbase').innerHTML=staleBox()+vlBox(d)+mixBox(d);{const b=$('vlgo');if(b)b.onclick=()=>vlLight(d)}pgUndo();bindBase(d);bindStale();bindMix(d);
+  $('dbase').innerHTML=staleBox()+fmBox()+vlBox(d)+mixBox(d);{const b=$('vlgo');if(b)b.onclick=()=>vlLight(d)}fmBind();pgUndo();bindBase(d);bindStale();bindMix(d);
   {const m=document.querySelector('#v-programme .pgmap');if(m&&pgMapDay!==d.id+':'+!d.steps.length){pgMapDay=d.id+':'+!d.steps.length;m.open=d.steps.length>0}}
   /* bilan et alertes */
   const lastP=L[L.length-1],eve=lastP&&(['resto','soiree'].includes(lastP.cat)||/nocturne/i.test(lastP.nom)),lim=(eve?21.5:19.5)*60,acts=T.L.filter(x=>!EVE(x.p)&&x.p.cat!=='gouter'&&x.p.cat!=='marche').length;

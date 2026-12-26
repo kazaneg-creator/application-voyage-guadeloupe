@@ -11,7 +11,7 @@ const CISL=[ // anneau du trait de côte, nom, photo, phrase
 const BALADES=[
  {n:'Cascades et forêt de Basse-Terre',i:'Basse-Terre',g:'rando',s:[49,15,46,21],t:'Cascade aux écrevisses, jardin de Valombreuse, chutes du Carbet, et une cassave pour finir.'},
  {n:'Côte sous le vent, de Bouillante à Deshaies',i:'Basse-Terre',g:'mer',s:[24,61,25,37],t:'Parc des Mamelles, snorkeling à la Réserve Cousteau, jardin de Deshaies et coucher de soleil à Grande Anse.'},
- {n:'Mangrove et rhum de Sainte-Rose',i:'Basse-Terre',g:'mer',s:[5,109,107],t:'Kayak dans les palétuviers, puis le Domaine de Séverin et le musée du Rhum.'},
+ {n:'Mangrove et rhum de Sainte-Rose',i:'Basse-Terre',g:'mer',s:[5,140,107],t:'Kayak dans les palétuviers, déjeuner au Boukane, puis le musée du Rhum.'},
  {n:'Plages et saveurs du sud de Grande-Terre',i:'Grande-Terre',g:'mer',s:[27,42,17,22],t:'Îlet du Gosier, plage de la Caravelle, sorbets de Sainte-Anne, Pointe des Châteaux au bout de la route.'},
  {n:'Le nord sauvage de Grande-Terre',i:'Grande-Terre',g:'cult',s:[103,68,101,102,36],t:'Cimetière en damier, mémoire de Petit-Canal, falaises de la Grande Vigie, Porte d\'Enfer et Anse Laborde.'},
  {n:'Pointe-à-Pitre, marché et mémoire',i:'Grande-Terre',g:'cult',s:[31,16,12,14],t:'Marché couvert, bokit place de la Victoire, rue piétonne et Mémorial ACTe.'},

@@ -24,7 +24,6 @@ const HW={
  104:{t:'Lundi au vendredi 9h–12h30 et 14h30–17h, samedi et dimanche le matin 9h–13h · fermé les jours fériés · Lonely Planet indique 9h–17h30 sans coupure en semaine',o:540,c:1020,i:[540,750,870,1020],w:{0:[540,780],6:[540,780]},d:AL,f:1,k:'d',s:'Routard, Lonely Planet · tél. 05 90 97 48 68'},
  106:{t:'Du lundi au samedi · distillerie 7h–14h30 · boutique 8h–17h30 (ou 18h) · fermé le dimanche et les jours fériés',o:420,c:870,d:[1,2,3,4,5,6],f:1,k:'c',s:'Lonely Planet, Mapstr, Tropicalement Votre · tél. 0590 23 55 55'},
  107:{t:'Du lundi au samedi 9h–17h · fermé le dimanche',o:540,c:1020,d:[1,2,3,4,5,6],k:'c',s:'Lonely Planet, bouger-voyager.com, Wanderlog'},
- 109:{t:'Signalé fermé définitivement · le programme ne le propose plus : appelle avant d\'y aller',z:1,d:[],k:'u',s:WL},
  117:{t:'11h30–13h30 et 18h30–21h30 · fermé le mercredi et le jeudi',o:690,c:1290,i:[690,810,1110,1290],d:[0,1,2,5,6],k:'u',s:'Wanderlog (annuaire) · tél. 0590 97 20 75'},
  118:{f:['1-1','5-1','paques','12-25'],fh:[600,720]},
  133:{t:'Lundi au samedi 9h–18h, fermé le dimanche selon Wanderlog · l\'office de tourisme indique vendredi à dimanche 9h–13h · visite sur réservation',o:540,c:1080,d:[1,2,3,4,5,6],k:'d',s:'Wanderlog, lesilesdeguadeloupe.com · tél. 0590 86 07 91'},
