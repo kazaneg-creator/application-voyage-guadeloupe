@@ -77,6 +77,8 @@ function fDayMenu(ids,anchor){const m=$('fdm');if(!m.hidden){m.hidden=true;retur
 /* aucune phrase sur les photos (25/12/2026, choix de l'utilisateur) : seulement la pastille « IA » si l'image est générée ;
    un auteur à citer (licence libre) l'est en bas de la fiche */
 heroOf=function(p){const im=IMG[p.id];return im?`<img class="art" src="${im[0][0]}" alt="${esc(im[0][1])}"><i class="lxai" title="Image générée par IA"${/IA/.test(im[0][2])?'':' hidden'}>IA</i>`:illus(p)};
+/* restaurants dont la photo montre un bâtiment imaginé par l'IA (choix de l'utilisateur, 26/12/2026) */
+const FILL=new Set([157,158]);
 function fCred(p){const L=(IMG[p.id]||[]).filter(x=>!/IA|transmise/.test(x[2]));return L.length?`<p class="fcap fcred">${L.length>1?'Photos du haut':'Photo du haut'} : ${L.map(x=>esc(x[1].replace(/^Photo : /,''))+', '+esc(x[2])).join(' ; ')}.</p>`:''}
 /* plusieurs photos : elles défilent toutes seules (25/12/2026, choix de l'utilisateur) ; pas de bouton ; le doigt, lui, change toujours de lieu.
    Réglage « Réduire les animations » de l'appareil : le carrousel reste à l'arrêt. */
@@ -101,6 +103,7 @@ openSheet=function(id,keep){
     <div class="fht"><span class="fcat" style="--c:${CG[g][1]}">${picon(g)}${esc(CATS[p.cat][0])}</span><h2 id="sname">${esc(p.nom)}</h2><p>${esc(p.lieu&&p.lieu!==isle?p.lieu+', ':'')}${esc(isle)}</p></div></div>
    <div class="fbody">
     ${al?`<button type="button" class="falert" id="falert">${fi('alert')}<span>${esc(al)}</span></button>`:''}
+    ${FILL.has(p.id)?'<p class="fcap fill">Image d\'illustration : le vrai lieu peut être différent.</p>':''}
     ${fBadge(p)}
     ${fTicket(p)}
     ${p.pres?`<figure class="fquote"><blockquote>${esc(p.pres)}</blockquote><figcaption>— ${p.nouv?'Le carnet':'Marc, dans son carnet'}</figcaption></figure>`:''}
