@@ -111,7 +111,7 @@ function hoFind(s,from,plus=0,strict=true){const p=byId(s.id),i=from?dIdx(from):
 /* ---------- corriger les étapes fermées (date d'arrivée indiquée ou changée, programme type) ---------- */
 const hoWhen=(d,x)=>`${dayLabel(d).toLowerCase()}${plan.date?' ('+JN[dowOf(d)]+')':''} à ${hm(x.st)}`;
 function hoSub(s,d){const p=byId(s.id),inP=new Set(plan.days.flatMap(x=>x.steps.map(y=>y.id))),g=grpOf(p.cat),rest=d.steps.filter(y=>y!==s),cl=[...rest.map(y=>byId(y.id)).filter(q=>q&&q.lat),p];
-  const L=P.filter(q=>q.lat&&!inP.has(q.id)&&!q.na&&!isDone(q.id)&&!hideReason(q)&&zone(q)===zone(p)&&grpOf(q.cat)===g&&(q.cat==='resto')===(p.cat==='resto')&&EVE(q)===EVE(p)&&!hoUnk(q)&&!hoShut(q,d)).map(q=>[q,Math.min(...cl.map(c=>tmin(c,q)))]).filter(x=>x[1]<=40).sort((a,b)=>match(b[0])-b[1]-match(a[0])+a[1]);
+  const L=P.filter(q=>q.lat&&!inP.has(q.id)&&!q.na&&!isDone(q.id)&&!hideReason(q)&&zone(q)===zone(p)&&grpOf(q.cat)===g&&(q.cat==='resto')===(p.cat==='resto')&&EVE(q)===EVE(p)&&!hoUnk(q)&&soloOk(q.id,d)&&!hoShut(q,d)).map(q=>[q,Math.min(...cl.map(c=>tmin(c,q)))]).filter(x=>x[1]<=40).sort((a,b)=>match(b[0])-b[1]-match(a[0])+a[1]);
   for(const [q] of L.slice(0,12)){const r=hoBest({id:q.id,d:null},d,true,rest);if(r)return [q,r]}return null}
 function hoFixDay(d,out,move=true){d.steps=hoOrder(d);
   hoIss(timeline(d),dowOf(d)).filter(x=>!vlHi(x)).forEach(x=>{const s=x.s,p=x.p,why=hourIssue(x,dowOf(d));

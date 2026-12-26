@@ -110,7 +110,7 @@ function cpOk(){const c=CP,d=c.d;if(cpOn(d=>vlSev(timeline(d))))return cpHeavy(c
   gaps.forEach(g=>g.L=cpGap(g));const G=gaps.filter(g=>g.L.length);if(G.length)cpGapSheet(G)}
 /* place libérée un autre jour : jusqu'à 3 idées ouvertes, proches et de même moment */
 function cpGap({o,p}){const inP=new Set(plan.days.flatMap(x=>x.steps.map(s=>s.id))),near=o.steps.map(s=>byId(s.id)).filter(q=>q&&q.lat),H=hubOf(o),R=near.length?near:H?[H]:[];if(!R.length)return [];
-  const L=P.filter(q=>q.lat&&q.id!==p.id&&!q.na&&!inP.has(q.id)&&!isDone(q.id)&&!hideReason(q)&&!hoUnk(q)&&EVE(q)===EVE(p)&&(q.cat==='resto')===(p.cat==='resto')&&zone(q)===zone(p)&&isleOk(q.id,o)&&!needLodge(q.id,o)&&!hoShut(q,o)).map(q=>[q,Math.min(...R.map(a=>tmin(a,q)))]).filter(x=>x[1]<=40)
+  const L=P.filter(q=>q.lat&&q.id!==p.id&&!q.na&&!inP.has(q.id)&&!isDone(q.id)&&!hideReason(q)&&!hoUnk(q)&&EVE(q)===EVE(p)&&(q.cat==='resto')===(p.cat==='resto')&&zone(q)===zone(p)&&isleOk(q.id,o)&&!needLodge(q.id,o)&&soloOk(q.id,o)&&!hoShut(q,o)).map(q=>[q,Math.min(...R.map(a=>tmin(a,q)))]).filter(x=>x[1]<=40)
     .sort((a,b)=>match(b[0])-b[1]+(fav.has(b[0].id)?30:0)-match(a[0])+a[1]-(fav.has(a[0].id)?30:0)).slice(0,20),out=[];
   for(const [q,t] of L){const r=hoBest({id:q.id,d:null,lock:true},o,true);if(r)out.push([q,r.x.st,t]);if(out.length>2)break}return out}
 function cpGapSheet(G){const sh=$('sheet'),draw=()=>{const A=G.filter(g=>!g.ok);if(!A.length)return sh.close();

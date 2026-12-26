@@ -1,5 +1,10 @@
 /* ---------- lieux fermés retirés de l'application (26/12/2026) ----------
    Fiches archivées dans archive/. Une étape déjà prévue est retirée à l'ouverture, avec un message dans le Programme jusqu'à « Compris ». */
+/* fiches en double fusionnées : l'ancienne devient la fiche gardée dans le programme, les favoris et les lieux faits */
+const FUSION={35:61};
+{let c=0;Object.entries(FUSION).forEach(([a,b])=>{a=+a;const has=plan.days.some(d=>d.steps.some(s=>s.id===b));let keep=has;
+  plan.days.forEach(d=>{d.steps=d.steps.filter(s=>{if(s.id!==a)return true;c++;if(keep)return false;s.id=b;keep=true;return true})});
+  if(fav.delete(a)){fav.add(b);store.set('fav',[...fav])}if(done[a]){if(!done[b])done[b]=done[a];delete done[a];saveDone()}});if(c)store.set('plan1',plan)}
 const FERMES={109:'Domaine de Séverin'};
 {const L=store.get('fermes',[]),is=id=>FERMES[id]&&!SUG.some(s=>s.id===id);let n=0;
   plan.days.forEach(d=>{const k=d.steps.filter(s=>is(s.id));if(!k.length)return;d.steps=d.steps.filter(s=>!is(s.id));k.forEach(s=>{L.push([s.id,d.id]);n++})});

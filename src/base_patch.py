@@ -11,6 +11,12 @@ def rep(old, new, count=1):
 
 LOC = open(SP + 'places_loc.json').read()
 js = open(SP + 'base.js').read().replace('__LOC__', LOC)
+# ---------- doublon : « La Réserve Cousteau » (35) fusionnée avec 61 (26/12/2026) ----------
+_i = S.index('const P=[') + 8; _P, _n = json.JSONDecoder().raw_decode(S[_i:])
+assert sum(p['id'] == 35 for p in _P) == 1
+_P = [p for p in _P if p['id'] != 35]
+[p for p in _P if p['id'] == 61][0]['tarif'] = 'Snorkeling à partir de 20 €, plongée à partir de 50 à 60 € selon le club'
+S = S[:_i] + json.dumps(_P, ensure_ascii=False) + S[_i + _n:]
 rep("let day=store.get('day','J1');", "let day=store.get('day','J1');" + js)
 
 # zone : le logement porte sa propre zone
@@ -580,7 +586,7 @@ rep("let [h,m]=(d.start||'08:30').split(':').map(Number),t=h*60+m,visit=0", "con
 rep("(i=>i&&!/trop tôt/.test(i))(hourIssue(x,dow))", "hourIssue(x,dow)")
 rep("const test=ids=>{const tmp={start:d.start,steps:seq(ids)},T=", "const test=ids=>{const tmp={id:d.id,start:d.start,steps:seq(ids)};if(T0iss(tmp,keep))tmp.steps=hoOrder(tmp,Hs,He);const T=")
 rep("const seq=ids=>momOrder(orderFrom(H,ids)", "const T0iss=(t,k)=>hoIss(timeline(t,Hs,He),dow).some(x=>!k.includes(x.p.id));const seq=ids=>momOrder(orderFrom(H,ids)")
-rep("&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)", "&&!isPT(p)&&!p.na&&!hoShut(p,d)&&zone(p)===H.z&&isleOk(p.id,d)")
+rep("&&!isPT(p)&&!p.na&&zone(p)===H.z&&isleOk(p.id,d)", "&&!isPT(p)&&!p.na&&!hoShut(p,d)&&soloOk(p.id,d)&&zone(p)===H.z&&isleOk(p.id,d)")
 rep("const hi=hourIssue(x,dow);if(hi&&!/trop tôt/.test(hi))s+=1000;", "const hi=hourIssue(x,dow);if(hi)s+=1000;")
 rep("x.p.cat==='soiree'&&!x.s.mom&&x.st<1080)", "x.p.cat==='soiree'&&!dayBar(x.p)&&!x.s.mom&&x.st<1080)")
 # date saisie dans le Programme : même correction qu'ailleurs
