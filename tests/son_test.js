@@ -12,7 +12,7 @@ const pos=()=>p.evaluate(()=>{const s=document.getElementById('lxdsvg'),m=s.getS
 const P=await pos();const z=()=>p.evaluate(()=>{VB.length=0;SN.length=0});const g=()=>p.evaluate(()=>({v:VB.slice(),s:SN.slice()}));
 await z();await p.mouse.move(...P.a);await p.mouse.down();for(let i=1;i<=40;i++){await p.mouse.move(P.a[0]+(P.b[0]-P.a[0])*i/40,P.a[1]);await p.waitForTimeout(25)}
 const r1=await g();await z();for(let i=0;i<8;i++){await p.mouse.move(P.b[0]+(i%2)*.3,P.b[1]);await p.waitForTimeout(30)}const im=await g();await p.mouse.up();
-ko(r1.s.length>=4,'trop peu de sons en traversant : '+r1.s.length);ko(r1.s.every(x=>x[0]),'mauvais son');ko(im.s.length===0,'son sans bouger');
+ko(r1.s.length>=3,/* 3 lieux sur la ligne depuis que la Pointe Allègre est en Histoire (26/12/2026) */'trop peu de sons en traversant : '+r1.s.length);ko(r1.s.every(x=>x[0]),'mauvais son');ko(im.s.length===0,'son sans bouger');
 const tac=r1.v.filter(x=>x[1]!==12);ko(tac.length===r1.s.length,'vibreur et son différents');ko(tac.every((x,i)=>!i||x[0]-tac[i-1][0]>=50),'cadence trop rapide');
 /* points blancs = fort */
 await p.waitForTimeout(300);const w=await p.evaluate(()=>{const s=document.getElementById('lxdsvg'),m=s.getScreenCTM(),n=[...s.querySelectorAll('.lxdot.nr')].map(c=>{const d=new DOMPoint(+c.getAttribute('cx'),+c.getAttribute('cy')).matrixTransform(m);return [d.x,d.y]});return n[0]});
