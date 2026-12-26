@@ -58,10 +58,10 @@ button.lgopt,.lgopt>summary{display:flex;align-items:center;gap:12px;padding:14p
 .lgmap svg{width:100%;height:100%;display:block}
 .lgtop{display:flex;justify-content:space-between;align-items:center}
 .lgt{margin:0;font-size:22px}
-.lgsum{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:light-dark(#fff8e1,#2c2710)}
-.lgsum>b{font-size:32px;line-height:1;color:var(--sea)}
-.lgsum span{display:flex;flex-direction:column;font-size:14px}
-.lgsum small{color:var(--mute);font-size:12px;margin-top:2px}
+.lgsum{display:flex;gap:18px;align-items:center;padding:14px 18px;border-radius:16px;background:light-dark(#fff8e1,#2c2710)}
+.lgsum>b{flex:none;font:800 38px/1 Outfit,sans-serif;color:var(--sea);color:light-dark(var(--sea),#7fd6cf)}
+.lgsum span{flex:1;display:flex;flex-direction:column;font-size:15px;font-weight:600;line-height:1.35}
+.lgsum small{color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}
 .lgf{display:flex;flex-direction:column;gap:6px}
 .lgf>span{font-weight:700;font-size:14px}
 .lgf>span small{font-weight:400;color:var(--mute)}

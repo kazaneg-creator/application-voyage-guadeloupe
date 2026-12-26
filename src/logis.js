@@ -78,7 +78,7 @@ function lgStep2(i,c){const D=plan.days,sh=$('sheet'),N=lgNear(c),isl=lgIsle(c.l
   sh.innerHTML=`<div class="lgw"><div class="lgmap" id="lgmap"></div>
    <div class="body lgb"><div class="lgtop"><button type="button" class="btn" id="lgback">‹ Changer d'endroit</button><button type="button" class="lgx in" id="bclose" aria-label="Fermer">×</button></div>
     <h2 class="lgt">${esc(c.n)}</h2><p class="mute lgsm" style="margin-top:-4px">${esc(isl)} · ${esc(SRCL[c.src]||'')}</p>
-    <div class="lgsum"><b>${N.length}</b><span>lieu${N.length>1?'x':''} du carnet à moins de 30 min de route${N.length?' (estimation)':''}${N.length?`<small>dont ${[...new Set(N.map(x=>x.p.nom))].slice(0,3).map(esc).join(', ')}</small>`:''}</span></div>
+    <div class="lgsum"><b>${N.length}</b><span>lieu${N.length>1?'x':''} à moins de 30 min de route${N.length?`<small>dont ${[...new Set(N.map(x=>x.p.nom))].slice(0,2).map(esc).join(', ')}</small>`:''}</span></div>
     <label class="lgf"><span>Nom du logement <small>facultatif</small></span><input id="bname" placeholder="ex. Gîte des Hibiscus" value="${esc(cur&&lgKey(cur)===lgKey(c)?cur.lab||'':'')}"></label>
     <div class="lgf"><span>Nuits dans ce logement</span><div class="lgnights"><label>Du <select id="lgfrom">${opts(i0,0)}</select></label><label>au <select id="lgto">${opts(i1,i0)}</select></label></div><small id="lgnn"></small></div>
     <button type="button" class="btn go lgok" id="lgok">Valider ce logement</button>

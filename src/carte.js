@@ -48,7 +48,8 @@ document.documentElement.dataset.fond=CFOND;
 let cv=null,cSel=null,cBal=-1,cDay='all',cIsl=null,cIslL=null,cNear=null,cSup=0,cZ=0;
 const cIsle=p=>p.ile===ILETS?(p.geo==='Grand Cul-de-Sac marin'?'Basse-Terre':p.geo):p.ile;
 const cVis=()=>P.filter(p=>p.lat&&cth.has(grpOf(p.cat))&&mcat.has(p.cat)&&!hideReason(p)&&(!cFav||fav.has(p.id)));
-const cImg=p=>IMG[p.id]?(IMG[p.id][0][3]||IMG[p.id][0][0]):'';
+/* sans photo : l'illustration dessinée sert aussi de fond (26/12/2026) */
+const cIll={},cImg=p=>IMG[p.id]?(IMG[p.id][0][3]||IMG[p.id][0][0]):cIll[p.id]||(cIll[p.id]='data:image/svg+xml,'+encodeURIComponent(illus(p).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" ')).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16)));
 const cTop=L=>L.filter(p=>IMG[p.id]&&!p.na&&!isDone(p.id)).sort((a,b)=>match(b)-match(a)).slice(0,6).map(p=>p.id);
 const U=()=>FULL[2]/1000;
 const cK=()=>{const s=$('bigmap')?.querySelector('svg');return cv&&s&&s.clientWidth?cv[2]/s.clientWidth:U()*2.6};

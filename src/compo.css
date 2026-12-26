@@ -45,3 +45,5 @@ body:has(.pgundo:not([hidden]))[data-v=programme] .toast{bottom:160px}
 @media (max-width:359px){.pgset{gap:5px}.pgs{padding:0 9px;font-size:13px}.pgset .pgth{display:none}#hodate{padding:0 9px}}
 .cznw{white-space:nowrap}
 .czbt .czno{padding:4px;font-size:14px}
+/* message du bas : toute la largeur utile sur téléphone */
+.toast{width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box}

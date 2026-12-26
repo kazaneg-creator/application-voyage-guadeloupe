@@ -54,7 +54,7 @@ function orderFrom(H,ids){
   return seq.map(p=>p.id)}
 
 /* même lieu en journée et en nocturne : pas les deux le même jour (23/12/2026) */
-const TWIN={41:155,155:41,61:62,62:61};
+const TWIN={41:155,155:41,38:156,156:38,61:62,62:61};
 /* même site : une seule des deux fiches par séjour dans les propositions (choix de l'utilisateur, 26/12/2026) */
 const SOLO={61:62,62:61},soloOk=(id,d)=>!SOLO[id]||!isDone(SOLO[id])&&!plan.days.some(x=>x!==d&&x.steps.some(s=>s.id===SOLO[id]));
 /* remplit une journée : score « Pour vous » moins le temps de route, rayon et route plafonnés selon le rythme, variété, horaires, calendrier */

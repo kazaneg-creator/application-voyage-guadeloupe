@@ -335,4 +335,15 @@ SUG += [
   "pres": "La plage du bourg de Sainte-Anne, cette fois en journée, pour la baignade. Marc la classe dans son top 3 des plages : assez touristique, voile possible, parking payant (environ 2 € selon Marc [À VÉRIFIER]). Elle est aussi proposée le soir dans le tableau de Marc.",
   "h": {"t": "Accès libre (plage)", "k": "l", "d": None}},
 ]
+# 26/12/2026 : la plage de la Datcha en journée (demande de l'utilisateur). Le tableau de Marc ne la donne qu'en nocturne (id 38) :
+# mêmes coordonnées, lien et durée que cette fiche ; aucune note ni avis inventés. Photos à venir (créées par l'utilisateur).
+SUG += [
+ {"id": 156, "nom": "Plage de la Datcha", "cat": "plage", "ile": "Grande-Terre", "lieu": "Le Gosier", "lat": 16.20473, "lon": -61.49479, "gc": "v",
+  "src": "Plage de la Datcha, mêmes coordonnées que la fiche nocturne du tableau de Marc", "tarif": "Gratuit", "duree": "2h", "diff": "",
+  "just": "Ajoutée à la demande de l'utilisateur le 26/12/2026, en journée. Le tableau de Marc la cite en nocturne. Même lien que la fiche nocturne, corrigé le 22/12/2026.",
+  "url": "https://outremerspot.com/guadeloupe/baignade/plage-de-la-datcha/", "st": "Blog / média tiers",
+  "pres": "La plage de la Datcha, au Gosier, cette fois en journée, pour la baignade. Selon Marc, c'est une superbe plage, mais le stationnement est compliqué : choisis bien l'horaire ou arrive tôt. Elle est aussi proposée le soir dans le tableau de Marc.",
+  "h": {"t": "Accès libre (plage)", "k": "l", "d": None}},
+]
+NOTES_NONE.update({156: "Pas de note propre : le tableau de Marc note la fiche nocturne de la même plage."})
 NOTES_NONE.update({155: "Pas de note propre : le tableau de Marc note la fiche nocturne de la même plage."})
